@@ -59,7 +59,7 @@ from optscan.analytics.positions import (
     to_trader,
     trend_labels,
 )
-from optscan.api.deps import SettingsDep
+from optscan.api.deps import SettingsDep, remembered
 from optscan.api.schemas import (
     AnnotationIn,
     BalanceIn,
@@ -188,6 +188,22 @@ def journal(
     every group in the response carries its own count rather than inheriting the
     report's: a symbol filter can take a thirty nine day sample down to one.
     """
+    return remembered(
+        ("journal", symbol, strategy, tag, dte, cap),
+        (db.stamp(settings.sqlite_path), datetime.now(UTC).date()),
+        lambda: _journal(settings, symbol=symbol, strategy=strategy, tag=tag, dte=dte, cap=cap),
+    )
+
+
+def _journal(
+    settings: Settings,
+    *,
+    symbol: str | None,
+    strategy: str | None,
+    tag: str | None,
+    dte: str | None,
+    cap: bool,
+) -> JournalOut:
     txns, everything, balance = _load(settings)
     chosen = filter_positions(everything, symbol=symbol, strategy=strategy, tag=tag, dte_class=dte)
     actual_total = round(sum(p.realized or 0.0 for p in chosen if not p.is_open), 2)

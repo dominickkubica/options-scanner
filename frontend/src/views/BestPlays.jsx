@@ -189,7 +189,7 @@ export default function BestPlays({ onOpenPayoff, symbols = null }) {
   const { data, error, loading } = useAsync(
     () => api.scan(key ? key.split(",") : null, 200, { nearMiss: true }),
     [key],
-    { keepOnError: true },
+    { keepOnError: true, cacheKey: `plays|${key}` },
   );
 
   const { hero, runners, maturing, almost } = useMemo(() => {

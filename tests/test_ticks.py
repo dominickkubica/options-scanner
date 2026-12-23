@@ -12,6 +12,7 @@ import json
 import threading
 import time
 from contextlib import aclosing
+from datetime import UTC, datetime
 
 import pytest
 from fastapi.testclient import TestClient
@@ -23,8 +24,14 @@ from optscan.api.routers.live import _tick_events
 from optscan.config import Settings
 from optscan.live.ticker import MAX_PENDING, TickHub, TickSubscription
 from optscan.market_calendar import SessionState
+from optscan.models import LiveQuote
+from optscan.providers import tick_sources as tick_sources_module
 from optscan.providers.tick_sources import (
     AlpacaIexTicks,
+    IndexPrices,
+    OkxMarks,
+    PerpMids,
+    QuotePoll,
     Tick,
     TickSourceError,
     YahooTicks,
@@ -132,8 +139,21 @@ def test_a_refused_sign_in_reports_the_code_and_never_the_keys(tmp_path):
 
 def test_iex_is_only_used_when_its_keys_are_set(tmp_path):
     bare = Settings(_env_file=None, data_dir=tmp_path)
-    assert [source.name for source in tick_sources(bare)] == ["yahoo"]
-    assert [s.name for s in tick_sources(alpaca_settings(tmp_path))] == ["yahoo", "iex"]
+    assert [source.name for source in tick_sources(bare)] == [
+        "yahoo",
+        "yahoo quote",
+        "index",
+        "hyperliquid",
+        "okx",
+    ]
+    assert [s.name for s in tick_sources(alpaca_settings(tmp_path))] == [
+        "yahoo",
+        "iex",
+        "yahoo quote",
+        "index",
+        "hyperliquid",
+        "okx",
+    ]
 
 
 def test_an_older_trade_never_replaces_a_newer_one():
@@ -176,6 +196,7 @@ class Counting:
     """A source that records connections and can fail the first few."""
 
     name = "counting"
+    estimates = False
 
     def __init__(self, failures: int = 0) -> None:
         self.failures = failures
@@ -265,3 +286,176 @@ def test_the_route_says_why_it_will_not_open(tmp_path):
     assert reply.status_code == 429
     assert "2 symbols" in reply.json()["detail"]
     clear_caches()
+
+
+def test_a_socket_that_goes_silent_in_market_hours_is_replaced(monkeypatch):
+    monkeypatch.setattr(tick_sources_module, "trading", lambda: True)
+    feed = YahooTicks(lambda *_, **__: Socket())
+    feed.silent_after = 0.0
+    with pytest.raises(TickSourceError, match="nothing received"):
+        feed.run(lambda: frozenset({"QQQ"}), lambda _: None, threading.Event())
+
+
+def test_a_quiet_evening_is_not_a_dead_socket(monkeypatch):
+    stop = threading.Event()
+    asked = []
+    monkeypatch.setattr(tick_sources_module, "trading", lambda: asked.append(stop.set()) or False)
+    feed = YahooTicks(lambda *_, **__: Socket())
+    feed.silent_after = 0.0
+    feed.run(lambda: frozenset({"QQQ"}), lambda _: None, stop)
+    assert asked
+
+
+def test_only_symbols_no_feed_has_mentioned_are_quiet():
+    hub = TickHub(lambda: [], max_symbols=5, market=lambda: SessionState.OPEN)
+    hub.subscribe(["QQQ", "TJX"])
+    hub.accept(Tick("QQQ", 1.0, 1.0, "iex"))
+    assert hub.quiet(60) == {"TJX"}
+    assert hub.quiet(0) == {"QQQ", "TJX"}
+    hub.stop()
+
+
+def test_the_backstop_reports_a_trade_once(monkeypatch):
+    monkeypatch.setattr(tick_sources_module, "POLL_SECONDS", 0.0)
+    now = datetime(2026, 12, 23, 22, 0, tzinfo=UTC)
+    answers = [678.5, 678.5, 678.7]
+    stop, out = threading.Event(), []
+
+    def quotes(symbols):
+        price = answers.pop(0)
+        if not answers:
+            stop.set()
+        return {
+            "QQQ": LiveQuote(
+                symbol="QQQ",
+                last=677.26,
+                extended=price,
+                extended_at=now,
+                as_of=now,
+                fetched_at=now,
+                source="yfinance",
+            )
+        }
+
+    QuotePoll(quotes).run(lambda: frozenset({"QQQ"}), out.append, stop)
+    assert [tick.price for tick in out] == [678.5, 678.7]
+
+
+def test_an_estimate_borrows_the_move_and_never_becomes_the_price():
+    hub = TickHub(lambda: [], max_symbols=5, market=lambda: SessionState.POST)
+    tab = hub.subscribe(["QQQ"])
+    now = time.time()
+    hub.estimate(Tick("QQQ", 27900.0, now, "hyperliquid"))
+    assert tab.take(0) == []  # nothing real to anchor on yet
+    hub.accept(Tick("QQQ", 678.0, now, "yahoo"))
+    hub.estimate(Tick("QQQ", 27927.9, now, "hyperliquid"))
+    trade, guess = tab.take(0)
+    assert (trade.price, trade.source) == (678.0, "yahoo")
+    assert (guess.price, guess.source) == (pytest.approx(678.678), "estimate hyperliquid")
+    late = hub.subscribe(["QQQ"])
+    assert [tick.price for tick in late.take(0)] == [678.0]
+    hub.stop()
+
+
+def test_a_contract_that_only_shares_the_ticker_is_not_followed():
+    hub = TickHub(lambda: [], max_symbols=5, market=lambda: SessionState.POST)
+    tab = hub.subscribe(["BB"])
+    now = time.time()
+    hub.estimate(Tick("BB", 9.0, now, "hyperliquid"))
+    hub.accept(Tick("BB", 4.0, now, "yahoo"))
+    hub.estimate(Tick("BB", 9.1, now, "hyperliquid"))
+    assert [tick.source for tick in tab.take(0)] == ["yahoo"]
+    hub.stop()
+
+
+def test_contracts_are_matched_by_what_they_track():
+    feed = PerpMids(lambda *_, **__: Socket(), lambda: frozenset({"XYZ100", "NVDA", "CL"}))
+    feed.greet(None)
+    assert feed.contract("QQQ") == "xyz:XYZ100"
+    assert feed.contract("NVDA") == "xyz:NVDA"
+    assert feed.contract("CL") is None  # crude oil there, Colgate here
+    assert feed.contract("TJX") is None
+    book = {"coin": "xyz:XYZ100", "time": 5000, "bbo": [{"px": "10"}, {"px": "12"}]}
+    raw = json.dumps({"channel": "bbo", "data": book})
+    assert list(feed.parse(raw)) == [Tick("QQQ", 11.0, 5.0, "hyperliquid")]
+
+
+def test_a_trade_is_paired_with_the_price_that_was_true_when_it_happened():
+    hub = TickHub(lambda: [], max_symbols=5, market=lambda: SessionState.OPEN)
+    tab = hub.subscribe(["QQQ"])
+    now = time.time()
+    for back, level in ((3, 1000.0), (2, 1010.0), (1, 1020.0)):
+        hub.estimate(Tick("QQQ", level, now - back, "index"))
+    hub.accept(Tick("QQQ", 600.0, now - 2, "yahoo"))
+    hub.estimate(Tick("QQQ", 1020.0, now, "index"))
+    assert tab.take(0)[-1].price == pytest.approx(600 * 1020 / 1010, abs=1e-3)
+    hub.stop()
+
+
+def test_the_second_venue_speaks_only_when_the_first_is_silent(monkeypatch):
+    hub = TickHub(lambda: [], max_symbols=5, market=lambda: SessionState.POST)
+    tab = hub.subscribe(["NVDA"])
+    now = time.time()
+    for source in ("hyperliquid", "okx"):
+        hub.estimate(Tick("NVDA", 141.0, now, source))
+    hub.accept(Tick("NVDA", 141.0, now, "yahoo"))
+    tab.take(0)
+    hub.estimate(Tick("NVDA", 141.5, now, "okx"))
+    assert tab.take(0) == []
+    monkeypatch.setattr("optscan.live.ticker.TAKEOVER_SECONDS", 0.0)
+    hub.estimate(Tick("NVDA", 141.5, now, "okx"))
+    assert [tick.source for tick in tab.take(0)] == ["estimate okx"]
+    hub.stop()
+
+
+def test_a_late_index_price_is_dropped(monkeypatch):
+    monkeypatch.setattr(tick_sources_module, "trading", lambda: True)
+    now = int(time.time())
+    bars = [
+        {"timestamp": now - 6, "close": "1", "tickCount": 1},
+        {"timestamp": now - 1, "close": "2", "tickCount": 1},
+        {"timestamp": now, "close": "2", "tickCount": 0},
+    ]
+    stop, out = threading.Event(), []
+
+    class Reply:
+        def raise_for_status(self):
+            stop.set()
+
+        def json(self):
+            return {"series": [{"asset": {"symbol": "usa100"}, "candles": bars}]}
+
+    feed = IndexPrices(lambda *_, **__: Reply())
+    feed.EVERY_SECONDS = 0.0
+    feed.run(lambda: frozenset({"QQQ", "NVDA"}), out.append, stop)
+    assert out == [Tick("QQQ", 2.0, now - 1, "index")]
+
+
+def test_okx_follows_only_what_it_lists_once_a_second():
+    feed = OkxMarks(lambda *_, **__: Socket(), lambda: frozenset({"IWM-USDT-SWAP"}))
+    feed.greet(None)
+    sent = []
+    socket = type("S", (), {"send": lambda _, text: sent.append(json.loads(text))})()
+    feed.follow(socket, ["IWM", "TJX"], [])
+    assert [arg["instId"] for frame in sent for arg in frame["args"]] == ["IWM-USDT-SWAP"]
+
+    def push(ts):
+        row = {"instId": "IWM-USDT-SWAP", "markPx": "267.35", "ts": str(ts)}
+        return list(feed.parse(json.dumps({"data": [row]})))
+
+    assert push(5000) == [Tick("IWM", 267.35, 5.0, "okx")]
+    assert push(5200) == []
+    assert len(push(6000)) == 1
+
+
+def test_an_older_trade_anchors_only_where_the_price_at_the_time_is_known():
+    now = time.time()
+    for first_mid, expected in ((now - 90, 1), (now - 20, 0)):
+        hub = TickHub(lambda: [], max_symbols=5, market=lambda: SessionState.POST)
+        tab = hub.subscribe(["IWM"])
+        hub.estimate(Tick("IWM", 267.0, first_mid, "okx"))
+        hub.accept(Tick("IWM", 267.1, now - 60, "yahoo quote"))
+        tab.take(0)
+        hub.estimate(Tick("IWM", 267.5, now, "okx"))
+        assert len(tab.take(0)) == expected
+        hub.stop()

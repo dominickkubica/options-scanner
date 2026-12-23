@@ -611,6 +611,20 @@ def connect(path: Path) -> sqlite3.Connection:
     return conn
 
 
+def stamp(path: Path) -> tuple[str, int, int]:
+    """A value that changes when the database does, for caching what was read from it.
+
+    The write ahead log counts too: a commit lands there first and the main file can stay
+    untouched for a long time after.
+    """
+    wal = path.with_name(path.name + "-wal")
+    return (
+        str(path),
+        path.stat().st_mtime_ns if path.exists() else 0,
+        wal.stat().st_mtime_ns if wal.exists() and wal.stat().st_size else 0,
+    )
+
+
 @contextmanager
 def session(path: Path) -> Iterator[sqlite3.Connection]:
     """Connection as a context manager, committing on clean exit."""

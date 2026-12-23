@@ -15,7 +15,8 @@ empty result into a diagnosis.
 
 from __future__ import annotations
 
-from collections import Counter
+import threading
+from collections import Counter, OrderedDict
 from dataclasses import dataclass, field
 from datetime import datetime
 
@@ -169,6 +170,35 @@ def scan_analysis(
 
     result.gaps = find_gaps(analysis, config.gaps)
     result.rank()
+    return result
+
+
+#: Finished scans, by the exact analysis and config they were run on.
+_SCANNED: OrderedDict[tuple[int, int], tuple[SymbolAnalysis, ScreenConfig, ScanResult]] = (
+    OrderedDict()
+)
+_SCANNED_KEPT = 40
+_SCANNED_LOCK = threading.Lock()
+
+
+def scan_once(analysis: SymbolAnalysis, config: ScreenConfig) -> ScanResult:
+    """`scan_analysis` with near misses, run once per analysis. Read it, do not change it.
+
+    A solved analysis never changes, so neither does its scan, and the plays, the levels
+    and the strikes on the chart all ask for the same one. Matched by identity: a new
+    capture is a new analysis, and holding the old one here keeps its id from being reused.
+    """
+    key = (id(analysis), id(config))
+    with _SCANNED_LOCK:
+        held = _SCANNED.get(key)
+        if held is not None and held[0] is analysis and held[1] is config:
+            _SCANNED.move_to_end(key)
+            return held[2]
+    result = scan_analysis(analysis, config, collect_near_misses=True)
+    with _SCANNED_LOCK:
+        _SCANNED[key] = (analysis, config, result)
+        while len(_SCANNED) > _SCANNED_KEPT:
+            _SCANNED.popitem(last=False)
     return result
 
 

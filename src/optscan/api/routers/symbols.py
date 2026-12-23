@@ -21,6 +21,7 @@ from optscan.api.deps import (
     SettingsDep,
     SolvedSymbol,
     price_history,
+    remembered,
     solved_symbol,
 )
 from optscan.api.schemas import (
@@ -167,6 +168,10 @@ def symbol_history(
     return history_view(normalized, bars, note, intraday=interval != DAILY_INTERVAL)
 
 
+#: How long a set of stories is reused.
+NEWS_SECONDS = 120.0
+
+
 @router.get("/{symbol}/news", response_model=NewsOut)
 def symbol_news(
     symbol: str,
@@ -175,15 +180,24 @@ def symbol_news(
 ) -> NewsOut:
     """Recent stories for one symbol.
 
-    Fetched live rather than stored. News ages out of relevance in hours, so a cached
-    copy would be worse than useless: it would look current and be a day old. The
-    provider's own short-lived HTTP cache is the only layer wanted here.
+    Fetched live rather than stored. News ages out of relevance in hours, so a stored copy
+    would look current and be a day old. Held for two minutes, so flipping between tabs
+    does not ask again.
 
     A provider that cannot serve news returns an explanation rather than an error,
     because "this vendor has no news endpoint" is a fact about the configuration and
     not a failure of the request.
     """
     ticker = symbol.upper()
+    return remembered(
+        ("news", ticker, limit),
+        None,
+        lambda: _news(ticker, limit, settings),
+        seconds=NEWS_SECONDS,
+    )
+
+
+def _news(ticker: str, limit: int, settings: Settings) -> NewsOut:
     provider = get_news_provider(settings)
     if provider is None:
         return NewsOut(

@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import { Sparkline } from "../components/chart/draw.jsx";
-import { ErrorBox, Note, Panel, useAsync } from "../components/common.jsx";
+import { ErrorBox, ExtendedPrice, Note, Panel, useAsync } from "../components/common.jsx";
 import SymbolSearch from "../components/SymbolSearch.jsx";
 import { money, pct } from "../format.js";
-import { LiveQuote } from "../ticks.js";
+import { LiveQuote, isSettled } from "../ticks.js";
+import { prefetchOnHover } from "./Underlying.jsx";
 
 // The landing page.
 //
@@ -74,7 +75,7 @@ function trendTone(values) {
 }
 
 export default function Home({ onSelect, onGoto, quotes = {} }) {
-  const home = useAsync(() => api.home(), []);
+  const home = useAsync(() => api.home(), [], { cacheKey: "home" });
   const trends = useTrends(home.data?.watchlist);
 
   if (home.error) return <ErrorBox error={home.error} onRetry={home.reload} />;
@@ -136,6 +137,7 @@ export default function Home({ onSelect, onGoto, quotes = {} }) {
               <button
                 type="button"
                 className={`pinned-card ${entry.screenable ? "" : "waiting"}`}
+                {...prefetchOnHover(entry.symbol)}
                 onClick={() => onSelect?.(entry.symbol)}
               >
                 <div className="pinned-head">
@@ -147,7 +149,9 @@ export default function Home({ onSelect, onGoto, quotes = {} }) {
                     </span>
                   )}
                 </div>
-                <div className="pinned-price">{money(price, 2)}</div>
+                <div className="pinned-price">
+                  {money(price, 2)} <ExtendedPrice quote={quote} short />
+                </div>
                 <Sparkline
                   values={trends[entry.symbol]}
                   tone={trendTone(trends[entry.symbol])}
@@ -157,7 +161,11 @@ export default function Home({ onSelect, onGoto, quotes = {} }) {
                   {/* Labelled, always. A price with no provenance cannot be told apart
                       from a stale one, whichever source it came from. */}
                   {quote?.last != null
-                    ? `${quote.realtime ? "live" : "quote"} via ${quote.feed}`
+                    ? isSettled(quote)
+                      ? "at the close"
+                      : quote.realtime
+                        ? `live via ${quote.feed}`
+                        : `${quote.delay_minutes ? `${quote.delay_minutes}m delayed` : "quote"} via ${quote.feed}`
                     : `close ${entry.price_last || "n/a"}`}
                 </div>
                 <div className="pinned-tags">

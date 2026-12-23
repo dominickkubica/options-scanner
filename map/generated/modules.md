@@ -149,7 +149,7 @@ Every module under `src/optscan`, with its docstring's first line.
 | `providers/ratelimit.py` | Request budgeting for vendors that publish a limit. |
 | `providers/retry.py` | Retry with exponential backoff, for provider calls only. |
 | `providers/robinhood_orders.py` | Robinhood's order history, which carries the fill times the CSV export leaves out. |
-| `providers/tick_sources.py` | Free push feeds of last trades: Yahoo's streamer and Alpaca's IEX socket. |
+| `providers/tick_sources.py` | Free feeds of last trades: Yahoo's streamer, Alpaca's IEX socket, and a polled backstop. |
 | `providers/yfinance_provider.py` | yfinance adapter. |
 
 ## screener/

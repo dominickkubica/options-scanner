@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import threading
 from collections import Counter
 from collections.abc import Sequence
 from datetime import UTC, date, datetime
@@ -1054,7 +1055,8 @@ def _cmd_serve(settings: Settings, args: argparse.Namespace) -> int:
     """
     import uvicorn
 
-    from optscan.api.deps import frontend_dist
+    from optscan.api.deps import frontend_dist, keep_warm
+    from optscan.api.routers.ideas import warm_ideas
     from optscan.console import Console
     from optscan.jobs.launcher import (
         ALL_INTERFACES,
@@ -1100,6 +1102,12 @@ def _cmd_serve(settings: Settings, args: argparse.Namespace) -> int:
         print("  Run this once, in an ADMIN PowerShell:")
         print(f"    {firewall_command(port)}")
         print()
+
+    if not args.reload:
+        # Daemon, so stopping the server never waits for it.
+        threading.Thread(
+            target=keep_warm, args=(settings, [lambda: warm_ideas(settings)]), daemon=True
+        ).start()
 
     uvicorn.run(
         "optscan.api.app:app",

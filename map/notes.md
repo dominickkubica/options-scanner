@@ -123,9 +123,11 @@ Captures every universe symbol's chain. Off by default: needs Alpaca keys and ta
 about nine minutes.
 
 ### job:prices
-fact: 5d82635e6e59
+fact: 1c7997830ab2
 Refreshes daily bars. Off by default because it needs Alpaca keys; without it, trade
 ideas go stale (the ideas list skips symbols whose last bar is old).
+Runs at 16:35, after the free feed has published the close, and stores only finished
+sessions. A bar stored before its session closed is replaced on the next run.
 
 ### job:record
 fact: 2105a2a6272f
@@ -133,7 +135,7 @@ Logs every scored candidate into `opportunity_log`. Runs after the capture becau
 scores the stored snapshot.
 
 ### job:signals
-fact: 8f4de6101cdd
+fact: b27673660fdb
 Evaluates stored bars for level breaks, squeezes and volume surges. Off by default
 because it depends on `prices`.
 
@@ -144,7 +146,7 @@ Records the forward gamma history into `daily_condition` at 16:25. Off by defaul
 `optscan schedule --install conditions`, which the user runs themselves.
 
 ### job:backup
-fact: 510f9e04b569
+fact: 0b8daf2d1bbe
 Copies the two things that cannot be rebuilt: the parquet captures and the SQLite file.
 
 ### job:resolve
@@ -159,7 +161,7 @@ provider calls a session against a vendor that throttles silently.
 ## Routes and caches
 
 ### route:/symbols/{symbol}/gex
-fact: c89989a1452e
+fact: 3c536a5cfd5b
 Open interest describes the previous close (OCC publishes once a day). Spot falls back
 to the chain's underlying when no live quote is available. Expired expiries are skipped.
 

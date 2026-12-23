@@ -22,7 +22,7 @@ from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Query
 
-from optscan.api.deps import SettingsDep
+from optscan.api.deps import SettingsDep, remembered
 from optscan.api.schemas import SignalOut, SignalsOut
 from optscan.jobs.signals import run_scan
 from optscan.storage import db
@@ -74,7 +74,12 @@ def current_signals(
 
     # send_alerts=False is the whole contract of this route. A dashboard refresh that
     # consumed the once-per-session suppression would leave the scheduled run silent.
-    report = run_scan(settings, symbols, send_alerts=False)
+    # Read from stored daily bars, so the answer stands until one is stored or the day turns.
+    report = remembered(
+        ("signals", tuple(symbols)),
+        (db.stamp(settings.sqlite_path), datetime.now(UTC).date()),
+        lambda: run_scan(settings, symbols, send_alerts=False),
+    )
 
     warning = report.warning()
     if warning:

@@ -1,27 +1,73 @@
 import { Component, useCallback, useEffect, useState } from "react";
 import { api } from "../api.js";
-import { age, duration } from "../format.js";
+import { age, duration, num } from "../format.js";
 import Icon from "./Icon.jsx";
 import { CONNECTION, LIVE_STATES, cycleAge, cycleOverdue } from "../live.js";
+import { isSettled } from "../ticks.js";
 
 // One place for loading, error, and "the server said why". Every panel uses it, so
 // every panel fails the same way: with the API's own sentence, not a spinner that
 // never stops.
-export function useAsync(loader, deps, { enabled = true, keepOnError = false } = {}) {
-  const [state, setState] = useState({ data: null, error: null, loading: enabled });
+//: The last answer per cache key, so going back to a symbol draws at once and refreshes
+//: behind itself. Bounded, because a day's browsing would otherwise hold every chart.
+const answers = new Map();
+const MAX_ANSWERS = 200;
+//: Requests started ahead of a click. The panel that opens takes the one in flight.
+const pending = new Map();
+
+function remember(key, data) {
+  answers.delete(key);
+  answers.set(key, data);
+  if (answers.size > MAX_ANSWERS) answers.delete(answers.keys().next().value);
+}
+
+/** Start a request for a panel that is probably about to open. */
+export function prefetch(key, loader) {
+  if (answers.has(key) || pending.has(key)) return;
+  const request = loader();
+  pending.set(key, request);
+  request
+    .then((data) => remember(key, data))
+    // The panel asks again for itself and shows whatever goes wrong then.
+    .catch(() => {})
+    .finally(() => pending.delete(key));
+}
+
+/**
+ * Load on mount and whenever `deps` change.
+ *
+ * With a `cacheKey`, a key seen before draws its last answer straight away and a new one
+ * starts empty: another symbol's numbers never stand in for this one's.
+ */
+export function useAsync(
+  loader,
+  deps,
+  { enabled = true, keepOnError = false, cacheKey = null } = {},
+) {
+  const [held, setState] = useState({ data: null, error: null, loading: enabled, key: cacheKey });
+  // Read during render, so the first frame after a switch is already the right symbol.
+  const state =
+    cacheKey === null || held.key === cacheKey
+      ? held
+      : { data: answers.get(cacheKey) ?? null, error: null, loading: enabled, key: cacheKey };
   const [nonce, setNonce] = useState(0);
 
   const reload = useCallback(() => setNonce((value) => value + 1), []);
 
   useEffect(() => {
     if (!enabled) {
-      setState({ data: null, error: null, loading: false });
+      setState({ data: null, error: null, loading: false, key: cacheKey });
       return undefined;
     }
     let live = true;
-    setState((prev) => ({ ...prev, loading: true, error: null }));
-    loader()
-      .then((data) => live && setState({ data, error: null, loading: false }))
+    const starting = (prev) =>
+      cacheKey === null || prev.key === cacheKey ? prev.data : answers.get(cacheKey) ?? null;
+    setState((prev) => ({ data: starting(prev), error: null, loading: true, key: cacheKey }));
+    (pending.get(cacheKey) || loader())
+      .then((data) => {
+        if (cacheKey !== null) remember(cacheKey, data);
+        if (live) setState({ data, error: null, loading: false, key: cacheKey });
+      })
       .catch(
         (error) =>
           live &&
@@ -34,6 +80,7 @@ export function useAsync(loader, deps, { enabled = true, keepOnError = false } =
             data: keepOnError ? prev.data : null,
             error: error.message,
             loading: false,
+            key: cacheKey,
           })),
       );
     return () => {
@@ -65,6 +112,19 @@ export function Provenance({ provenance, label = "captured" }) {
 // ago sit under a label reading "stale, captured 24h ago", so each gets its own.
 export function QuoteAge({ quote }) {
   if (!quote?.as_of) return null;
+  // Outside the session the price is a finished close, which has no delay to report. The
+  // age that matters is the extended hours print's.
+  if (isSettled(quote) || quote.extended_at) {
+    const since = quote.extended_at
+      ? Math.max(0, (Date.now() - Date.parse(quote.extended_at)) / 1000)
+      : null;
+    return (
+      <span className="provenance">
+        <span className="badge fresh">{since !== null && since < 60 ? "live" : "at the close"}</span>
+        {since !== null && ` last trade ${age(since)} via ${quote.extended_feed}`}
+      </span>
+    );
+  }
   const seconds = Math.max(0, (Date.now() - new Date(quote.as_of).getTime()) / 1000);
   // A delayed feed is not stale, it is late by a published amount, and the two deserve
   // different words. Stale means nobody is updating this; delayed means somebody is,
@@ -77,6 +137,23 @@ export function QuoteAge({ quote }) {
         {quote.realtime ? "live" : late || "quote"}
       </span>{" "}
       {age(seconds)} via {quote.feed}
+    </span>
+  );
+}
+
+// The price outside market hours, beside the close and never in place of it. The move is
+// measured from that close.
+export function ExtendedPrice({ quote, short = false }) {
+  if (quote?.extended == null || !quote.last || quote.feed === "stored") return null;
+  const move = (quote.extended - quote.last) / quote.last;
+  const pre = (quote.extended_session || quote.session) === "pre";
+  return (
+    <span className={`extended-price ${move >= 0 ? "up" : "down"}`}>
+      <span className="extended-label">
+        {short ? (pre ? "PM" : "AH") : pre ? "Pre-market" : "After hours"}
+      </span>
+      {num(quote.extended)}
+      {!short && ` ${move >= 0 ? "+" : ""}${(move * 100).toFixed(2)}%`}
     </span>
   );
 }

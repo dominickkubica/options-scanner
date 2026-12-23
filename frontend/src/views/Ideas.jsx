@@ -89,7 +89,9 @@ function StrategyCard({ strategy }) {
 
 export default function Ideas({ onSelect }) {
   const [freshness, setFreshness] = useState(3);
-  const ideas = useAsync(() => api.ideas({ freshness }), [freshness]);
+  const ideas = useAsync(() => api.ideas({ freshness }), [freshness], {
+    cacheKey: `ideas|${freshness}`,
+  });
 
   const rows = ideas.data?.ideas || [];
   const strategies = ideas.data?.strategies || [];
@@ -215,7 +217,7 @@ function SpreadPlan({ plan, note }) {
     return <div className="chart-note">No spread plan: {note}</div>;
   }
   return (
-    <div className="chart-note">
+    <div className="chart-note spread-plan">
       <div>
         <strong>
           Buy {num(plan.long_strike, plan.long_strike % 1 ? 1 : 0)}C / sell{" "}

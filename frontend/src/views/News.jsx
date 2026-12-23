@@ -47,7 +47,10 @@ function Story({ item }) {
 }
 
 export default function News({ symbol }) {
-  const news = useAsync(() => api.news(symbol), [symbol], { enabled: Boolean(symbol) });
+  const news = useAsync(() => api.news(symbol), [symbol], {
+    enabled: Boolean(symbol),
+    cacheKey: `news|${symbol}`,
+  });
 
   const items = news.data?.items || [];
   const primary = items.filter((item) => item.primary);

@@ -29,9 +29,10 @@ from __future__ import annotations
 import sqlite3
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 
 from optscan.logging import get_logger
+from optscan.market_calendar import CONSOLIDATED_LAG_MINUTES, session_finished
 from optscan.models.vendor import VendorDailyBar
 
 log = get_logger("optscan.storage.vendor")
@@ -67,6 +68,8 @@ class VendorImportReport:
     rows_inserted: int
     rows_duplicate: int
     rows_conflicting: int
+    #: Rows stored before their session closed, now replaced by the finished bar.
+    rows_corrected: int
     first_session: date | None
     last_session: date | None
     conflict_examples: tuple[str, ...] = field(default_factory=tuple)
@@ -125,13 +128,49 @@ def _matches(row: sqlite3.Row, bar: VendorDailyBar) -> bool:
     return True
 
 
+def _stored_unfinished(row: sqlite3.Row, session: date) -> bool:
+    """Whether a stored bar was read before its session's close had been published."""
+    read = datetime.fromisoformat(row["imported_at"])
+    if read.tzinfo is None:
+        read = read.replace(tzinfo=UTC)
+    published = read - timedelta(minutes=CONSOLIDATED_LAG_MINUTES)
+    return not session_finished(session, published)
+
+
+def _replace(conn: sqlite3.Connection, row_id: int, bar: VendorDailyBar, now: str) -> None:
+    """Prices and volume only. What a different kind of file brought is left alone."""
+    conn.execute(
+        """
+        UPDATE vendor_daily
+           SET open = ?, high = ?, low = ?, close = ?, adj_close = ?, volume = ?,
+               vwap = ?, trade_count = ?, imported_at = ?
+         WHERE id = ?
+        """,
+        (
+            bar.open,
+            bar.high,
+            bar.low,
+            bar.close,
+            bar.adj_close,
+            bar.volume,
+            bar.vwap,
+            bar.trade_count,
+            now,
+            row_id,
+        ),
+    )
+
+
 def import_daily_bars(
     conn: sqlite3.Connection,
     bars: Sequence[VendorDailyBar],
     *,
     file_name: str | None = None,
 ) -> VendorImportReport:
-    """Store what is new, count what is already held, never overwrite.
+    """Store what is new, count what is already held, never overwrite a finished session.
+
+    The one row that is replaced is a bar stored before its own session had closed: that
+    was never the day's bar, only the day so far.
 
     Every bar must carry the same source and symbol; mixing them in one call would
     make the report meaningless and is a programming error rather than a data one.
@@ -169,7 +208,7 @@ def import_daily_bars(
         )
     }
 
-    inserted = duplicate = conflicting = 0
+    inserted = duplicate = conflicting = corrected = 0
     examples: list[str] = []
     pending: list[tuple] = []
 
@@ -179,6 +218,9 @@ def import_daily_bars(
         if row is not None:
             if _matches(row, bar):
                 duplicate += 1
+            elif _stored_unfinished(row, bar.session_date):
+                corrected += 1
+                _replace(conn, row["id"], bar, now)
             else:
                 conflicting += 1
                 if len(examples) < MAX_CONFLICT_EXAMPLES:
@@ -228,6 +270,7 @@ def import_daily_bars(
         rows_inserted=inserted,
         rows_duplicate=duplicate,
         rows_conflicting=conflicting,
+        rows_corrected=corrected,
         first_session=bars[0].session_date,
         last_session=bars[-1].session_date,
         conflict_examples=tuple(examples),
@@ -262,6 +305,7 @@ def import_daily_bars(
         inserted=inserted,
         duplicate=duplicate,
         conflicting=conflicting,
+        corrected=corrected,
     )
     return report
 

@@ -43,6 +43,7 @@ from datetime import UTC, date, datetime, timedelta
 
 from optscan.config import Settings
 from optscan.logging import get_logger
+from optscan.market_calendar import CONSOLIDATED_LAG_MINUTES, session_finished
 from optscan.models.vendor import VendorDailyBar
 from optscan.providers import MarketDataProvider, ProviderError, get_provider
 from optscan.storage import db
@@ -80,6 +81,8 @@ class SyncReport:
     failed: dict[str, str] = field(default_factory=dict)
     inserted: int = 0
     duplicate: int = 0
+    #: Stored before their session had finished, and replaced with the finished bar.
+    corrected: int = 0
 
     @property
     def resolved(self) -> int:
@@ -89,6 +92,7 @@ class SyncReport:
         return (
             f"{self.resolved} of {len(self.requested)} symbols, "
             f"{self.inserted} new sessions, {self.duplicate} already held"
+            + (f", {self.corrected} unfinished ones corrected" if self.corrected else "")
         )
 
     def warning(self) -> str | None:
@@ -161,7 +165,7 @@ def sync_daily_history(
     source = source or provider.name
     # Stops short of now: the free plan refuses consolidated data inside the last
     # quarter hour, and the adapter's own clamp does not apply to a raw bulk call.
-    end = datetime.now(UTC) - timedelta(minutes=20)
+    end = datetime.now(UTC) - timedelta(minutes=CONSOLIDATED_LAG_MINUTES)
     start = end.date() - timedelta(days=days)
 
     with db.session(settings.sqlite_path) as conn:
@@ -180,7 +184,13 @@ def sync_daily_history(
                     report.missing.append(symbol)
                     continue
                 bars = [_to_bar(symbol, row, source) for row in raw]
-                bars = [bar for bar in bars if bar is not None]
+                # A session still trading at `end` has a bar, and it is the day so far. It
+                # used to be stored as the day, and nothing ever replaced it.
+                bars = [
+                    bar
+                    for bar in bars
+                    if bar is not None and session_finished(bar.session_date, end)
+                ]
                 if not bars:
                     report.missing.append(symbol)
                     continue
@@ -188,6 +198,7 @@ def sync_daily_history(
                 report.stored[symbol] = len(bars)
                 report.inserted += result.rows_inserted
                 report.duplicate += result.rows_duplicate
+                report.corrected += result.rows_corrected
 
             log.info(
                 "price batch stored",

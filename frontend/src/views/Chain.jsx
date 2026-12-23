@@ -57,7 +57,9 @@ const BANDS = [
 ];
 
 export default function Chain({ symbol, expiries, expiry, onExpiry, live }) {
-  const { data, error, loading } = useAsync(() => api.chain(symbol, expiry), [symbol, expiry]);
+  const { data, error, loading } = useAsync(() => api.chain(symbol, expiry), [symbol, expiry], {
+    cacheKey: `chain|${symbol}|${expiry}`,
+  });
   const [band, setBand] = useState(0.25);
   const atmRow = useRef(null);
 
@@ -101,7 +103,7 @@ export default function Chain({ symbol, expiries, expiry, onExpiry, live }) {
     if (atmRow.current) atmRow.current.scrollIntoView({ block: "center" });
   }, [rows]);
 
-  if (loading) return <div className="loading">Solving the chain...</div>;
+  if (loading && !data) return <div className="loading">Solving the chain...</div>;
   if (error) return <ErrorBox error={error} />;
   if (!data) return null;
 

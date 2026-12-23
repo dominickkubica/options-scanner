@@ -10,6 +10,7 @@ carry is a column, provenance included.
 from __future__ import annotations
 
 from datetime import date
+from functools import lru_cache
 from pathlib import Path
 
 import pandas as pd
@@ -26,11 +27,19 @@ def latest_snapshot(root: Path, symbol: str) -> ChainSnapshot | None:
     files = snapshot_files(root, symbol)
     if not files:
         return None
+    # A file is named for its capture time, so the newest one is known without opening the
+    # rest. Reading them all cost half a second on every request once months had built up.
+    newest = max(files, key=lambda path: path.stem)
+    return _read_capture(newest, newest.stat().st_mtime_ns)
 
-    frame = read_snapshots(root, symbol=symbol)
+
+@lru_cache(maxsize=32)
+def _read_capture(path: Path, modified: int) -> ChainSnapshot | None:
+    """One capture file as a snapshot, kept until the file changes."""
+    del modified
+    frame = read_snapshots(path.parent, files=[path])
     if frame.empty:
         return None
-
     latest = frame["captured_at"].max()
     return snapshot_from_frame(frame[frame["captured_at"] == latest])
 

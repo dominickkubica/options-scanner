@@ -22,7 +22,7 @@ Every file under `frontend/src/views`, and any other frontend file that calls th
 | `Payoff` | `chain` (GET /symbols/{}/chain), `payoff` (POST /payoff) |
 | `Positions` | `positions` (GET /positions) |
 | `Signals` | `recentSignals` (GET /signals/recent), `signals` (GET /signals) |
-| `Underlying` | `chain` (GET /symbols/{}/chain), `history` (GET /symbols/{}/history) |
+| `Underlying` | `chain` (GET /symbols/{}/chain), `gex` (GET /symbols/{}/gex), `history` (GET /symbols/{}/history), `levels` (GET /symbols/{}/levels), `news` (GET /symbols/{}/news), `scan` (GET /scan), `symbol` (GET /symbols/{}) |
 | `components/SymbolSearch` | `catalogue` (GET /catalogue), `pin` (POST /watchlist/{}), `unpin` (DELETE /watchlist/{}) |
 | `components/common` | `refresh` (POST /refresh) |
 | `live` | `fetch /live/stream` (GET /live/stream) |

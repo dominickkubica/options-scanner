@@ -26,7 +26,8 @@ function Row({ label, value, tone, hint }) {
   );
 }
 
-export default function Information({ symbol, summary }) {
+export default function Information({ symbol, summary, loading }) {
+  if (!summary && loading) return <div className="loading">Loading {symbol}...</div>;
   if (!summary) {
     return (
       <Panel title={`About ${symbol}`}>

@@ -188,8 +188,13 @@ def read_snapshots(
     symbol: str | None = None,
     start: date | None = None,
     end: date | None = None,
+    *,
+    files: list[Path] | None = None,
 ) -> pd.DataFrame:
     """Load snapshots into a DataFrame via duckdb.
+
+    `files` reads exactly those, for a caller that has already picked from
+    `snapshot_files` and does not need every session the symbol has.
 
     Date columns come back as pandas datetime64, not python date. That is the pandas
     native form and what Phase 2 will want for vectorized work, but it means comparing
@@ -199,7 +204,8 @@ def read_snapshots(
     Returns an empty frame with the right columns when nothing matches, so callers
     never have to special case the first run of a fresh install.
     """
-    files = snapshot_files(root, symbol)
+    if files is None:
+        files = snapshot_files(root, symbol)
     if not files:
         return pa.table({field.name: pa.array([], type=field.type) for field in SCHEMA}).to_pandas()
 

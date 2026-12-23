@@ -17,11 +17,13 @@ import Signals from "./Signals.jsx";
 // where it is wired: it fetches its own chain by symbol, so it is the only thing on this
 // tab that works for an index the nightly capture has never touched. `^SPX` has no
 // stored snapshot and never will, and the panel still draws.
-export default function KeyLevels({ symbol, summary }) {
+export default function KeyLevels({ symbol, summary, loading }) {
   return (
     <>
       {summary ? (
         <Levels summary={summary} />
+      ) : loading ? (
+        <div className="loading">Loading {symbol}...</div>
       ) : (
         <div className="empty-state">
           No option chain has been captured for {symbol}, so the level analysis that

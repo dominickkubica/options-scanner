@@ -85,7 +85,9 @@ def symbol_levels(  # noqa: PLR0917
             ),
         )
 
-    bars, note = price_history(solved.symbol, days, provider_factory=provider_factory)
+    bars, note = price_history(
+        solved.symbol, days, settings=settings, provider_factory=provider_factory
+    )
 
     # Levels are built from the bars alone, so a failed candle fetch costs the levels
     # and nothing else. The cone and the strikes still render off the stored capture,

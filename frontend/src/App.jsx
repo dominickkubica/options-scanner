@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { api } from "./api.js";
-import { LiveQuote, useTickFeed } from "./ticks.js";
+import { LiveQuote, useFreshness, useTickFeed, isSettled } from "./ticks.js";
 import { useQuotes } from "./useQuotes.js";
 import {
   ApiDown,
   ConnectionBadge,
   ErrorBoundary,
   ErrorBox,
+  ExtendedPrice,
   Provenance,
   QuoteAge,
   RefreshButton,
@@ -25,7 +26,12 @@ import Payoff from "./views/Payoff.jsx";
 import Positions from "./views/Positions.jsx";
 import Backtest from "./views/Backtest.jsx";
 import Ideas from "./views/Ideas.jsx";
-import Underlying from "./views/Underlying.jsx";
+import Underlying, {
+  prefetchChart,
+  prefetchOnHover,
+  prefetchTabs,
+  prefetchTicker,
+} from "./views/Underlying.jsx";
 import News from "./views/News.jsx";
 import Information from "./views/Information.jsx";
 import KeyLevels from "./views/KeyLevels.jsx";
@@ -129,6 +135,9 @@ function readQuoteMode() {
   }
 }
 
+//: Views with nothing to draw until the symbol has a captured chain.
+const NEEDS_CAPTURE = new Set(["chain", "payoff"]);
+
 //: Account-level views name themselves in the header. A symbol page shows the ticker
 //: instead, because the tab strip underneath already says which of its pages is open.
 const TITLES = {
@@ -139,6 +148,15 @@ const TITLES = {
   positions: "Positions",
   journal: "Journal",
 };
+
+/** The one line over the pinned list saying how current its prices are. */
+function PinnedFreshness({ symbols, quotes, note }) {
+  return (
+    <span className="quote-freshness" title={note || undefined}>
+      {useFreshness(symbols, quotes)}
+    </span>
+  );
+}
 
 export default function App() {
   const health = useAsync(() => api.health(), []);
@@ -163,36 +181,6 @@ export default function App() {
   const livePrices = useQuotes(quoted);
   useTickFeed(symbol ? [symbol, ...quoted.filter((name) => name !== symbol)] : quoted);
   const quotes = { ...(watchlist.data?.quotes || {}), ...livePrices.quotes };
-
-  // What the pills are actually showing, in three words.
-  //
-  // Derived from the quotes themselves rather than from the poll's envelope, because
-  // the first paint comes from /watchlist and has no envelope. The first version read
-  // the delay off the poll state and therefore labelled a fifteen minute delayed price
-  // "live" for as long as it took the first poll to land -- and forever in a tab that
-  // never becomes visible. A quote now carries its own delay wherever it travels.
-  //
-  // The worst case wins: one stored close among six live quotes means the list as a
-  // whole is a stored close, because the caveat has to cover the oldest pill on screen.
-  const shown = Object.values(quotes);
-  const delays = shown.map((quote) => quote.delay_minutes).filter((value) => value != null);
-  const quoteFreshness = shown.some((quote) => quote.feed === "stored")
-    ? "stored close"
-    : delays.length
-      ? `${Math.max(...delays)}m delayed`
-      : shown.length === 0
-        ? ""
-        : shown.every((quote) => quote.realtime)
-          ? "live"
-          // A vendor that publishes no delay is not thereby real time, so this says
-          // what is actually known rather than guessing zero.
-          : "delay unknown";
-  const quoteFreshnessHint = livePrices.note
-    ? livePrices.note
-    : delays.length
-      ? `Consolidated tape, ${Math.max(...delays)} minutes behind. Real time ` +
-        "consolidated quotes need an entitlement this account does not have."
-      : "";
 
   const [view, setView] = useState("home");
   // Bumped by the refresh button. Panels that take it as a dependency refetch; those
@@ -237,7 +225,33 @@ export default function App() {
   // panel carrying the chain's age and the spot the header shows.
   const summary = useAsync(() => api.symbol(symbol), [symbol, refreshNonce], {
     enabled: Boolean(symbol),
+    keepOnError: true,
+    cacheKey: `summary|${symbol}`,
   });
+
+  // Once the ticker on screen is drawn, get its other tabs, and once the page has settled,
+  // every pinned ticker. One at a time, so nothing being looked at waits behind them.
+  // With the market open the header numbers come from a freshly fetched chain, too much to
+  // ask a vendor for on a guess, so then it is the pinned charts alone.
+  const latestQuotes = useRef(quotes);
+  latestQuotes.current = quotes;
+  const drawn = summary.data?.symbol;
+  useEffect(() => {
+    if (!drawn) return undefined;
+    const timer = window.setTimeout(() => prefetchTabs(drawn), 400);
+    return () => window.clearTimeout(timer);
+  }, [drawn]);
+
+  useEffect(() => {
+    const queue = pinnedKey ? pinnedKey.split(",") : [];
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      const next = queue.shift();
+      if (next) (isSettled(latestQuotes.current[next]) ? prefetchTicker : prefetchChart)(next);
+      else window.clearInterval(timer);
+    }, 300);
+    return () => window.clearInterval(timer);
+  }, [pinnedKey]);
 
   // Null means "let the server choose". It picks the first expiry at or beyond the
   // screen's own minimum DTE, which is a config value the browser has no business
@@ -264,11 +278,6 @@ export default function App() {
   const onTicker = TICKER_KEYS.has(view);
 
   const apiDown = Boolean(health.error);
-  // The last symbol's numbers stay up while the next one loads. Dimmed, because at full
-  // strength they were one ticker's figures under another ticker's name.
-  const swapping = Boolean(
-    onTicker && summary.loading && summary.data && summary.data.symbol !== symbol,
-  );
   const retryConnection = () => {
     health.reload();
     watchlist.reload();
@@ -337,17 +346,13 @@ export default function App() {
         </div>
 
         <div>
-          {/* The delay is stated, never absorbed. This account cannot buy a real
-              time consolidated price at any polling rate -- feed=sip returns 403 --
-              so the choice was fifteen minutes late and correct, or IEX real time at
-              two percent of the volume. A late price that says it is late is safe to
-              read; a wrong one that looks current is not. When the entitlement
-              changes this label changes with it, because it is read off the feed. */}
+          {/* The delay is stated, never absorbed. The polled quote is fifteen minutes
+              late and streamed trades carry it forward, so the label is read off the
+              prices as drawn: a late price that says it is late is safe to read, a
+              wrong one that looks current is not. */}
           <div className="section-label">
             Pinned
-            <span className="quote-freshness" title={quoteFreshnessHint}>
-              {quoteFreshness}
-            </span>
+            <PinnedFreshness symbols={pinned} quotes={quotes} note={livePrices.note} />
           </div>
           <div className="symbol-list">
             {(watchlist.data?.symbols || []).map((name) => {
@@ -375,6 +380,7 @@ export default function App() {
                   <button
                     type="button"
                     className="symbol-btn"
+                    {...prefetchOnHover(name)}
                     onClick={() => {
                       setSymbol(name);
                       // Straight to the chart. Picking a symbol from the sidebar and
@@ -409,6 +415,7 @@ export default function App() {
                       >
                         {mode.secondary(quote)}
                       </span>
+                      <ExtendedPrice quote={quote} short />
                     </button>
                   ) : (
                     <span className="captured">no data</span>
@@ -431,7 +438,7 @@ export default function App() {
             thing it qualifies is worth more than a paragraph nobody reads twice. */}
       </aside>
 
-      <main className={`main ${swapping ? "swapping" : ""}`}>
+      <main className="main">
         <div className="topbar">
           <button
             type="button"
@@ -450,7 +457,12 @@ export default function App() {
               read as a stale header nobody could dismiss. */}
           {onTicker && (quotes[symbol] || summary.data) && (
             <LiveQuote symbol={symbol} quote={quotes[symbol]}>
-              {(quote) => <span className="spot">{num(quote?.last ?? summary.data?.spot)}</span>}
+              {(quote) => (
+                <>
+                  <span className="spot">{num(quote?.last ?? summary.data?.spot)}</span>
+                  <ExtendedPrice quote={quote} />
+                </>
+              )}
             </LiveQuote>
           )}
           {/* Two different ages, so two different badges. The price above is a quote;
@@ -507,13 +519,14 @@ export default function App() {
             sentence naming it. */}
         <ApiDown error={health.error} onRetry={retryConnection} />
         {!apiDown && <ErrorBox error={watchlist.error} onRetry={watchlist.reload} />}
-        {/* Not shown on views that work without a capture. Underlying draws its chart
-            from stored daily bars, so "No stored snapshot for AA" here would contradict
-            the calmer note the view itself renders, and say it in red first. */}
-        {!apiDown && view !== "underlying" && (
+        {/* Only on the views that cannot draw without a capture. The others render a calmer
+            note of their own, and "No stored snapshot for AA" in red would contradict it. */}
+        {!apiDown && NEEDS_CAPTURE.has(view) && (
           <ErrorBox error={summary.error} onRetry={summary.reload} />
         )}
-        {summary.loading && <div className="loading">Loading {symbol}...</div>}
+        {NEEDS_CAPTURE.has(view) && summary.loading && !summary.data && (
+          <div className="loading">Loading {symbol}...</div>
+        )}
 
         {/* Keyed on the view alone so a crash in one panel clears when you navigate
             away rather than following you around the app. Deliberately not keyed on
@@ -570,19 +583,29 @@ export default function App() {
               chain still has a chart worth drawing, and gating made every unpinned
               ticker a dead page. */}
           {view === "chart" && symbol && (
-            <Underlying symbol={symbol} summary={summary.data} refresh={refreshNonce} />
+            <Underlying
+              symbol={symbol}
+              summary={summary.data}
+              summaryLoading={summary.loading}
+              refresh={refreshNonce}
+            />
           )}
 
           {!apiDown && view === "news" && symbol && <News symbol={symbol} />}
 
           {view === "info" && symbol && (
-            <Information symbol={symbol} summary={summary.data} />
+            <Information symbol={symbol} summary={summary.data} loading={summary.loading} />
           )}
 
           {/* Levels and signals were separate views answering halves of one question:
               where price has been defended, and what is true about it right now. */}
           {!apiDown && view === "levels" && symbol && (
-            <KeyLevels symbol={symbol} summary={summary.data} />
+            <KeyLevels
+              key={symbol}
+              symbol={symbol}
+              summary={summary.data}
+              loading={summary.loading}
+            />
           )}
 
           {/* Not gated on a symbol: the list is the answer to "which symbol should I be

@@ -8,7 +8,6 @@ import pytest
 
 from optscan.api import deps
 from optscan.config import Settings
-from optscan.market_calendar import SessionState
 from optscan.models import LiveQuote, PriceBar
 
 TODAY = date(2026, 12, 23)
@@ -31,7 +30,7 @@ def daily(day: date, close: float) -> PriceBar:
 
 @pytest.fixture
 def last_bar(monkeypatch, tmp_path):
-    def build(bars: list[PriceBar], state: SessionState) -> list[PriceBar]:
+    def build(bars: list[PriceBar], today: date = TODAY) -> list[PriceBar]:
         quote = LiveQuote(
             symbol="TJX",
             last=138.6,
@@ -46,7 +45,7 @@ def last_bar(monkeypatch, tmp_path):
             source="alpaca",
         )
         monkeypatch.setattr(deps, "live_quotes", lambda *_: ({"TJX": quote}, None))
-        monkeypatch.setattr(deps, "session_state", lambda *_: state)
+        monkeypatch.setattr(deps, "market_local_date", lambda *_: today)
         settings = Settings(_env_file=None, data_dir=tmp_path)
         out, _note = deps._with_forming_bar((bars, None), "TJX", "1Day", settings)
         return out
@@ -55,12 +54,12 @@ def last_bar(monkeypatch, tmp_path):
 
 
 def test_a_missing_session_is_added(last_bar):
-    out = last_bar([daily(date(2026, 12, 22), 138.1)], SessionState.OPEN)
+    out = last_bar([daily(date(2026, 12, 22), 138.1)])
     assert [bar.close for bar in out] == [138.1, 138.6]
 
 
 def test_a_bar_already_held_for_today_moves_with_the_quote(last_bar):
-    (bar,) = last_bar([daily(TODAY, 138.405)], SessionState.OPEN)
+    (bar,) = last_bar([daily(TODAY, 138.405)])
     assert (bar.open, bar.high, bar.low, bar.close, bar.volume) == (
         138.0,
         139.0,
@@ -71,6 +70,6 @@ def test_a_bar_already_held_for_today_moves_with_the_quote(last_bar):
     assert bar.fetched_at == datetime(2026, 12, 23, 20, 7, tzinfo=UTC)
 
 
-def test_a_finished_session_keeps_its_official_bar(last_bar):
+def test_an_earlier_session_keeps_its_stored_bar(last_bar):
     held = daily(TODAY, 138.405)
-    assert last_bar([held], SessionState.POST) == [held]
+    assert last_bar([held], date(2026, 12, 24)) == [held]

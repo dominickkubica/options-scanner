@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from functools import lru_cache
+from pathlib import Path
 
 from optscan.analytics.events import EventWindow
 from optscan.config import Settings
@@ -31,7 +33,7 @@ from optscan.screener.history import (
     vendor_iv_history,
 )
 from optscan.screener.scan import ScanResult, scan_snapshots
-from optscan.storage import db, read_snapshots
+from optscan.storage import db, read_snapshots, snapshot_files
 from optscan.storage.vendor import iv30_series
 
 log = get_logger("optscan.jobs.scan")
@@ -90,6 +92,29 @@ def gather(
     return inputs
 
 
+def own_iv_history(settings: Settings, symbol: str, source: str) -> IvHistory:
+    """The history solved from this project's own captures, redone only when one is added.
+
+    Every stored session is re-solved to build it, about a second for a few months, and
+    the answer cannot change until a file does.
+    """
+    files = tuple(
+        (path, path.stat().st_mtime_ns) for path in snapshot_files(settings.snapshot_path, symbol)
+    )
+    return _solve_own_history(files, settings.risk_free_rate, source)
+
+
+@lru_cache(maxsize=64)
+def _solve_own_history(files: tuple[tuple[Path, int], ...], rate: float, source: str) -> IvHistory:
+    if not files:
+        return IvHistory(source=source)
+    paths = [path for path, _ in files]
+    frame = read_snapshots(paths[0].parent, files=paths)
+    return (
+        IvHistory(source=source) if frame.empty else atm_iv_history(frame, rate=rate, source=source)
+    )
+
+
 def load_iv_history(settings: Settings, symbol: str, snapshot: ChainSnapshot) -> IvHistory:
     """The best single IV history for this symbol, from one vendor only.
 
@@ -100,16 +125,13 @@ def load_iv_history(settings: Settings, symbol: str, snapshot: ChainSnapshot) ->
     They are never pooled; see `choose_iv_history` for why splicing two vendors into
     one range is specifically corrosive to a rank.
     """
-    own = IvHistory(source=snapshot.source)
-    frame = read_snapshots(settings.snapshot_path, symbol=symbol)
-    if not frame.empty:
-        # The snapshot's own source, not the configured provider. A stored capture is
-        # ranked against the history of the vendor that produced it, which stays right
-        # even when the config has moved on since.
-        own = atm_iv_history(frame, rate=settings.risk_free_rate, source=snapshot.source)
-        note = own.note()
-        if note:
-            log.info("iv history excludes other vendors", symbol=symbol, note=note)
+    # The snapshot's own source, not the configured provider. A stored capture is ranked
+    # against the history of the vendor that produced it, which stays right even when the
+    # config has moved on since.
+    own = own_iv_history(settings, symbol, snapshot.source)
+    note = own.note()
+    if note:
+        log.info("iv history excludes other vendors", symbol=symbol, note=note)
 
     with db.session(settings.sqlite_path) as conn:
         # Bounded at the snapshot's own session so a rank is never computed against

@@ -30,7 +30,7 @@ from optscan.config import Settings
 from optscan.logging import get_logger
 from optscan.screener.config import ScreenConfig
 from optscan.screener.gaps import find_gaps
-from optscan.screener.scan import ScanResult, scan_analysis
+from optscan.screener.scan import ScanResult, scan_once
 from optscan.storage import db
 from optscan.tickers import is_ticker, normalize_ticker
 
@@ -107,18 +107,20 @@ def scan(
     combined = ScanResult()
     for item in solved:
         try:
-            result = scan_analysis(item.analysis, config, collect_near_misses=near_miss)
+            result = scan_once(item.analysis, config)
         except (ValueError, KeyError) as error:
             message = f"{type(error).__name__}: {error}"
             combined.symbols_failed[item.symbol] = message
             log.error("symbol scan failed", symbol=item.symbol, error=message)
             continue
-        result.stale_symbols[item.symbol] = item.age_seconds()
         combined.merge(result)
+        combined.stale_symbols[item.symbol] = item.age_seconds()
 
     # config passed on purpose: this list is displayed ranked across symbols, so
     # it is rescored on the components they all share. The record job deliberately
     # does not do this; see harmonize_scores and jobs/validate.py.
+    if not near_miss:
+        combined.near_misses = []
     combined.rank(config.max_results, config=config)
 
     return ScanOut(

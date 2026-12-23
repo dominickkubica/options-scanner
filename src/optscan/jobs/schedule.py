@@ -63,16 +63,16 @@ SESSION_MINUTES = 390
 #: How long after recording the backup runs. Long enough that the day's capture and the
 #: day's recorded candidates are both in the copy, which is the point of backing up
 #: after the work rather than before it.
-BACKUP_DELAY_MINUTES = 15
+BACKUP_DELAY_MINUTES = 50
 
 #: How long after the watchlist capture the universe sweep starts. Long enough
 #: that the six symbols the screener actually scans are safely on disk before a
 #: nine minute, three hundred symbol job starts spending the rate limit.
 UNIVERSE_CAPTURE_DELAY_MINUTES = 5
 
-#: The universe capture takes about nine minutes, so the price refresh starts
-#: after it rather than competing with it for the same rate limit.
-PRICES_DELAY_MINUTES = 20
+#: The price refresh waits for the day to be over and published. The free feed is a quarter
+#: hour behind, and at twenty minutes past the capture it was storing 15:45 as the close.
+PRICES_DELAY_MINUTES = 50
 
 #: How far back the daily refresh asks for. Long enough to cover a holiday weekend
 #: and any day the machine was off, short enough that it is a handful of requests.
@@ -84,7 +84,7 @@ PRICE_REFRESH_DAYS = 10
 #: signals arrive a day late, which is recoverable but pointless to risk for ten
 #: minutes. The scan itself is a couple of seconds and touches no network at all.
 #:
-#: It also has to miss `record` at +30 and `backup` at +45. Landing on the backup would
+#: It also has to miss `record` at +30 and `backup` at +80. Landing on the backup would
 #: put this job's writes either side of the copy depending on which finished first.
 SIGNALS_DELAY_MINUTES = PRICES_DELAY_MINUTES + 15
 
@@ -161,9 +161,8 @@ def machine_clock_time(settings: Settings, at: time | None = None, on: date | No
     anywhere else, skipping the conversion would silently capture at the wrong point in
     the session, which is the one thing an IV history cannot tolerate.
 
-    Fixed to the offsets in effect on the given date, so the two DST changeovers move
-    the real time by an hour until the tasks are reinstalled. Only matters when machine
-    and market are in different zones.
+    Correct all year for a machine whose clock changes on the same nights as New York's,
+    which is anywhere in the United States that observes the change.
     """
     market_time = datetime.combine(
         on or date.today(),
@@ -349,7 +348,15 @@ def register_script(settings: Settings, job: ScheduledJob) -> str:
         f"-Argument {_quote(job.arguments)} -WorkingDirectory {_quote(str(REPO_ROOT))}"
     )
 
-    lines = [action, f"$trigger = New-ScheduledTaskTrigger -Daily -At {at}"]
+    lines = [
+        action,
+        f"$trigger = New-ScheduledTaskTrigger -Daily -At {at}",
+        # The cmdlet writes the start with today's UTC offset, which pins the task to that
+        # instant of the day in UTC. When the clocks changed in November every job began
+        # running an hour early, the 15:45 capture included, and nothing said so. A start
+        # with no offset is read as wall clock time.
+        f"$trigger.StartBoundary = ([datetime]{_quote(at)}).ToString('s')",
+    ]
 
     if job.repeat_minutes:
         # A daily trigger carries the repetition; the -Once trigger here is built only

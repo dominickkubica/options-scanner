@@ -391,6 +391,13 @@ class QuoteOut(ApiModel):
         default=None,
         description="Extended hours move, measured from today's close rather than yesterday's.",
     )
+    session_date: date | None = Field(
+        default=None,
+        description=(
+            "The session `last` belongs to. For the first quarter hour of a day a delayed "
+            "quote is still yesterday's, so today's move starts from `last` itself."
+        ),
+    )
     volume: int | None = None
     as_of: datetime | None = Field(
         default=None,

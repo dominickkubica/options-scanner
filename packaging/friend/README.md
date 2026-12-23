@@ -6,7 +6,8 @@ option chains, gamma and open-interest levels, and ranks credit spreads.
 
 Everything runs locally. Your data lives in the `data` folder next to this file and is
 never sent anywhere except the market-data services the app reads from (Yahoo Finance,
-and Alpaca if you add a key).
+Hyperliquid, OKX and Polymarket US for price estimates when a stock is quiet, and
+Alpaca if you add a key).
 
 ## Install (Windows)
 

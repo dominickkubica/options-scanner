@@ -23,6 +23,7 @@ export default function Levels({ summary }) {
   const levels = useAsync(
     () => api.levels(summary.symbol, days, expiry),
     [summary.symbol, days, expiry],
+    { cacheKey: `levels|${summary.symbol}|${days}|${expiry}` },
   );
 
   const data = levels.data;

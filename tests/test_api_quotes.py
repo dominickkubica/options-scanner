@@ -313,6 +313,26 @@ def test_the_realtime_price_never_overwrites_the_official_close(_clear: None) ->
     assert result.extended == pytest.approx(200.0)
 
 
+def test_the_opening_minutes_are_measured_from_yesterdays_close(_clear: None) -> None:
+    """The delayed bar is still yesterday's, so its close is the baseline, not its own."""
+    from optscan.providers.alpaca import AlpacaProvider
+
+    stale = quote(
+        "QQQ",
+        last=100.0,
+        previous_close=90.0,
+        as_of=datetime(2026, 9, 8, 13, 20, tzinfo=UTC),
+        volume=5_000_000,
+        session_date=date(2026, 9, 4),
+    )
+    trade = (101.0, datetime(2026, 9, 8, 13, 35, tzinfo=UTC))
+    result = AlpacaProvider._prefer_newer(stale, trade)
+    assert result.change == pytest.approx(1.0)
+    assert result.session_date == date(2026, 9, 8)
+    assert result.volume is None
+    assert result.day_open is None
+
+
 def test_the_realtime_price_never_brings_its_own_volume(_clear: None) -> None:
     """IEX volume is two percent of the real number: a wrong answer, not a late one."""
     result = race(

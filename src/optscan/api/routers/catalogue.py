@@ -19,6 +19,9 @@ broken feature rather than a wait. Every add returns a note saying so.
 
 from __future__ import annotations
 
+from functools import lru_cache
+from pathlib import Path
+
 from fastapi import APIRouter, HTTPException, Query, status
 
 from optscan.api.deps import SettingsDep
@@ -125,7 +128,14 @@ def db_moves(settings: Settings, placeholders: str, symbols: list[str]):
         LEFT JOIN ranked b ON b.symbol = a.symbol AND b.rn = 2
         WHERE a.rn = 1
     """
-    with db.session(settings.sqlite_path) as conn:
+    return _moves(settings.sqlite_path, db.stamp(settings.sqlite_path), sql, tuple(symbols))
+
+
+@lru_cache(maxsize=8)
+def _moves(path: Path, stamp: tuple[str, int, int], sql: str, symbols: tuple[str, ...]):
+    """The rows for one list of symbols, read again only when the database changes."""
+    del stamp
+    with db.session(path) as conn:
         return conn.execute(sql, symbols).fetchall()
 
 

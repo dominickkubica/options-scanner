@@ -15,6 +15,9 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 import pandas_market_calendars as mcal
 
+#: How far behind the free consolidated feed runs, with a margin.
+CONSOLIDATED_LAG_MINUTES = 20
+
 
 class SessionState(StrEnum):
     """Where a moment in time sits relative to the regular session."""
@@ -44,6 +47,12 @@ def _session_bounds(name: str, day: date) -> tuple[datetime, datetime] | None:
     open_utc = pd.Timestamp(row["market_open"]).tz_convert("UTC").to_pydatetime()
     close_utc = pd.Timestamp(row["market_close"]).tz_convert("UTC").to_pydatetime()
     return open_utc, close_utc
+
+
+def session_finished(day: date, by: datetime, calendar: str = "NYSE") -> bool:
+    """Whether the session on `day` had closed by the moment `by`. True on a day with none."""
+    bounds = _session_bounds(calendar, day)
+    return bounds is None or by >= bounds[1]
 
 
 def is_trading_day(day: date, calendar: str = "NYSE") -> bool:

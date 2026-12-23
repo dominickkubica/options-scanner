@@ -13,18 +13,48 @@ gets muted. `optscan manage` sends; this endpoint only reports what it would hav
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from typing import Any
 
 from fastapi import APIRouter
 
-from optscan.api.deps import ProviderFactoryDep, ScreenConfigDep, SettingsDep
+from optscan.api.deps import ProviderFactoryDep, ScreenConfigDep, SettingsDep, remembered
 from optscan.api.schemas import PortfolioOut
 from optscan.api.views import portfolio_view
 from optscan.jobs.manage import run_manage
 from optscan.logging import get_logger
-from optscan.providers import ProviderError
+from optscan.providers import MarketDataProvider, ProviderError
 
 router = APIRouter(tags=["positions"])
 log = get_logger("optscan.api.positions")
+
+
+#: Beta is a regression over years of daily bars and a corporate calendar moves in weeks,
+#: so asking the vendor for both on every visit bought nothing but the wait.
+SLOW_FACTS_SECONDS = 3600.0
+
+
+class _Unhurried:
+    """A provider whose daily history and calendars are asked for once an hour."""
+
+    def __init__(self, provider: MarketDataProvider) -> None:
+        self._provider = provider
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._provider, name)
+
+    def _hourly(self, what: str, *args: Any) -> Any:
+        return remembered(
+            ("positions", self._provider.name, what, *args),
+            datetime.now(UTC).date(),
+            lambda: getattr(self._provider, what)(*args),
+            seconds=SLOW_FACTS_SECONDS,
+        )
+
+    def get_history(self, symbol: str, days: int) -> Any:
+        return self._hourly("get_history", symbol, days)
+
+    def get_events(self, symbol: str) -> Any:
+        return self._hourly("get_events", symbol)
 
 
 @router.get("/positions", response_model=PortfolioOut)
@@ -40,7 +70,7 @@ def positions(
     """
     provider = None
     try:
-        provider = provider_factory()
+        provider = _Unhurried(provider_factory())
     except (ProviderError, NotImplementedError, OSError) as error:
         # Degrades rather than fails. Without a provider the positions still mark from
         # stored snapshots and the run says which checks it could not make.

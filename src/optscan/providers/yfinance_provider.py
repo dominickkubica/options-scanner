@@ -101,6 +101,21 @@ def _clean_timestamp(value: Any) -> datetime | None:
     return stamp.to_pydatetime()
 
 
+SECONDS_PER_HOUR = 3600
+
+
+def _joined(first: PriceBar, second: PriceBar) -> PriceBar:
+    """Two rows of one interval as the one bar they are."""
+    return second.model_copy(
+        update={
+            "open": first.open,
+            "high": max(first.high, second.high),
+            "low": min(first.low, second.low),
+            "volume": (first.volume or 0) + (second.volume or 0) or None,
+        }
+    )
+
+
 class YFinanceProvider(MarketDataProvider):
     """Delayed chains and quotes from Yahoo Finance."""
 
@@ -155,10 +170,13 @@ class YFinanceProvider(MarketDataProvider):
             ticker = self._ticker(symbol)
             if session is not None:
                 frame = ticker.history(
-                    start=session, end=session + timedelta(days=1), interval=mapped
+                    start=session,
+                    end=session + timedelta(days=1),
+                    interval=mapped,
+                    prepost=True,
                 )
             else:
-                frame = ticker.history(period=f"{max(days, 1)}d", interval=mapped)
+                frame = ticker.history(period=f"{max(days, 1)}d", interval=mapped, prepost=True)
         except Exception as error:  # yfinance raises bare exceptions
             raise _classify(error, symbol) from error
 
@@ -166,25 +184,33 @@ class YFinanceProvider(MarketDataProvider):
             raise NoDataAvailable(f"yahoo returned no {interval} bars for {symbol}")
 
         fetched = datetime.now(UTC)
+        seconds = pd.Timedelta(mapped.replace("m", "min")).total_seconds()
         bars: list[PriceBar] = []
         for stamp, row in frame.iterrows():
             ts = _clean_timestamp(stamp)
             close = non_negative(row.get("Close"))
             if ts is None or close is None:
                 continue
-            bars.append(
-                PriceBar(
-                    symbol=symbol.upper(),
-                    ts=ts,
-                    open=non_negative(row.get("Open")) or close,
-                    high=max(non_negative(row.get("High")) or close, close),
-                    low=min(non_negative(row.get("Low")) or close, close),
-                    close=close,
-                    volume=_clean_int(row.get("Volume")) or 0,
-                    fetched_at=fetched,
-                    source=self.name,
-                )
+            # The newest row is stamped with its last trade, not with its interval. Hourly
+            # rows start on the half hour, so there is nothing to round them to.
+            if seconds < SECONDS_PER_HOUR:
+                ts = datetime.fromtimestamp(ts.timestamp() // seconds * seconds, tz=UTC)
+            opened = non_negative(row.get("Open")) or close
+            bar = PriceBar(
+                symbol=symbol.upper(),
+                ts=ts,
+                open=opened,
+                high=max(non_negative(row.get("High")) or close, close, opened),
+                low=min(non_negative(row.get("Low")) or close, close, opened),
+                close=close,
+                # Yahoo reports no volume outside regular hours and writes it as zero.
+                volume=_clean_int(row.get("Volume")) or None,
+                fetched_at=fetched,
+                source=self.name,
             )
+            if bars and bars[-1].ts == ts:
+                bar = _joined(bars.pop(), bar)
+            bars.append(bar)
         return bars
 
     def get_live_quotes(self, symbols: Sequence[str]) -> dict[str, LiveQuote]:
@@ -229,11 +255,19 @@ class YFinanceProvider(MarketDataProvider):
                 else row.get("preMarketPrice")
             )
             stamp = row.get("regularMarketTime")
+            printed = row.get(
+                "postMarketTime" if state.startswith(("POST", "CLOSED")) else "preMarketTime"
+            )
             out[ticker] = LiveQuote(
                 symbol=ticker,
                 last=last,
                 previous_close=non_negative(row.get("regularMarketPreviousClose")),
                 extended=extended if outside else None,
+                extended_at=(
+                    datetime.fromtimestamp(printed, tz=UTC)
+                    if outside and extended is not None and printed
+                    else None
+                ),
                 volume=whole(row.get("regularMarketVolume")),
                 day_open=non_negative(row.get("regularMarketOpen")),
                 day_high=non_negative(row.get("regularMarketDayHigh")),

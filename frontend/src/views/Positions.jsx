@@ -21,7 +21,7 @@ function toneFor(severity) {
 }
 
 export default function Positions() {
-  const book = useAsync(() => api.positions(), []);
+  const book = useAsync(() => api.positions(), [], { cacheKey: "positions" });
   const data = book.data;
 
   if (book.loading) return <div className="loading">Marking positions...</div>;
@@ -46,7 +46,11 @@ export default function Positions() {
       <Panel title={`Portfolio, as of ${data.asof}`}>
         <div className="stats">
           <Stat label="open positions" value={data.positions.length} />
-          <Stat label="unrealized" value={money(data.unrealized, 2)} />
+          <Stat
+            label="unrealized"
+            // Nothing priced sums to zero, which reads as breaking even.
+            value={data.unmarked < data.positions.length ? money(data.unrealized, 2) : "n/a"}
+          />
           <Stat
             label="delta"
             value={num(data.delta, 1)}
@@ -61,12 +65,6 @@ export default function Positions() {
           />
         </div>
 
-        {data.unmarked > 0 && (
-          <Note>
-            {data.unmarked} of {data.positions.length} positions could not be marked, so
-            the portfolio greeks are withheld. The profit total covers only what priced.
-          </Note>
-        )}
         {data.beta_weighted_delta === null && (
           <Note>
             Beta weighted delta is not published. It needs enough overlapping price

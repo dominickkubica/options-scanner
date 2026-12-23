@@ -12,11 +12,17 @@ that work.
 
 from __future__ import annotations
 
+import threading
+from datetime import date
+from typing import Any
+
 from fastapi import APIRouter, Query
 
 from optscan.api.deps import ProviderFactoryDep, SettingsDep
 from optscan.api.schemas import IdeasOut
+from optscan.config import Settings
 from optscan.jobs.ideas import DEFAULT_FRESHNESS_DAYS, as_report, find_ideas, spread_plans
+from optscan.storage import db
 
 router = APIRouter(tags=["ideas"])
 
@@ -39,6 +45,31 @@ def trade_ideas(
     through the cached loaders. `plans=false` skips the fetch for a caller that only
     wants the list.
     """
-    ideas, notes = find_ideas(settings, freshness=freshness, include_provisional=provisional)
+    ideas, notes = _found(settings, freshness, provisional)
     attached = spread_plans(settings, ideas, provider_factory=provider_factory) if plans else None
     return IdeasOut(**as_report(ideas, notes, plans=attached))
+
+
+def warm_ideas(settings: Settings) -> None:
+    """Have the default list ready before the page is opened."""
+    _found(settings, DEFAULT_FRESHNESS_DAYS, False)
+
+
+def _found(settings: Settings, freshness: int, provisional: bool):
+    """The triggers, worked out again only when a price is stored or the day turns.
+
+    Three seconds over the whole universe, and stored daily bars change once a day.
+    """
+    key = (db.stamp(settings.sqlite_path), date.today(), freshness, provisional)
+    with _LOCK:
+        if _FOUND.get("key") != key:
+            _FOUND["found"] = find_ideas(
+                settings, freshness=freshness, include_provisional=provisional
+            )
+            _FOUND["key"] = key
+        ideas, notes = _FOUND["found"]
+    return list(ideas), list(notes)
+
+
+_FOUND: dict[str, Any] = {}
+_LOCK = threading.Lock()

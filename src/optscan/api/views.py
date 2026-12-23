@@ -72,7 +72,7 @@ from optscan.models import Leg, Opportunity, PriceBar, Right
 from optscan.screener.context import ExpiryAnalysis
 from optscan.screener.filters import Rejection
 from optscan.screener.gaps import Gap
-from optscan.screener.scan import scan_analysis
+from optscan.screener.scan import scan_once
 
 
 def iv_rank_view(rank, source_note: str | None = None) -> IvRankOut | None:
@@ -603,7 +603,7 @@ def _candidate_view(analysis, chosen, config) -> list[CandidateStrikeOut]:
         return []
 
     try:
-        result = scan_analysis(analysis, config)
+        result = scan_once(analysis, config)
     except (ValueError, KeyError):
         # A screen that cannot run is not a reason to lose the chart. The levels and
         # the cone are the substance of this panel; the strikes are an overlay.

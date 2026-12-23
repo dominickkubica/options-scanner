@@ -19,7 +19,7 @@ from datetime import UTC, datetime
 
 from optscan.logging import get_logger
 from optscan.market_calendar import SessionState, session_state
-from optscan.providers.tick_sources import Tick, TickSource
+from optscan.providers.tick_sources import STAND_INS, QuotePoll, Tick, TickSource
 
 log = get_logger("optscan.live.ticker")
 
@@ -32,10 +32,36 @@ MAX_PENDING = 1000
 LINGER_SECONDS = 20.0
 
 #: First and longest wait between reconnects.
-BACKOFF_SECONDS = (2.0, 60.0)
+BACKOFF_SECONDS = (0.5, 15.0)
 
 #: How often an idle source looks for a reason to connect.
 IDLE_CHECK_SECONDS = 1.0
+
+
+#: How fresh a trade must be to anchor an estimate, and how far a contract may sit from the
+#: stock it is named after before it is taken for something else entirely.
+ANCHOR_SECONDS = 15.0
+SAME_THING = 0.03
+
+#: The source an estimate carries, which is how everything downstream tells it from a trade.
+ESTIMATE = "estimate"
+
+#: Which feed's estimate is shown when several have one, best first, and how long a better
+#: one may be silent before the next takes over.
+ESTIMATE_ORDER = ("index", "hyperliquid", "okx")
+TAKEOVER_SECONDS = 30.0
+
+#: How old the last trade must be before an estimate is closer to the truth than it is.
+#: Measured separately for the index, which is why its wait is so much shorter.
+ESTIMATE_WAIT_SECONDS = {"index": 5.0}
+DEFAULT_WAIT_SECONDS = 60.0
+
+#: Midpoints kept per feed, to find the one that was true when a trade happened.
+MIDS_KEPT = 120
+
+
+def estimate_wait(source: str) -> float:
+    return ESTIMATE_WAIT_SECONDS.get(source.removeprefix(f"{ESTIMATE} "), DEFAULT_WAIT_SECONDS)
 
 
 class TickSubscription:
@@ -74,6 +100,13 @@ class TickHub:
         self._lock = threading.Lock()
         self._subscriptions: list[TickSubscription] = []
         self._last: dict[str, Tick] = {}
+        #: When each symbol was last heard about, on this machine's clock.
+        self._heard: dict[str, float] = {}
+        #: Per symbol and feed: recent (time, midpoint) pairs, when the feed last spoke, and
+        #: the (trade, midpoint) pair that was true at the same moment.
+        self._mids: dict[tuple[str, str], deque[tuple[float, float]]] = {}
+        self._mid_heard: dict[tuple[str, str], float] = {}
+        self._anchors: dict[tuple[str, str], tuple[float, float]] = {}
         self._empty_since: float | None = None
         self._stop = threading.Event()
         self._threads: list[threading.Thread] = []
@@ -120,17 +153,78 @@ class TickHub:
     def accept(self, tick: Tick) -> None:
         """Take one trade from any feed, unless a newer one has already been seen."""
         with self._lock:
+            self._heard[tick.symbol] = time.monotonic()
             held = self._last.get(tick.symbol)
             if held is not None and tick.at < held.at:
                 return
             self._last[tick.symbol] = tick
+            self._anchor(tick)
             for subscription in self._subscriptions:
                 if tick.symbol in subscription.symbols:
                     subscription.offer(tick)
 
+    def _anchor(self, trade: Tick) -> None:
+        fresh = time.time() - trade.at <= ANCHOR_SECONDS
+        for source in ESTIMATE_ORDER:
+            key = (trade.symbol, source)
+            mids = self._mids.get(key)
+            if not mids:
+                continue
+            # The midpoint when the trade happened, not when word of it arrived: a feed that
+            # is two seconds behind would otherwise borrow two seconds of the wrong move.
+            mid = next((price for at, price in reversed(mids) if at <= trade.at), None)
+            if mid is None:
+                # Nothing was held that far back. The first one after will do for a trade
+                # that has only just happened, and for an older one nothing will.
+                if not fresh:
+                    continue
+                mid = mids[0][1]
+            other_units = trade.symbol in STAND_INS and source != "okx"
+            if not other_units and abs(mid / trade.price - 1) > SAME_THING:
+                self._anchors.pop(key, None)
+                continue
+            self._anchors[key] = (trade.price, mid)
+
+    def estimate(self, mid: Tick) -> None:
+        """Move the last trade by as much as the thing tracking it has moved since.
+
+        Only the move is borrowed. A contract's own level carries a premium, and for a fund
+        it is an index in different units.
+        """
+        key = (mid.symbol, mid.source)
+        with self._lock:
+            now = time.monotonic()
+            self._mids.setdefault(key, deque(maxlen=MIDS_KEPT)).append((mid.at, mid.price))
+            self._mid_heard[key] = now
+            if key not in self._anchors and mid.symbol in self._last:
+                self._anchor(self._last[mid.symbol])
+            anchor = self._anchors.get(key)
+            better = ESTIMATE_ORDER[: ESTIMATE_ORDER.index(mid.source)]
+            if anchor is None or any(
+                (mid.symbol, source) in self._anchors
+                and now - self._mid_heard[(mid.symbol, source)] < TAKEOVER_SECONDS
+                for source in better
+            ):
+                return
+            price, then = anchor
+            source = f"{ESTIMATE} {mid.source}"
+            guess = Tick(mid.symbol, round(price * mid.price / then, 4), mid.at, source)
+            for subscription in self._subscriptions:
+                if mid.symbol in subscription.symbols:
+                    subscription.offer(guess)
+
     def _wanted(self) -> frozenset[str]:
         with self._lock:
             return frozenset().union(*(sub.symbols for sub in self._subscriptions))
+
+    def quiet(self, seconds: float) -> frozenset[str]:
+        """The followed symbols no feed has mentioned for this long."""
+        now = time.monotonic()
+        return frozenset(
+            symbol
+            for symbol in self._wanted()
+            if now - self._heard.get(symbol, float("-inf")) >= seconds
+        )
 
     def _start(self) -> None:
         for source in self._sources():
@@ -158,7 +252,12 @@ class TickHub:
                 continue
             began = time.monotonic()
             try:
-                source.run(self._wanted, self.accept, _Until(self._should_run))
+                until = _Until(self._should_run)
+                if isinstance(source, QuotePoll):
+                    source.run(self._wanted, self.accept, until, self.quiet)
+                else:
+                    take = self.estimate if source.estimates else self.accept
+                    source.run(self._wanted, take, until)
                 wait = BACKOFF_SECONDS[0]
             except Exception as error:  # a feed must never take the server with it
                 # The type, not the message: a handshake error can quote its request.

@@ -51,7 +51,9 @@ from dataclasses import dataclass
 from itertools import pairwise
 from typing import Literal
 
-from optscan.analytics.greeks import MIN_TIME_TO_EXPIRY, bsm_greeks
+import numpy as np
+
+from optscan.analytics.greeks import MIN_SIGMA, MIN_TIME_TO_EXPIRY, bsm_greeks
 from optscan.models import Right
 
 #: Contracts per option. Every US listed equity and index option, barring an
@@ -292,6 +294,47 @@ def total_gex_at(
     return total if priced else None
 
 
+def _totals(
+    rows: Sequence[OiRow],
+    prices: Sequence[float],
+    rate: float,
+    contract_size: int,
+) -> list[float | None]:
+    """`total_gex_at` for many spots at once. Same rows counted, same number per spot.
+
+    The sweep reprices every contract at a hundred and more spots and only wants gamma,
+    so doing it one contract at a time spent most of the panel's time on prices, deltas
+    and thetas nobody read.
+    """
+    held = [
+        row
+        for row in rows
+        if row.open_interest > 0
+        and row.priceable
+        and row.iv > MIN_SIGMA  # type: ignore[operator]
+        and math.isfinite(row.strike)
+        and row.strike > 0.0
+    ]
+    if len(held) != sum(1 for row in rows if row.open_interest > 0 and row.priceable):
+        # Something degenerate is in the chain. The one at a time path knows what to do.
+        return [total_gex_at(rows, price, rate, contract_size=contract_size) for price in prices]
+    if not held:
+        return [None] * len(prices)
+
+    strike = np.array([row.strike for row in held])
+    sigma = np.array([row.iv for row in held], dtype=float)
+    years = np.array([row.years for row in held])
+    signed = np.array(
+        [row.open_interest * (1.0 if row.right is Right.CALL else -1.0) for row in held]
+    )
+    spots = np.asarray(prices, dtype=float)[:, None]
+    deviation = sigma * np.sqrt(years)
+    first = (np.log(spots / strike) + (rate + 0.5 * sigma * sigma) * years) / deviation
+    density = np.exp(-0.5 * first * first) / math.sqrt(2.0 * math.pi)
+    exposure = signed * density / (spots * deviation) * contract_size * spots * spots * 0.01
+    return [float(value) for value in exposure.sum(axis=1)]
+
+
 def zero_gamma(
     rows: Sequence[OiRow],
     spot: float,
@@ -319,12 +362,12 @@ def zero_gamma(
     low, high = spot * (1.0 - band), spot * (1.0 + band)
     step = (high - low) / (points - 1)
 
-    samples: list[tuple[float, float]] = []
-    for index in range(points):
-        price = low + step * index
-        total = total_gex_at(rows, price, rate, contract_size=contract_size)
-        if total is not None:
-            samples.append((price, total))
+    prices = [low + step * index for index in range(points)]
+    samples = [
+        (price, total)
+        for price, total in zip(prices, _totals(rows, prices, rate, contract_size), strict=True)
+        if total is not None
+    ]
 
     # A curve that is zero at every sample is not a flip at the first price tried, it is
     # a chain with nothing in it. Checked before the scan rather than inside it, because

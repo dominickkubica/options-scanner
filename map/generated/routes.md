@@ -8,12 +8,12 @@ Every route, all under `/api`. *Uses* is what the endpoint reaches through optsc
 |---|---|---|---|---|
 | `/backtest` | POST | `api/routers/backtest.py` | jobs/backtest.py: MAX_LEVEL_SYMBOLS, Strategy, run; universe.py: UniverseError | `Backtest` |
 | `/backtest/rules` | GET | `api/routers/backtest.py` | analytics/rules.py: describe | `Backtest` |
-| `/catalogue` | GET | `api/routers/catalogue.py` | catalogue.py: build_catalogue, search; storage/db.py: session | `Browse`, `components/SymbolSearch` |
+| `/catalogue` | GET | `api/routers/catalogue.py` | catalogue.py: build_catalogue, search; storage/db.py: session, stamp | `Browse`, `components/SymbolSearch` |
 | `/gaps` | GET | `api/routers/scan.py` | api/deps.py: SolvedSymbol, solved_symbol; api/views.py: gap_view; screener/gaps.py: find_gaps; storage/db.py: list_watchlist, seed_watchlist, session; tickers.py: is_ticker, normalize_ticker | - |
 | `/health` | GET | `api/routers/health.py` | optscan: __version__; providers/: provider_is_realtime | `App` |
-| `/home` | GET | `api/routers/catalogue.py` | catalogue.py: build_catalogue; storage/db.py: session | `Home` |
-| `/ideas` | GET | `api/routers/ideas.py` | jobs/ideas.py: DEFAULT_FRESHNESS_DAYS, as_report, find_ideas, spread_plans | `Ideas` |
-| `/journal` | GET | `api/routers/journal.py` | analytics/insights.py: insights; analytics/journal.py: build_report; analytics/ledger.py: build_trades, journal_entries; analytics/positions.py: DTE_CLASSES, MISTAKE_TAGS, STOP_MULTIPLE, attach, build_book, build_positions, cap_to_median_risk, cash_flows, entries_from_positions, filter_positions, trend_labels; api/views.py: book_view, journal_view; storage/db.py: session; storage/journal_book.py: annotations, fill_times, screenshots, starting_balance, vix; storage/ledger.py: all_transactions; storage/vendor.py: daily_bars, preferred_source; storage/vol_index.py: series | `Journal` |
+| `/home` | GET | `api/routers/catalogue.py` | catalogue.py: build_catalogue; storage/db.py: session, stamp | `Home` |
+| `/ideas` | GET | `api/routers/ideas.py` | jobs/ideas.py: DEFAULT_FRESHNESS_DAYS, as_report, find_ideas, spread_plans; storage/db.py: stamp | `Ideas` |
+| `/journal` | GET | `api/routers/journal.py` | analytics/insights.py: insights; analytics/journal.py: build_report; analytics/ledger.py: build_trades, journal_entries; analytics/positions.py: DTE_CLASSES, MISTAKE_TAGS, STOP_MULTIPLE, attach, build_book, build_positions, cap_to_median_risk, cash_flows, entries_from_positions, filter_positions, trend_labels; api/deps.py: remembered; api/views.py: book_view, journal_view; storage/db.py: session, stamp; storage/journal_book.py: annotations, fill_times, screenshots, starting_balance, vix; storage/ledger.py: all_transactions; storage/vendor.py: daily_bars, preferred_source; storage/vol_index.py: series | `Journal` |
 | `/journal/annotation` | PUT | `api/routers/journal.py` | analytics/ledger.py: build_trades; analytics/positions.py: Annotation, attach, build_positions, trend_labels; storage/db.py: session; storage/journal_book.py: annotations, fill_times, save_annotation, screenshots, starting_balance, vix; storage/ledger.py: all_transactions; storage/vendor.py: daily_bars, preferred_source; storage/vol_index.py: series | `Journal` |
 | `/journal/balance` | PUT | `api/routers/journal.py` | storage/db.py: session; storage/journal_book.py: set_starting_balance | `Journal` |
 | `/journal/export.csv` | GET | `api/routers/journal.py` | analytics/ledger.py: build_trades; analytics/positions.py: attach, build_positions, to_trader, trend_labels; storage/db.py: session; storage/journal_book.py: annotations, fill_times, screenshots, starting_balance, vix; storage/ledger.py: all_transactions; storage/vendor.py: daily_bars, preferred_source; storage/vol_index.py: series | `Journal` |
@@ -23,20 +23,20 @@ Every route, all under `/api`. *Uses* is what the endpoint reaches through optsc
 | `/journal/screenshot/{shot_id}` | DELETE GET | `api/routers/journal.py` | storage/db.py: session; storage/journal_book.py: delete_screenshot, screenshot | `Journal` |
 | `/live/status` | GET | `api/routers/live.py` | api/deps.py: live_hub | `App` |
 | `/live/stream` | GET | `api/routers/live.py` | api/deps.py: live_hub | `live` |
-| `/live/ticks` | GET | `api/routers/live.py` | api/deps.py: tick_hub | `ticks` |
+| `/live/ticks` | GET | `api/routers/live.py` | api/deps.py: tick_hub; live/ticker.py: ESTIMATE, estimate_wait | `ticks` |
 | `/payoff` | POST | `api/routers/payoff.py` | analytics/payoff.py: DEFAULT_RANGE, build_payoff; api/routers/symbols.py: require_symbol; api/views.py: payoff_view | `Payoff` |
 | `/positions` | GET | `api/routers/positions.py` | api/views.py: portfolio_view; jobs/manage.py: run_manage; providers/: ProviderError | `Positions` |
 | `/quotes` | GET | `api/routers/quotes.py` | api/deps.py: live_quotes; market_calendar.py: session_state | `useQuotes` |
 | `/refresh` | POST | `api/routers/refresh.py` | api/deps.py: clear_live_caches | `components/common` |
-| `/scan` | GET | `api/routers/scan.py` | api/deps.py: SolvedSymbol, solved_symbol; api/views.py: near_miss_view, opportunity_view; screener/scan.py: ScanResult, scan_analysis; storage/db.py: list_watchlist, seed_watchlist, session; tickers.py: is_ticker, normalize_ticker | `BestPlays` |
-| `/signals` | GET | `api/routers/signals.py` | jobs/signals.py: run_scan; storage/db.py: session; storage/vendor.py: preferred_source | `Signals` |
+| `/scan` | GET | `api/routers/scan.py` | api/deps.py: SolvedSymbol, solved_symbol; api/views.py: near_miss_view, opportunity_view; screener/scan.py: ScanResult, scan_once; storage/db.py: list_watchlist, seed_watchlist, session; tickers.py: is_ticker, normalize_ticker | `BestPlays`, `Underlying` |
+| `/signals` | GET | `api/routers/signals.py` | api/deps.py: remembered; jobs/signals.py: run_scan; storage/db.py: session, stamp; storage/vendor.py: preferred_source | `Signals` |
 | `/signals/recent` | GET | `api/routers/signals.py` | storage/db.py: session; storage/signals.py: recent_signals, signal_counts | `Signals` |
-| `/symbols/{symbol}` | GET | `api/routers/symbols.py` | api/deps.py: solved_symbol; api/views.py: symbol_summary_view | `App` |
+| `/symbols/{symbol}` | GET | `api/routers/symbols.py` | api/deps.py: solved_symbol; api/views.py: symbol_summary_view | `App`, `Underlying` |
 | `/symbols/{symbol}/chain` | GET | `api/routers/symbols.py` | api/deps.py: solved_symbol; api/views.py: chain_view | `Chain`, `Payoff`, `Underlying` |
-| `/symbols/{symbol}/gex` | GET | `api/routers/levels.py` | analytics/gex.py: OiRow, build_profile; analytics/greeks.py: time_to_expiry; api/deps.py: MAX_OI_EXPIRIES, live_quotes, make_provenance, oi_chain, oi_expiries, vendor_symbol; api/views.py: gex_view; market_calendar.py: market_local_date, previous_trading_day, session_state; tickers.py: normalize_ticker | `Gex` |
+| `/symbols/{symbol}/gex` | GET | `api/routers/levels.py` | analytics/gex.py: OiRow, build_profile; analytics/greeks.py: time_to_expiry; api/deps.py: MAX_OI_EXPIRIES, live_quotes, make_provenance, oi_chain, oi_expiries, vendor_symbol; api/views.py: gex_view; market_calendar.py: market_local_date, previous_trading_day, session_state; tickers.py: normalize_ticker | `Gex`, `Underlying` |
 | `/symbols/{symbol}/history` | GET | `api/routers/symbols.py` | api/deps.py: DAILY_INTERVAL, price_history; api/views.py: history_view | `Home`, `Underlying` |
-| `/symbols/{symbol}/levels` | GET | `api/routers/levels.py` | analytics/levels.py: build_levels; api/deps.py: price_history, solved_symbol; api/views.py: levels_view | `Levels` |
-| `/symbols/{symbol}/news` | GET | `api/routers/symbols.py` | providers/: get_news_provider; providers/errors.py: NoDataAvailable, ProviderError | `News` |
+| `/symbols/{symbol}/levels` | GET | `api/routers/levels.py` | analytics/levels.py: build_levels; api/deps.py: price_history, solved_symbol; api/views.py: levels_view | `Levels`, `Underlying` |
+| `/symbols/{symbol}/news` | GET | `api/routers/symbols.py` | api/deps.py: remembered; providers/: get_news_provider; providers/errors.py: NoDataAvailable, ProviderError | `News`, `Underlying` |
 | `/watchlist` | GET | `api/routers/watchlist.py` | api/deps.py: live_quotes; api/routers/quotes.py: quote_views; catalogue.py: last_capture; storage/db.py: list_watchlist, seed_watchlist, session | `App` |
 | `/watchlist/{symbol}` | DELETE POST | `api/routers/catalogue.py` | catalogue.py: build_catalogue; storage/db.py: add_symbol, remove_symbol, session; tickers.py: normalize_ticker | `Browse`, `components/SymbolSearch` |
 
@@ -46,10 +46,11 @@ Each `_TimedCache`, the TTL constants used where it is filled, and the functions
 
 | cache | capacity | TTL | filled in | cleared by |
 |---|---|---|---|---|
+| `_ANSWERS` | 128 | none (until replaced) | `remembered` | `clear_caches`, `clear_live_caches` |
 | `_EVENTS` | MAX_CACHED_SYMBOLS | none (until replaced) | `event_window` | `clear_caches` |
 | `_HISTORY` | MAX_CACHED_SYMBOLS | HISTORY_TTL_SECONDS = 900.0 s, INTRADAY_TTL_SECONDS = 15.0 s | `price_history` | `clear_caches`, `clear_live_caches` |
-| `_LIVE_CHAINS` | 8 | LIVE_CHAIN_TTL_SECONDS = 20.0 s | `live_chain` | `clear_caches`, `clear_live_caches` |
+| `_LIVE_CHAINS` | 8 | LIVE_CHAIN_TTL_SECONDS = 20.0 s | `_fetch_live_chain` | `clear_caches`, `clear_live_caches` |
 | `_OI_CHAINS` | 64 | OI_CHAIN_TTL_SECONDS = 300.0 s | `oi_chain` | `clear_caches`, `clear_live_caches` |
 | `_OI_EXPIRIES` | 16 | OI_EXPIRIES_TTL_SECONDS = 900.0 s | `oi_expiries` | `clear_caches`, `clear_live_caches` |
-| `_QUOTES` | 32 | QUOTE_TTL_SECONDS = 5.0 s | `live_quotes` | `clear_caches`, `clear_live_caches` |
+| `_QUOTES` | 128 | FORMING_QUOTE_TTL_SECONDS = 15.0 s, QUOTE_TTL_SECONDS = 5.0 s | `live_quotes` | `clear_caches`, `clear_live_caches` |
 | `_SOLVED` | MAX_CACHED_SYMBOLS | none (until replaced) | `_solve` | `clear_caches` |

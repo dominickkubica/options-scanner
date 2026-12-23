@@ -35,6 +35,7 @@ from fastapi.responses import StreamingResponse
 from optscan.api.deps import SettingsDep, live_hub, tick_hub
 from optscan.api.schemas import LiveStatusOut
 from optscan.live import Subscription, TickHub, TickSubscription
+from optscan.live.ticker import ESTIMATE, estimate_wait
 from optscan.logging import get_logger
 
 router = APIRouter(tags=["live"])
@@ -51,7 +52,11 @@ DISCONNECT_CHECK_SECONDS = 1.0
 
 #: Least time between two frames of trades. Four redraws a second reads as live, and a
 #: busy symbol prints far more often than that.
-TICK_FRAME_SECONDS = 0.25
+TICK_FRAME_SECONDS = 0.1
+
+#: How often the trade stream says it is alive. The page reopens a stream that misses a few,
+#: which it can only do if silence is never normal.
+TICK_BEAT_SECONDS = 2.0
 
 # Annotated aliases rather than calls in default arguments, the same convention deps.py
 # uses. Same wiring, and it keeps the linter's general objection to calls in defaults
@@ -187,13 +192,25 @@ async def _tick_events(
         while not await request.is_disconnected():
             ticks = await asyncio.to_thread(subscription.take, DISCONNECT_CHECK_SECONDS)
             if ticks:
-                last_beat = time.monotonic()
-                rows = [[t.symbol, t.price, t.at, t.day_volume, t.source] for t in ticks]
-                yield _frame("ticks", {"session": hub.market, "ticks": rows})
+                rows = [
+                    [t.symbol, t.price, t.at, t.day_volume, t.source]
+                    for t in ticks
+                    if not t.source.startswith(ESTIMATE)
+                ]
+                # Apart from the trades, so nothing that draws trades can pick one up.
+                guesses = {
+                    t.symbol: [t.price, t.at, estimate_wait(t.source)]
+                    for t in ticks
+                    if t.source.startswith(ESTIMATE)
+                }
+                if rows:
+                    yield _frame("ticks", {"session": hub.market, "ticks": rows})
+                if guesses:
+                    yield _frame("estimates", guesses)
                 await asyncio.sleep(TICK_FRAME_SECONDS)
-            elif time.monotonic() - last_beat >= HEARTBEAT_SECONDS:
+            if time.monotonic() - last_beat >= TICK_BEAT_SECONDS:
                 last_beat = time.monotonic()
-                yield ": keepalive\n\n"
+                yield _frame("beat", {"session": hub.market})
     finally:
         hub.release(subscription)
 

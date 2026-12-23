@@ -30,11 +30,14 @@ from __future__ import annotations
 import threading
 from collections import OrderedDict
 from collections.abc import Callable, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, time
 from functools import lru_cache
 from pathlib import Path
-from typing import Annotated
+from time import monotonic, sleep
+from typing import Annotated, cast
+from zoneinfo import ZoneInfo
 
 from fastapi import Depends
 
@@ -46,7 +49,7 @@ from optscan.jobs.scan import STALE_AFTER_HOURS, load_iv_history
 from optscan.jobs.snapshot import capture_symbol
 from optscan.live import LiveHub, TickHub
 from optscan.logging import get_logger
-from optscan.market_calendar import SessionState, session_state
+from optscan.market_calendar import SessionState, market_local_date, session_state
 from optscan.models import ChainSnapshot, LiveQuote, OptionChain, PriceBar, SymbolEvents
 from optscan.providers import (
     MarketDataProvider,
@@ -59,14 +62,15 @@ from optscan.providers import (
 from optscan.providers.tick_sources import tick_sources
 from optscan.screener.config import DEFAULT_CONFIG_FILENAME, ScreenConfig
 from optscan.screener.context import SymbolAnalysis, analyze_snapshot
+from optscan.screener.scan import scan_once
 from optscan.storage import db
 from optscan.storage.vendor import recent_daily_bars
 
 log = get_logger("optscan.api.deps")
 
-#: Solved symbols held in memory. Six watchlist symbols is the normal case and a
-#: solved SPY capture is a few megabytes, so this is generous rather than tight.
-MAX_CACHED_SYMBOLS = 16
+#: Solved symbols held in memory. It has to hold every pinned symbol with room to browse:
+#: at sixteen, thirteen pins and four others pushed each other out and were solved again.
+MAX_CACHED_SYMBOLS = 40
 
 #: How long a fetched candle series is reused. Daily bars only move once a day, but
 #: the current session's bar keeps updating, so this is short enough that the age
@@ -89,6 +93,9 @@ INTRADAY_TTL_SECONDS = 15.0
 #: budget of 200. Not zero, because three panels on one screen asking at the same
 #: instant should share one fetch rather than race for three.
 QUOTE_TTL_SECONDS = 5.0
+
+#: How old a quote may be and still draw the last daily candle.
+FORMING_QUOTE_TTL_SECONDS = 15.0
 
 #: Live quotes are never fetched for more symbols than this in one call. The watchlist
 #: is seven; the catalogue is hundreds, and it deliberately stays on stored closes.
@@ -210,7 +217,7 @@ _EVENTS = _TimedCache(MAX_CACHED_SYMBOLS)
 _HISTORY = _TimedCache(MAX_CACHED_SYMBOLS)
 
 #: Live quotes, keyed by the exact set asked for.
-_QUOTES = _TimedCache(32)
+_QUOTES = _TimedCache(128)
 
 #: Live chains, per symbol. Holds False for a symbol whose vendor just failed, so an
 #: outage costs one request per window rather than one per panel per render.
@@ -224,6 +231,9 @@ _OI_CHAINS = _TimedCache(64)
 #: Expiry lists, per symbol. Separate from the chains because it is one cheap request
 #: that every expiry selector needs and no chain fetch can answer.
 _OI_EXPIRIES = _TimedCache(16)
+
+#: Finished answers that only change when something they were built from does.
+_ANSWERS = _TimedCache(128)
 
 #: One lock per symbol and capture, so concurrent requests for the same chain solve it
 #: once between them instead of once each.
@@ -257,6 +267,31 @@ def _release_solve_lock(key: object) -> None:
         _SOLVE_LOCKS.pop(key, None)
 
 
+def remembered[T](
+    name: object, stamp: object, build: Callable[[], T], *, seconds: float | None = None
+) -> T:
+    """`build()`, run again only when `stamp` differs from last time or `seconds` pass.
+
+    The stamp has to cover everything the answer is built from. One request builds and the
+    rest wait for it, so opening a page twice does not do the work twice.
+    """
+    key = ("answer", name)
+
+    def held() -> tuple[object, T] | None:
+        entry = cast("tuple[object, T] | None", _ANSWERS.get(key, monotonic()))
+        return entry if entry is not None and entry[0] == stamp else None
+
+    entry = held()
+    if entry is None:
+        with _solve_lock(key):
+            entry = held()
+            if entry is None:
+                entry = (stamp, build())
+                expires = None if seconds is None else monotonic() + seconds
+                _ANSWERS.put(key, entry, expires_at=expires)
+    return entry[1]
+
+
 def clear_live_caches() -> None:
     """Drop only the short-lived caches, so the next request refetches from the vendor.
 
@@ -273,6 +308,7 @@ def clear_live_caches() -> None:
     _HISTORY.clear()
     _OI_CHAINS.clear()
     _OI_EXPIRIES.clear()
+    _ANSWERS.clear()
 
 
 def clear_caches() -> None:
@@ -289,6 +325,7 @@ def clear_caches() -> None:
     _LIVE_CHAINS.clear()
     _OI_CHAINS.clear()
     _OI_EXPIRIES.clear()
+    _ANSWERS.clear()
     with _SOLVE_LOCKS_GUARD:
         _SOLVE_LOCKS.clear()
     screen_config.cache_clear()
@@ -459,6 +496,14 @@ def live_chain(settings: Settings, symbol: str) -> ChainSnapshot | None:
     if state is not SessionState.OPEN:
         return None
 
+    # Locked per symbol: opening a page asks for the summary, the grid and the levels at
+    # once, and each used to fetch the whole chain for itself.
+    with _solve_lock(("live chain", symbol)):
+        return _fetch_live_chain(settings, symbol)
+
+
+def _fetch_live_chain(settings: Settings, symbol: str) -> ChainSnapshot | None:
+    """The cached live chain, or a new one. Called with the symbol's lock held."""
     key = ("chain", symbol)
     now = datetime.now(UTC).timestamp()
     cached = _LIVE_CHAINS.get(key, now)
@@ -691,6 +736,57 @@ def solved_symbol(
         )
 
 
+#: How often the warm set is checked. Nothing is redone unless its source changed.
+WARM_SECONDS = 60.0
+
+#: Quiet time around the chain captures, New York time, when the vendor budget is theirs.
+CAPTURE_WINDOW = (time(15, 40), time(16, 20))
+
+
+def warm_pinned(settings: Settings) -> None:
+    """Solve and scan the pinned symbols before anybody clicks one.
+
+    Reads local captures. The one vendor request is a corporate calendar per symbol, made
+    once per capture and skipped while the daily captures run. A failure here is only a
+    slower first click.
+
+    Never while the market is open. Solving a symbol then means fetching its whole chain,
+    and doing that for every pin every minute would spend the vendor budget on pages nobody
+    opened.
+    """
+    state = session_state(datetime.now(UTC), settings.market_calendar, settings.market_timezone)
+    if state is SessionState.OPEN:
+        return
+    clock = datetime.now(ZoneInfo(settings.market_timezone)).time()
+    if CAPTURE_WINDOW[0] <= clock < CAPTURE_WINDOW[1]:
+        return
+    config = screen_config()
+    with db.session(settings.sqlite_path) as conn:
+        symbols = db.list_watchlist(conn)
+    for symbol in symbols:
+        try:
+            solved = solved_symbol(
+                symbol, settings, config, provider_factory=provider_factory_dep()
+            )
+            if solved is not None:
+                scan_once(solved.analysis, config)
+        except Exception as error:
+            log.warning("could not warm symbol", symbol=symbol, error=str(error))
+        # The page being opened right now comes first.
+        sleep(0.05)
+
+
+def keep_warm(settings: Settings, also: Sequence[Callable[[], object]] = ()) -> None:
+    """Run the slow work ahead of the click, for as long as the server is up."""
+    while True:
+        for job in (*also, lambda: warm_pinned(settings)):
+            try:
+                job()
+            except Exception as error:
+                log.warning("could not warm", error=str(error))
+        sleep(WARM_SECONDS)
+
+
 def _solve(
     normalized: str,
     snapshot: ChainSnapshot,
@@ -705,17 +801,25 @@ def _solve(
     # The same loader the CLI scan uses, so the dashboard and the terminal can never
     # rank a symbol against different history. It picks one vendor's series and says
     # which; it never pools two.
-    iv_history = load_iv_history(settings, normalized, snapshot)
-    history = list(iv_history.points)
-
+    #
+    # The calendar is a vendor request and the history is local work, so they overlap.
     events: EventWindow | None = None
     events_note: str | None = None
-    if with_events:
-        events, events_note = event_window(
-            normalized,
-            snapshot.session_date,
-            provider_factory=provider_factory,
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        calendar = (
+            pool.submit(
+                event_window,
+                normalized,
+                snapshot.session_date,
+                provider_factory=provider_factory,
+            )
+            if with_events
+            else None
         )
+        iv_history = load_iv_history(settings, normalized, snapshot)
+        if calendar is not None:
+            events, events_note = calendar.result()
+    history = list(iv_history.points)
 
     # now is deliberately not passed. Liquidity scoring measures trade recency, and
     # for a stored capture the honest reference is the capture itself: a snapshot from
@@ -952,6 +1056,8 @@ def live_quotes(
 
     result = _fetch_live_quotes(settings, wanted)
     _QUOTES.put(key, result, expires_at=now + QUOTE_TTL_SECONDS)
+    for symbol, quote in result[0].items():
+        _QUOTES.put(("quote", symbol), quote, expires_at=now + FORMING_QUOTE_TTL_SECONDS)
     return result
 
 
@@ -1014,17 +1120,24 @@ def _forming_bar(settings: Settings, symbol: str, newest_stored: date) -> PriceB
 
     Built from the same live quote the watchlist pills use, so the chart's last candle
     and the header price cannot disagree. Returns None outside a session, when the quote
-    is a stored fallback, or when the quote's session is already held and has finished:
-    a completed bar is the official one and is left alone.
+    is a stored fallback, or when the quote's session is an earlier day already held.
     """
-    quotes, _note = live_quotes(settings, [symbol])
-    quote = quotes.get(symbol)
+    # The pinned list has usually just quoted this symbol. Trades move the candle in the
+    # browser, so a quote a few seconds older costs nothing and saves a vendor request.
+    quote = _QUOTES.get(("quote", symbol), datetime.now(UTC).timestamp())
+    if not isinstance(quote, LiveQuote):
+        quotes, _note = live_quotes(settings, [symbol])
+        quote = quotes.get(symbol)
     if quote is None or quote.feed == "stored" or quote.last is None:
         return None
     session = quote.session_date
-    if session is None or session < newest_stored:
+    # No open yet means the day's first official bar has not arrived. Drawing one anyway
+    # would give the candle an open that moves with every trade.
+    if session is None or session < newest_stored or quote.day_open is None:
         return None
-    if session == newest_stored and session_state(datetime.now(UTC)) is not SessionState.OPEN:
+    # Today's stored bar can have been read before the close, so the quote outranks it for
+    # as long as today lasts. An earlier session's stored bar is the finished one.
+    if session == newest_stored and session != market_local_date(datetime.now(UTC)):
         return None
 
     return PriceBar(
@@ -1182,6 +1295,74 @@ def _intraday_from_any(
     return [], errors
 
 
+def _intraday_with_tail(
+    providers: Sequence[MarketDataProvider],
+    symbol: str,
+    interval: str,
+    days: int,
+    session: date | None,
+) -> tuple[list[PriceBar], list[str]]:
+    """The first vendor's bars, with the newest ones taken from the last vendor.
+
+    The consolidated feed withholds its last quarter hour. Yahoo's minute bars run to the
+    current minute and, over a full session of QQQ, NVDA and TJX on 2026-12-23, matched the
+    consolidated closes to a basis point and the volume to a tenth of a percent at the
+    median. Both are asked at once, and losing Yahoo costs only the tail.
+    """
+    today = market_local_date(datetime.now(UTC))
+    # Hourly rows do not start at the same minute at both vendors, so they cannot be joined.
+    other_day = session is not None and session != today
+    if len(providers) == 1 or interval == "1Hour" or other_day:
+        return _intraday_from_any(providers, symbol, interval, days, session)
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        pending = pool.submit(_newest_bars, providers[-1], symbol, interval, today)
+        bars, errors = _intraday_from_any(providers, symbol, interval, days, session)
+        newest = pending.result()
+    if not bars or bars[-1].source == providers[-1].name:
+        return bars, errors
+    return splice_tail(bars, newest), errors
+
+
+def _newest_bars(
+    provider: MarketDataProvider, symbol: str, interval: str, today: date
+) -> list[PriceBar]:
+    try:
+        return list(provider.get_intraday_bars(symbol, interval, 1, session=today))
+    except (ProviderError, OSError, NotImplementedError) as error:
+        log.warning("newest bars unavailable", symbol=symbol, error=str(error))
+        return []
+
+
+def splice_tail(bars: list[PriceBar], newest: list[PriceBar]) -> list[PriceBar]:
+    """Replace everything after the last consolidated bar with `newest`.
+
+    The last consolidated bar is replaced too, because the feed can end part way through
+    it. A bar with no volume is a stopgap from the thin real time feed: it stays only where
+    `newest` has nothing as recent.
+    """
+    held = next((i for i in range(len(bars) - 1, -1, -1) if bars[i].volume is not None), None)
+    if held is None or not newest:
+        return bars
+    edge = bars[held].ts
+    tail = [bar for bar in newest if bar.ts > edge]
+    if not tail:
+        return bars
+    same = next((bar for bar in newest if bar.ts == edge and bar.volume), None)
+    last = bars[held]
+    if same is not None:
+        last = last.model_copy(
+            update={
+                "high": max(last.high, same.high),
+                "low": min(last.low, same.low),
+                "close": same.close,
+                "volume": max(last.volume or 0, same.volume or 0),
+            }
+        )
+    after = [bar for bar in bars[held + 1 :] if bar.ts > tail[-1].ts]
+    return [*bars[:held], last, *tail, *after]
+
+
 def _intraday_history(
     symbol: str,
     interval: str,
@@ -1204,7 +1385,7 @@ def _intraday_history(
         return [], "No provider here can serve intraday candles."
 
     try:
-        bars, errors = _intraday_from_any(providers, symbol, interval, days, session)
+        bars, errors = _intraday_with_tail(providers, symbol, interval, days, session)
         if not bars and errors:
             return [], f"{interval} candles unavailable: {'; '.join(errors)}"
     except NoDataAvailable:

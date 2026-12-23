@@ -63,6 +63,7 @@ export default function Gex({ symbol }) {
   const gex = useAsync(
     () => api.gex(symbol, { expiry, withinDays }),
     [symbol, expiry, withinDays],
+    { cacheKey: `gex|${symbol}|${expiry}|${withinDays}` },
   );
   const data = gex.data;
   const regime = REGIMES[data?.regime] || REGIMES.unknown;

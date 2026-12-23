@@ -66,6 +66,7 @@ def quote_view(quote: LiveQuote) -> QuoteOut:
         change_pct=quote.change_pct,
         extended=quote.extended,
         extended_change=quote.extended_change,
+        session_date=quote.session_date,
         volume=quote.volume,
         as_of=quote.as_of,
         session=quote.session,

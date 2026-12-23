@@ -1,10 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "../api.js";
 import PriceChart, { INDICATOR_WARMUP } from "../components/chart/PriceChart.jsx";
 import { IvRankGauge, SkewCurve, TermStructure } from "../components/charts.jsx";
 import { easternDay } from "../components/chart/liveBars.js";
-import { ErrorBox, Note, Panel, Provenance, Stat, useAsync } from "../components/common.jsx";
+import { ErrorBox, Note, Panel, Provenance, Stat, prefetch, useAsync } from "../components/common.jsx";
 import { count, num, pct, vol } from "../format.js";
+
+//: Six months of sessions.
+const DEFAULT_DAYS = 126;
 
 //: How often the chart re-asks the server while it is open. Matched to the server's own
 //: intraday cache: asking faster returns the identical payload and spends a request to
@@ -14,6 +17,51 @@ const CHART_REFRESH_SECONDS = 15;
 //: The same for today's minute candles. Trades already move the newest one, so this only
 //: has to replace what they built with the real bar, at the pace minute bars appear.
 const SESSION_REFRESH_SECONDS = 30;
+
+/** What identifies one request for candles, shared by the chart and whatever loads it early. */
+export function historyKey(symbol, { days, interval, session }) {
+  return `history|${symbol}|${days}|${interval}|${session || ""}`;
+}
+
+let hovering = null;
+
+/**
+ * Handlers that fetch what a symbol's page opens with while the pointer rests on its name.
+ * Resting, not passing: running down the list must not ask for every name in it.
+ */
+const first = { days: DEFAULT_DAYS + INDICATOR_WARMUP, interval: "1Day", session: null };
+
+export function prefetchChart(symbol) {
+  prefetch(historyKey(symbol, first), () => api.history(symbol, first));
+}
+
+/** The chart and the header numbers, which is what a click on a ticker shows first. */
+export function prefetchTicker(symbol) {
+  prefetchChart(symbol);
+  prefetch(`summary|${symbol}`, () => api.symbol(symbol));
+}
+
+/** The other tabs of the ticker on screen. The news and the gamma chain are the only two
+ *  the server has to ask a vendor for, one request each, and it keeps both for minutes. */
+export function prefetchTabs(symbol) {
+  prefetch(`chain|${symbol}|null`, () => api.chain(symbol, null));
+  prefetch(`levels|${symbol}|365|null`, () => api.levels(symbol, 365, null));
+  prefetch(`plays|${symbol}`, () => api.scan([symbol], 200, { nearMiss: true }));
+  prefetch(`news|${symbol}`, () => api.news(symbol));
+  prefetch(`gex|${symbol}|null|null`, () => api.gex(symbol, { expiry: null, withinDays: null }));
+}
+
+export function prefetchOnHover(symbol) {
+  return {
+    onPointerEnter: () => {
+      window.clearTimeout(hovering);
+      hovering = window.setTimeout(() => {
+        prefetchTicker(symbol);
+      }, 80);
+    },
+    onPointerLeave: () => window.clearTimeout(hovering),
+  };
+}
 
 // The volatility view of one underlying: where price has been, where implied vol sits
 // against its own history, how vol varies across expiries, and how it varies across
@@ -31,11 +79,14 @@ const SESSION_REFRESH_SECONDS = 30;
 //
 // So the price panel renders from `symbol` alone and every volatility panel below it
 // is conditional. The absence is stated once, at the top, with what to do about it.
-export default function Underlying({ symbol, summary, refresh = 0 }) {
-  const ticker = summary?.symbol || symbol;
+//
+// The chart asks for its candles from `symbol`, at once. Waiting for the summary to say
+// which symbol it was made every click cost both requests, one after the other.
+export default function Underlying({ symbol, summary, summaryLoading = false, refresh = 0 }) {
+  const ticker = symbol;
   // Sessions of history, not calendar days: the endpoint returns one bar per unit. 126
   // is six months of trading, and is the chart's default window.
-  const [days, setDays] = useState(126);
+  const [days, setDays] = useState(DEFAULT_DAYS);
   const [chosenExpiry, setSkewExpiry] = useState(null);
   // Intraday drill-in. `session` set means the chart is showing one named day
   // rather than a rolling window, which is a different question and gets its own
@@ -51,8 +102,18 @@ export default function Underlying({ symbol, summary, refresh = 0 }) {
   const history = useAsync(
     () => api.history(ticker, { days: days + INDICATOR_WARMUP, interval, session }),
     [ticker, days, interval, session, refresh],
-    { keepOnError: true },
+    {
+      keepOnError: true,
+      cacheKey: historyKey(ticker, { days: days + INDICATOR_WARMUP, interval, session }),
+    },
   );
+  // Changing the interval or the window keeps the old candles up until the new ones land.
+  // Changing the symbol never does.
+  const kept = useRef(null);
+  if (history.data) kept.current = { ticker, session, data: history.data };
+  const previous =
+    kept.current?.ticker === ticker && kept.current.session === session ? kept.current.data : null;
+  const shown = history.data || previous;
 
   // Redraw the chart on a clock, not only when the symbol changes.
   //
@@ -81,6 +142,7 @@ export default function Underlying({ symbol, summary, refresh = 0 }) {
     : summary?.expiries.find((item) => item.dte > 0)?.expiry ?? null;
   const chain = useAsync(() => api.chain(ticker, skewExpiry), [ticker, skewExpiry], {
     enabled: Boolean(summary),
+    cacheKey: `chain|${ticker}|${skewExpiry}`,
   });
 
   const openSession = (day, chosen) => {
@@ -95,7 +157,7 @@ export default function Underlying({ symbol, summary, refresh = 0 }) {
 
   return (
     <>
-      {!summary && (
+      {!summary && !summaryLoading && (
         <Note>
           No option chains have been captured for {ticker}, so the volatility panels
           below are not available. The price history is real and is shown. Pin it on
@@ -134,13 +196,14 @@ export default function Underlying({ symbol, summary, refresh = 0 }) {
           therefore names the series rather than the window. */}
       <Panel
         title="Price"
-        right={<Provenance provenance={history.data?.provenance} label="fetched" />}
+        right={<Provenance provenance={shown?.provenance} label="fetched" />}
       >
         <ErrorBox error={history.error} />
-        {history.data?.note && <Note>{history.data.note}</Note>}
+        {shown?.note && <Note>{shown.note}</Note>}
         <PriceChart
           symbol={ticker}
-          bars={history.data?.symbol === ticker ? history.data.bars : undefined}
+          bars={shown?.bars}
+          settled={Boolean(history.data)}
           loading={history.loading}
           days={days}
           onDaysChange={setDays}
@@ -152,10 +215,14 @@ export default function Underlying({ symbol, summary, refresh = 0 }) {
         />
         <div className="chart-note">
           {session
-            ? "One session, intraday, moving with each trade while it is today's. The last quarter hour has prices but no volume, because the free feed withholds it. Bounded to the calendar day rather than to market hours, so the pre and post market bars are included: on a quiet name those are often the whole reason to open a day."
+            ? "One session, intraday, moving with each trade while it is today's. Prices outside market hours can come without a volume. Bounded to the calendar day rather than to market hours, so the pre and post market bars are included: on a quiet name those are often the whole reason to open a day."
             : "Daily candles are read from stored history, so they work for any synced symbol. Weekly and monthly are those same bars grouped, not a second series. Click a candle to open that day."}
         </div>
       </Panel>
+
+      {!summary && summaryLoading && (
+        <div className="loading">Loading the option panels...</div>
+      )}
 
       {summary && (
       <div className="grid-2">
@@ -194,7 +261,7 @@ export default function Underlying({ symbol, summary, refresh = 0 }) {
             </select>
           </label>
         </div>
-        {chain.loading && <div className="loading">Solving...</div>}
+        {chain.loading && !chain.data && <div className="loading">Solving...</div>}
         <ErrorBox error={chain.error} />
         {chain.data && (
           <SkewCurve

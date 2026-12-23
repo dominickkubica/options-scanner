@@ -53,8 +53,10 @@ for a listed contract and the liquidity filter treats the two very differently.
 
 from __future__ import annotations
 
+import ssl
 from collections.abc import Sequence
 from datetime import UTC, date, datetime, time, timedelta
+from functools import lru_cache
 from typing import Any, ClassVar
 
 import httpx
@@ -257,6 +259,16 @@ def parse_occ_symbol(contract: str) -> tuple[str, date, Right, float]:
     return underlying, expiry, right, strike
 
 
+@lru_cache(maxsize=1)
+def _tls() -> ssl.SSLContext:
+    """One TLS context for every client.
+
+    A provider is built per request, and loading the certificate store took longer than
+    the request it was for.
+    """
+    return httpx.create_ssl_context()
+
+
 class AlpacaProvider(MarketDataProvider):
     """Alpaca market data, free Basic plan by default.
 
@@ -280,6 +292,7 @@ class AlpacaProvider(MarketDataProvider):
         self._limiter = RateLimiter(settings.alpaca_requests_per_minute)
         self._client = client or httpx.Client(
             timeout=30.0,
+            verify=_tls(),
             headers={
                 "APCA-API-KEY-ID": settings.alpaca_key_id.get_secret_value(),
                 "APCA-API-SECRET-KEY": settings.alpaca_secret_key.get_secret_value(),
@@ -523,6 +536,20 @@ class AlpacaProvider(MarketDataProvider):
         # a thin after hours tick. It belongs beside it, exactly as the tape's does.
         if session_state(when) in (SessionState.PRE, SessionState.POST):
             return quote.model_copy(update={"extended": price, "extended_at": when})
+        # For the first quarter hour the delayed bar is still yesterday's, so its close is
+        # what today's move is measured from and its range and volume belong to yesterday.
+        day = market_local_date(when)
+        if quote.last is not None and quote.session_date and quote.session_date < day:
+            quote = quote.model_copy(
+                update={
+                    "previous_close": quote.last,
+                    "session_date": day,
+                    "day_open": None,
+                    "day_high": None,
+                    "day_low": None,
+                    "volume": None,
+                }
+            )
         # The real time print can be outside the delayed bar's range, because that bar
         # is fifteen minutes behind it. Extending the high and low keeps the forming
         # candle consistent with its own close instead of drawing a close outside its

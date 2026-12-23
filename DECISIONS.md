@@ -3855,6 +3855,70 @@ bars that are off screen, so a year always fell back to a line.
 today.** The in the money side is mostly intrinsic value and solved to 250 vol points on
 QQQ. Term structure leaves out an expiry that settles today, and says so.
 
+### 2026-12-23: a live stream that recovers by itself, right closes, faster pages
+
+**Stored closes were wrong.** The price sync ran before the close and kept that day's bar as
+if it were final, and the importer never overwrites, so 59 sessions since 2026-09-09 held a
+mid afternoon price (NVDA 2026-12-14: 126.05 stored, 123.62 actual). The sync now drops a
+session that has not finished plus the feed's lag, and replaces a stored bar that was
+imported before its session closed. 13,326 bars were corrected; the 2,932 others imported
+early already matched, checked on 12 symbols against Yahoo (104 bars, none off by 0.4%).
+Finished bars are still never overwritten. Backtests, signals and ideas computed from these
+sessions before this date used the wrong closes.
+
+**The scheduled tasks ran an hour early after the clocks changed.** The trigger carried a UTC
+offset. It is now wall clock time. Existing tasks keep the old trigger until reinstalled.
+
+**The live stream has a backstop.** Yahoo's socket and IEX both go quiet after hours or stall.
+A silent Yahoo socket is replaced after 15 s in market hours, retries start at 0.5 s, and any
+symbol unheard for 3 s is asked about over REST. The server beats every 2 s so the page can
+tell a dead stream from a quiet market, and reopens it.
+
+**Estimates from tracking contracts.** Hyperliquid's perpetuals trade around the clock. Pyth
+now needs a paid key and Polymarket's equity feed needs account credentials, so neither is
+used. Mean error in bp against the next real minute bar, extended hours, three days:
+
+| gap | QQQ last / est | NVDA last / est | SPY last / est | GLD last / est |
+|---|---|---|---|---|
+| 1 min | 1.9 / 1.1 | 5.9 / 2.6 | 2.8 / 2.3 | 6.8 / 6.1 |
+| 30 min | 10.0 / 1.4 | 31.0 / 3.0 | 7.9 / 3.5 | 23.1 / 12.5 |
+
+Within seconds of a trade the estimate was no better than the trade (36 live cases), so it
+shows only after 60 s of quiet. It is labelled, drawn as a dashed line, and never reaches a
+candle, a quote or storage. Overnight, 20:00 to 04:00, is untested: there is no trade to
+check against. Only the contract's move is borrowed, since its level carries a premium.
+
+**Pages.** Charts no longer wait on the option summary, the last answer is redrawn while a
+fresh one loads, and the 15 minutes the free consolidated feed withholds is filled from Yahoo.
+
+**An index in market hours, and a second contract venue.** Polymarket US publishes the
+Nasdaq 100, the S&P 500 and gold once a second with no key, regular session only for the
+indexes. Checked against consolidated trades over nine five minute windows on 2026-12-21 to
+23, mean error in bp, with the feed two seconds behind:
+
+| trade is | QQQ last / est | SPY last / est | GLD last / est |
+|---|---|---|---|
+| 2 s old | 0.71 / 0.71 | 0.44 / 0.44 | 0.56 / 0.56 |
+| 5 s old | 1.15 / 1.02 | 0.70 / 0.67 | 0.88 / 0.76 |
+| 10 s old | 1.63 / 1.01 | 0.97 / 0.65 | 1.24 / 0.78 |
+| 30 s old | 2.89 / 1.01 | 1.71 / 0.65 | 2.09 / 0.77 |
+
+So it shows from 5 s, and a price more than 3 s late is dropped. Its delay was measured on
+BTC at the same address (median 1.5 s) because the index was shut; the index itself has not
+been watched live yet. OKX's contracts were as close as Hyperliquid's and add IWM (30 minutes:
+6.9 last, 2.3 est), so they fill in when Hyperliquid is silent. Binance and Bybit refuse
+requests from here and were left alone. Gate lists TJX but had too few trades to check. A trade
+is now paired with the contract's price at the time of the trade, not when it was heard.
+
+**Repeated work.** Opening key levels or best plays rescored thousands of candidates each
+time. A scan is now run once per solved capture and shared; signals, the journal and trade
+ideas are kept until the database changes; the gamma sweep is vectorised (tested equal to
+the one contract at a time answer); betas and calendars on the positions page are kept an
+hour and news two minutes. The server solves the pinned symbols in the background after it
+starts, about 20 s of work and never while the market is open (solving then fetches a
+whole chain), and the page fetches a ticker's other tabs once it is drawn.
+Measured in the browser with everything preloaded, clicks draw in 5 to 85 ms.
+
 ## Archived from CLAUDE.md, 2026-10-22
 
 Moved verbatim when CLAUDE.md was trimmed for token cost. CLAUDE.md keeps every rule as a

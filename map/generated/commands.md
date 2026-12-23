@@ -27,7 +27,7 @@ Every `optscan` command, its handler in `cli.py`, and the modules the handler im
 | `scan` | `_cmd_scan` | `jobs/scan.py`, `screener/config.py` |
 | `schedule` | `_cmd_schedule` | `console.py`, `jobs/schedule.py` |
 | `search` | `_cmd_search` | `analytics/backtest.py`, `console.py`, `jobs/backtest.py`, `jobs/search.py` |
-| `serve` | `_cmd_serve` | `api/deps.py`, `console.py`, `jobs/launcher.py` |
+| `serve` | `_cmd_serve` | `api/deps.py`, `api/routers/ideas.py`, `console.py`, `jobs/launcher.py` |
 | `shortcut` | `_cmd_shortcut` | `jobs/launcher.py` |
 | `signals` | `_cmd_signals` | `console.py`, `jobs/signals.py`, `storage/db.py`, `storage/signals.py`, `universe.py` |
 | `snapshot` | `_cmd_snapshot` | `jobs/snapshot.py`, `providers/`, `universe.py` |

@@ -136,6 +136,11 @@ class Settings(BaseSettings):
     # Credentials. Never logged, never committed. Optional until Phase 5.
     alpaca_key_id: SecretStr | None = None
     alpaca_secret_key: SecretStr | None = None
+    #: Polymarket CLOB API credentials, read only here for its stock price feed. Never a
+    #: wallet private key: nothing in this project signs an order.
+    polymarket_api_key: SecretStr | None = None
+    polymarket_secret: SecretStr | None = None
+    polymarket_passphrase: SecretStr | None = None
 
     # Alpaca. The feed decides both the delay and how far back option data may be
     # asked for. `indicative` is the free tier: a derivative of OPRA, delayed fifteen
@@ -185,6 +190,9 @@ class Settings(BaseSettings):
     # requests at all.
     tick_stream_enabled: bool = True
 
+    #: Show where a contract that tracks the stock is trading when the stock itself has gone
+    #: quiet. Read only, no account, and always labelled as an estimate.
+    tick_estimates_enabled: bool = True
     # Symbols followed at once. Thirty is Alpaca's free plan ceiling for its socket.
     tick_max_symbols: int = Field(default=30, gt=0)
 
@@ -214,7 +222,14 @@ class Settings(BaseSettings):
             raise ValueError(f"{name} is not a real time of day: {value!r}")
         return f"{hour:02d}:{minute:02d}"
 
-    @field_validator("alpaca_key_id", "alpaca_secret_key", mode="before")
+    @field_validator(
+        "alpaca_key_id",
+        "alpaca_secret_key",
+        "polymarket_api_key",
+        "polymarket_secret",
+        "polymarket_passphrase",
+        mode="before",
+    )
     @classmethod
     def _blank_secret_is_unset(cls, value: object) -> object:
         """An empty .env entry means unset, not set to the empty string.
@@ -370,7 +385,13 @@ class Settings(BaseSettings):
             "live_enabled": self.live_enabled,
             "credentials_set": sorted(
                 name
-                for name in ("alpaca_key_id", "alpaca_secret_key")
+                for name in (
+                    "alpaca_key_id",
+                    "alpaca_secret_key",
+                    "polymarket_api_key",
+                    "polymarket_secret",
+                    "polymarket_passphrase",
+                )
                 if getattr(self, name) is not None
             ),
         }

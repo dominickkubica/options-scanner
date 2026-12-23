@@ -9,6 +9,7 @@ import ColourPicker from "./ColourPicker.jsx";
 import LiveBadge from "./LiveBadge.jsx";
 import { easternDay, tailStart } from "./liveBars.js";
 import { useLiveBars } from "./useLiveBars.js";
+import { useEstimate } from "../../ticks.js";
 import {
   loadColours,
   resolveCoreColour,
@@ -342,6 +343,8 @@ export default function PriceChart({
   symbol,
   bars: servedBars,
   loading,
+  // False while the bars are the previous interval's, held up until the new ones land.
+  settled = true,
   days,
   onDaysChange,
   // Session drill-in. When `session` is set the parent is supplying one day of
@@ -659,7 +662,7 @@ export default function PriceChart({
     // The view is chosen when what is being looked at changes, and never again: a chart
     // that scrolled back to its opening position on every refresh could not be read.
     const view = [symbol, session, dataInterval, interval, days, displayBars[0]?.time].join("|");
-    if (displayBars.length === 0 || drawnView.current === view) return;
+    if (!settled || displayBars.length === 0 || drawnView.current === view) return;
     drawnView.current = view;
 
     // What to show is not what was loaded.
@@ -683,7 +686,11 @@ export default function PriceChart({
       // so fall back to the most recent slice rather than showing nothing.
       // While the session is still trading, the candle being watched is the last one, so
       // it opens there instead.
-      const trading = last >= 0 && last === displayBars.length - 1 && session === easternDay(Date.now() / 1000);
+      const today = session === easternDay(Date.now() / 1000);
+      const trading = last >= 0 && last === displayBars.length - 1 && today;
+      // After the bell the candles still forming are the after hours ones, so today's view
+      // runs on to them. A past day ends where its session did.
+      if (today && last >= 0) last = displayBars.length - 1;
       range =
         first >= 0 && last > first && !(trading && last - first > INTRADAY_VISIBLE_BARS)
           ? { from: Math.max(0, first - 4), to: Math.min(displayBars.length, last + 4) }
@@ -697,7 +704,7 @@ export default function PriceChart({
 
     if (range) chart.timeScale().setVisibleLogicalRange(range);
     else chart.timeScale().fitContent();
-  }, [displayBars, effectiveType, theme, isIntraday, windowBars, symbol, session, dataInterval, interval, days]);
+  }, [displayBars, effectiveType, theme, isIntraday, windowBars, symbol, session, dataInterval, interval, days, settled]);
 
   // Computed once for both the lines and the legend that reads them.
   const overlays = useMemo(
@@ -925,6 +932,26 @@ export default function PriceChart({
     setDragId(null);
   }
 
+  // Where the tracking contract puts the price while the stock itself is quiet. A dashed
+  // line of its own, never a candle: nothing traded there.
+  const estimate = useEstimate(trading ? symbol : null);
+  useEffect(() => {
+    const series = effectiveType === "candles" ? seriesRef.current.candle : seriesRef.current.area;
+    if (!series || estimate === null) return undefined;
+    const line = series.createPriceLine({
+      price: estimate,
+      color: theme.axis,
+      lineWidth: 1,
+      lineStyle: 2,
+      axisLabelVisible: true,
+      title: "est",
+    });
+    return () => {
+      // The chart can already be gone when the page is closing.
+      if (chartRef.current) series.removePriceLine(line);
+    };
+  }, [estimate, effectiveType, theme]);
+
   const direction = readout && readout.change !== null && readout.change < 0 ? "neg" : "pos";
 
   return (
@@ -947,6 +974,14 @@ export default function PriceChart({
             <span className="chart-last dim">no candles</span>
           )}
           {trading && <LiveBadge symbol={symbol} />}
+          {estimate !== null && (
+            <span
+              className="estimate"
+              title="No recent trade in the stock. This is its last trade, moved by as much as an index or contract that tracks it has moved since. An estimate, not a price anybody paid."
+            >
+              ≈ {num(estimate)} est.
+            </span>
+          )}
         </div>
 
         {readout && (

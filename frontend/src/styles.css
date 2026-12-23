@@ -2529,6 +2529,46 @@ tr.under-sampled td {
   letter-spacing: 0;
 }
 
+/* The extended hours price: smaller than the close it sits beside, coloured by its own move. */
+.extended-price {
+  font-family: var(--numeric);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.quote-stack .extended-price {
+  font-size: 11px;
+}
+
+.extended-price.up {
+  color: var(--good);
+}
+
+.extended-price.down {
+  color: var(--bad);
+}
+
+.extended-label {
+  margin-right: 5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* Prose inside a table cell, where every cell is otherwise kept on one line. */
+.spread-plan {
+  white-space: normal;
+}
+
+.estimate {
+  white-space: nowrap;
+  font-family: var(--numeric);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
 .quote-sub.up {
   color: var(--good);
 }
@@ -3270,15 +3310,6 @@ button.chip {
 
 .calendar-cell.clickable:hover {
   transform: scale(1.06);
-}
-
-/* One ticker's figures while another's load: visible, and clearly not current. */
-.main .panel {
-  transition: opacity 200ms ease;
-}
-
-.main.swapping .panel {
-  opacity: 0.35;
 }
 
 /* One press look for everything that can be pressed. */

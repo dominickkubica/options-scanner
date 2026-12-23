@@ -27,12 +27,16 @@ like a bug.
 
 from __future__ import annotations
 
+import sqlite3
 from dataclasses import dataclass, field
 from datetime import date
+from functools import lru_cache
+from pathlib import Path
 
 from optscan.config import Settings
 from optscan.logging import get_logger
-from optscan.storage import db, snapshot_files
+from optscan.storage import db
+from optscan.tickers import is_ticker, normalize_ticker
 from optscan.universe import Universe, UniverseError, load_universe
 
 log = get_logger("optscan.catalogue")
@@ -106,6 +110,36 @@ class Catalogue:
         return tuple(e for e in self.entries if e.screenable)
 
 
+@lru_cache(maxsize=2)
+def _coverage(path: Path, stamp: tuple[str, int, int]) -> dict[str, sqlite3.Row]:
+    """What price history is stored for each symbol, read again only when it changes.
+
+    A pass over every stored daily bar, half a second of it, on every page load.
+    """
+    del stamp
+    with db.session(path) as conn:
+        return {
+            row["symbol"]: row
+            for row in conn.execute(
+                """
+                SELECT symbol,
+                       -- DISTINCT, not a sum over sources. AAPL holds 2,511 Alpaca
+                       -- sessions and 3,188 Market Chameleon ones covering mostly the
+                       -- same days; summing them reported 5,699 sessions of history
+                       -- for a symbol that has about 3,188. The two richest histories
+                       -- in the database were the two the number lied about.
+                       COUNT(DISTINCT session_date) AS sessions,
+                       MIN(session_date)            AS first,
+                       MAX(session_date)            AS last,
+                       MAX(iv30 IS NOT NULL)        AS has_iv,
+                       GROUP_CONCAT(DISTINCT source) AS sources
+                FROM vendor_daily
+                GROUP BY symbol
+                """
+            )
+        }
+
+
 def build_catalogue(settings: Settings, universe: Universe | None = None) -> Catalogue:
     """Assemble everything known about every symbol.
 
@@ -130,26 +164,7 @@ def build_catalogue(settings: Settings, universe: Universe | None = None) -> Cat
     with db.session(settings.sqlite_path) as conn:
         db.seed_watchlist(conn, settings.default_watchlist)
         watchlist = set(db.list_watchlist(conn))
-        coverage = {
-            row["symbol"]: row
-            for row in conn.execute(
-                """
-                SELECT symbol,
-                       -- DISTINCT, not a sum over sources. AAPL holds 2,511 Alpaca
-                       -- sessions and 3,188 Market Chameleon ones covering mostly the
-                       -- same days; summing them reported 5,699 sessions of history
-                       -- for a symbol that has about 3,188. The two richest histories
-                       -- in the database were the two the number lied about.
-                       COUNT(DISTINCT session_date) AS sessions,
-                       MIN(session_date)            AS first,
-                       MAX(session_date)            AS last,
-                       MAX(iv30 IS NOT NULL)        AS has_iv,
-                       GROUP_CONCAT(DISTINCT source) AS sources
-                FROM vendor_daily
-                GROUP BY symbol
-                """
-            )
-        }
+    coverage = _coverage(settings.sqlite_path, db.stamp(settings.sqlite_path))
 
     symbols = set(group_of) | set(coverage) | watchlist
     entries: list[SymbolEntry] = []
@@ -241,18 +256,23 @@ def last_capture(settings: Settings, symbol: str) -> date | None:
     From the directory name rather than by opening the parquet: the layout is
     `symbol=SPY/session_date=2026-07-30/...`, so the answer is already in the path.
     """
-    latest: date | None = None
-    for path in snapshot_files(settings.snapshot_path, symbol):
-        part = path.parent.name
+    if not is_ticker(symbol):
+        return None
+    base = settings.snapshot_path / f"symbol={normalize_ticker(symbol)}"
+    if not base.is_dir():
+        return None
+    # Newest first, and stop there: only the last session is wanted, and listing every
+    # file of every session was most of the time a page of pinned names took.
+    for part in sorted((item.name for item in base.iterdir()), reverse=True):
         if not part.startswith("session_date="):
             continue
         try:
             captured = date.fromisoformat(part.removeprefix("session_date="))
         except ValueError:
             continue
-        if latest is None or captured > latest:
-            latest = captured
-    return latest
+        if any((base / part).glob("*.parquet")):
+            return captured
+    return None
 
 
 def _as_date(value) -> date | None:
