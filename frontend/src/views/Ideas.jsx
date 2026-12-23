@@ -130,12 +130,12 @@ export default function Ideas({ onSelect }) {
             <table>
               <thead>
                 <tr>
-                  <th className="left">symbol</th>
-                  <th className="left">triggered</th>
-                  <th>price</th>
-                  <th title="This symbol's own estimated round trip spread.">cost</th>
-                  <th>hold</th>
-                  <th className="left">strategy</th>
+                  <th className="left">Symbol</th>
+                  <th className="left">Triggered</th>
+                  <th>Price</th>
+                  <th title="This symbol's own estimated round trip spread.">Cost</th>
+                  <th>Hold</th>
+                  <th className="left">Strategy</th>
                 </tr>
               </thead>
               <tbody>

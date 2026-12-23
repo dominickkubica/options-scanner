@@ -25,7 +25,10 @@
   --good: #1fd9a0;
   --bad: #ff3b69;
   --warn: #f0a63c;
-  --mono: "JetBrains Mono", "Cascadia Mono", Consolas, "SF Mono", monospace;
+  --accent-light: #7ab8ff;
+
+  /* For commands and code only. Figures use --numeric, below. */
+  --code: "JetBrains Mono", "Cascadia Mono", Consolas, "SF Mono", monospace;
   /* Prices, quoted the way a broker quotes them.
    *
    * Inter rather than the monospace face. A true monospace widens every glyph to the
@@ -39,8 +42,8 @@
 
   /* One radius scale. Every corner in the app comes from here so nothing drifts. */
   --r-sm: 8px;
-  --r: 12px;
-  --r-lg: 12px;
+  --r: 14px;
+  --r-lg: 18px;
   --r-pill: 999px;
 
   /* Chart palette. Separate tokens rather than reusing --good and --bad directly,
@@ -58,6 +61,50 @@
   --chart-crosshair: #6a7386;
   --chart-ma-fast: #f0a63c;
   --chart-ma-slow: #a855f7;
+  --chart-level: #b98a3e;
+
+  /* One type scale, and only these. Captions and column heads, body and controls,
+     card titles, section titles, then the three sizes a headline figure comes in. */
+  --t-caption: 11.5px;
+  --t-small: 13px;
+  --t-body: 14px;
+  --t-title: 17px;
+  --t-stat: 22px;
+  --t-stat-lg: 32px;
+  --t-screen: 28px;
+
+  /* One raised edge for every surface: a hairline of light along the top and a soft
+     drop underneath, so a panel sits on the page without a border drawn round it. */
+  --edge: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 10px 30px -18px rgba(0, 0, 0, 0.8);
+
+  /* Fast start, long soft landing. Everything that moves uses it. */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: dark;
+}
+
+/* Thin and in the palette. The default bar is a white stripe down a dark page. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+::selection {
+  background: rgba(59, 125, 237, 0.4);
+}
+
+/* One focus ring for every control, shown for keyboard use only. */
+:focus-visible {
+  outline: 2px solid var(--accent-light);
+  outline-offset: 2px;
+}
+
+code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--panel-2);
+  font-family: var(--code);
+  font-size: 0.92em;
 }
 
 * {
@@ -66,8 +113,11 @@
 
 body {
   margin: 0;
-  background: var(--bg);
+  background:
+    radial-gradient(1100px 520px at 72% -180px, rgba(59, 125, 237, 0.13), transparent 70%) fixed,
+    var(--bg);
   color: var(--text);
+  font-variant-numeric: tabular-nums;
   /* Inter is self hosted through @fontsource-variable, so there is no runtime font
      request and no flash of fallback text on a dashboard that is opened cold. */
   font:
@@ -92,9 +142,9 @@ button {
 
 .app {
   display: grid;
-  grid-template-columns: 224px 1fr;
+  grid-template-columns: 248px minmax(0, 1fr);
   min-height: 100vh;
-  gap: 16px;
+  gap: 24px;
   padding: 16px;
 }
 
@@ -102,9 +152,10 @@ button {
    what separates it from the content now, which is one less line on the screen. */
 .sidebar {
   background: var(--panel);
+  box-shadow: var(--edge);
   border: none;
-  border-radius: var(--r);
-  padding: 16px 12px;
+  border-radius: var(--r-lg);
+  padding: 18px 12px;
   display: flex;
   flex-direction: column;
   gap: 22px;
@@ -119,10 +170,14 @@ button {
    <small> is relative and would otherwise grow with the name. */
 .brand {
   padding: 4px 10px 20px;
-  font-weight: 700;
+  font-weight: 800;
   font-size: 36px;
   line-height: 1.1;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.03em;
+  background: linear-gradient(100deg, #fff 30%, var(--accent-light));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .brand small {
@@ -135,11 +190,12 @@ button {
 }
 
 .section-label {
-  padding: 0 10px 6px;
-  color: var(--dim);
-  font-size: 10.5px;
+  padding: 0 10px 8px;
+  color: var(--muted);
+  font-size: var(--t-caption);
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.05em;
 }
 
 .symbol-list,
@@ -154,13 +210,14 @@ button {
 .symbol-btn,
 .nav-btn {
   text-align: left;
-  padding: 8px 12px;
-  border-radius: var(--r-sm);
+  padding: 9px 12px;
+  border-radius: 10px;
   color: var(--muted);
   font-size: 15px;
+  font-weight: 600;
   transition:
-    background 120ms ease,
-    color 120ms ease;
+    background 160ms ease,
+    color 160ms ease;
 }
 
 .symbol-btn:hover,
@@ -208,28 +265,32 @@ button {
 }
 
 .main {
-  padding: 4px 4px 48px 0;
+  padding: 6px 8px 56px 0;
   min-width: 0;
 }
 
 .topbar {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 14px;
   flex-wrap: wrap;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
   padding: 4px 2px;
 }
 
 .topbar h1 {
   margin: 0;
-  font-size: 20px;
-  font-weight: 600;
+  font-size: var(--t-screen);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
 }
 
 .spot {
-  font-family: var(--mono);
-  font-size: 17px;
+  font-family: var(--numeric);
+  font-size: var(--t-stat);
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 /* Panels ---------------------------------------------------------------- */
@@ -239,19 +300,19 @@ button {
    more lines competing with the numbers inside them. */
 .panel {
   background: var(--panel);
+  box-shadow: var(--edge);
   border: none;
-  border-radius: var(--r);
-  padding: 20px 24px;
+  border-radius: var(--r-lg);
+  padding: 22px 24px 24px;
   margin-bottom: 20px;
 }
 
 .panel h2 {
-  margin: 0 0 14px;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
+  margin: 0 0 16px;
+  font-size: var(--t-title);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
 }
 
 .grid-2 {
@@ -263,29 +324,28 @@ button {
 /* Provenance and notes -------------------------------------------------- */
 
 .provenance {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--dim);
-  font-family: var(--mono);
 }
 
 .badge {
   display: inline-block;
-  padding: 2px 8px;
+  padding: 2px 9px;
   border-radius: var(--r-pill);
-  font-size: 11px;
-  font-family: var(--mono);
-  border: 1px solid var(--line);
+  font-size: var(--t-caption);
+  font-weight: 700;
+  background: var(--panel-2);
   color: var(--muted);
 }
 
 .badge.stale {
   color: var(--warn);
-  border-color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 15%, transparent);
 }
 
 .badge.fresh {
   color: var(--good);
-  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 15%, transparent);
 }
 
 /* Connection state ------------------------------------------------------- */
@@ -298,7 +358,7 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--mono);
+  font-family: var(--numeric);
   font-size: 11px;
   color: var(--dim);
   /* Filled rather than outlined: one less border, and it still reads as chrome. */
@@ -359,20 +419,18 @@ button {
 }
 
 .note {
-  border-left: 2px solid var(--warn);
-  border-radius: var(--r-sm);
-  background: rgba(240, 166, 60, 0.08);
-  padding: 9px 13px;
-  margin: 8px 0;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--warn) 9%, transparent);
+  padding: 11px 14px;
+  margin: 10px 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--t-small);
 }
 
 .error {
-  border-left: 2px solid var(--bad);
-  border-radius: var(--r-sm);
-  background: rgba(255, 59, 105, 0.09);
-  padding: 11px 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bad) 11%, transparent);
+  padding: 12px 14px;
   margin: 10px 0;
   color: #ffb8c8;
   display: flex;
@@ -384,13 +442,12 @@ button {
 /* An outage, as opposed to one request failing. Full border rather than a left rule,
    because it is about the whole page and not about the panel under it. */
 .error.banner {
-  border: 1px solid var(--bad);
-  border-left-width: 2px;
+  border: 1px solid color-mix(in srgb, var(--bad) 55%, transparent);
 }
 
 .error .detail {
   color: var(--muted);
-  font-family: var(--mono);
+  font-family: var(--numeric);
   font-size: 12px;
 }
 
@@ -403,8 +460,8 @@ button {
   background: transparent;
   border: 1px solid var(--bad);
   color: #ffb8c8;
-  border-radius: 3px;
-  padding: 3px 10px;
+  border-radius: var(--r-sm);
+  padding: 5px 12px;
   font-size: 12px;
   cursor: pointer;
 }
@@ -419,12 +476,15 @@ button {
 
 .empty-state {
   color: var(--muted);
-  padding: 10px 0;
+  padding: 22px 12px;
+  text-align: center;
+  line-height: 1.6;
 }
 
 .loading {
-  color: var(--dim);
-  padding: 10px 0;
+  color: var(--muted);
+  padding: 12px 0;
+  animation: breathe 1.6s ease-in-out infinite;
 }
 
 /* Tables ---------------------------------------------------------------- */
@@ -436,16 +496,16 @@ button {
 table {
   border-collapse: collapse;
   width: 100%;
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 400;
+  font-size: var(--t-small);
+  font-weight: 500;
 }
 
 th {
   text-align: right;
-  padding: 7px 10px;
-  color: var(--dim);
-  font-weight: 500;
+  padding: 9px 12px;
+  color: var(--muted);
+  font-size: var(--t-caption);
+  font-weight: 600;
   border-bottom: 1px solid var(--line);
   white-space: nowrap;
   position: sticky;
@@ -469,7 +529,7 @@ th.sortable:hover {
 
 td {
   text-align: right;
-  padding: 7px 10px;
+  padding: 10px 12px;
   /* Barely there. Row separation comes mostly from the extra padding and the hover
      state; the rule is a hint for long rows, not a grid. */
   border-bottom: 1px solid rgba(28, 36, 52, 0.6);
@@ -477,7 +537,7 @@ td {
 }
 
 tbody tr:hover {
-  background: var(--panel-2);
+  background: rgba(33, 43, 66, 0.55);
 }
 
 tr.expandable {
@@ -510,16 +570,6 @@ td.missing {
   margin-bottom: 8px;
 }
 
-.chip {
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: var(--r-pill);
-  padding: 3px 10px;
-  font-size: 11px;
-  font-family: var(--mono);
-  color: var(--muted);
-}
-
 .controls {
   display: flex;
   gap: 10px;
@@ -531,12 +581,13 @@ td.missing {
 select,
 input[type="number"],
 input[type="text"] {
-  background: var(--bg);
+  background: var(--panel-2);
   color: var(--text);
-  border: 1px solid var(--line);
+  border: 1px solid transparent;
   border-radius: var(--r-sm);
-  padding: 6px 9px;
-  font: 12px var(--mono);
+  padding: 7px 10px;
+  font: 500 var(--t-small) var(--numeric);
+  transition: border-color 160ms ease;
 }
 
 select:focus,
@@ -546,19 +597,20 @@ input:focus {
 }
 
 .btn {
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  padding: 6px 12px;
-  color: var(--muted);
-  font-size: 12px;
+  background: var(--panel-2);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 8px 14px;
+  color: var(--text);
+  font-size: var(--t-small);
+  font-weight: 600;
   transition:
-    border-color 120ms ease,
-    color 120ms ease;
+    background 160ms ease,
+    transform 160ms var(--ease);
 }
 
 .btn:hover {
-  color: var(--text);
-  border-color: var(--accent);
+  background: var(--line-strong);
 }
 
 /* Filled, not outlined. The app had no visual hierarchy in its actions: every
@@ -567,15 +619,12 @@ input:focus {
    already means profit here and a green button next to a green number is one signal
    doing two jobs. */
 .btn.primary {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: linear-gradient(180deg, #4a8bf5, var(--accent));
   color: #fff;
-  font-weight: 500;
 }
 
 .btn.primary:hover {
-  background: #2f6ad4;
-  border-color: #2f6ad4;
+  background: linear-gradient(180deg, #5b97f8, #4584ee);
   color: #fff;
 }
 
@@ -585,6 +634,13 @@ input:focus {
 }
 
 /* Chain grid ------------------------------------------------------------ */
+
+/* Nineteen columns have to share the panel, so this one table keeps tight cells. */
+.chain-table th,
+.chain-table td {
+  padding: 6px 7px;
+  font-size: 12px;
+}
 
 .chain-table .strike-col {
   background: var(--panel-2);
@@ -603,18 +659,19 @@ input:focus {
 
 .legend {
   display: flex;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 8px 16px;
   align-items: center;
-  color: var(--dim);
-  font-size: 11px;
-  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  margin: 10px 0 8px;
 }
 
 .legend .swatch {
   display: inline-block;
-  width: 42px;
-  height: 9px;
-  border-radius: 2px;
+  width: 28px;
+  height: 8px;
+  border-radius: 4px;
   background: linear-gradient(
     90deg,
     hsla(210, 72%, 48%, 0.2),
@@ -627,33 +684,35 @@ input:focus {
 /* Stats ----------------------------------------------------------------- */
 
 .stats {
-  display: flex;
-  gap: 22px;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 18px 22px;
 }
 
 .stat .label {
-  color: var(--dim);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .stat .value {
-  font-family: var(--mono);
-  font-size: 16px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 svg text {
-  fill: var(--dim);
-  font-family: var(--mono);
-  font-size: 10px;
+  fill: var(--chart-axis);
+  font-family: var(--numeric);
+  font-size: 11.5px;
+  font-weight: 500;
 }
 
 .chart-note {
   color: var(--dim);
-  font-size: 11px;
-  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.55;
+  margin-top: 10px;
 }
 
 /* Price chart ------------------------------------------------------------ */
@@ -680,14 +739,16 @@ svg text {
 }
 
 .chart-symbol {
-  font-size: 15px;
-  font-weight: 650;
-  letter-spacing: 0.02em;
+  font-size: var(--t-title);
+  font-weight: 700;
 }
 
 .chart-last {
-  font-family: var(--mono);
-  font-size: 19px;
+  font-family: var(--numeric);
+  font-size: var(--t-stat-lg);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
 }
 
 .chart-last.dim {
@@ -698,8 +759,11 @@ svg text {
 /* The sign is written out as text as well as coloured, so the direction survives a
    reader who cannot separate the red from the green. */
 .chart-change {
-  font-family: var(--mono);
-  font-size: 13px;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  font-size: var(--t-small);
+  font-weight: 700;
 }
 
 .chart-change.pos {
@@ -713,7 +777,7 @@ svg text {
 .chart-ohlc {
   display: flex;
   gap: 18px;
-  font-family: var(--mono);
+  font-family: var(--numeric);
   font-size: 14px;
   color: var(--text);
   flex-wrap: wrap;
@@ -768,20 +832,20 @@ svg text {
 .seg {
   display: inline-flex;
   background: var(--bg);
-  border-radius: var(--r-sm);
-  padding: 2px;
+  border-radius: 10px;
+  padding: 3px;
   gap: 2px;
 }
 
 .seg-btn {
-  padding: 4px 10px;
-  border-radius: 6px;
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--dim);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
   transition:
-    background 120ms ease,
-    color 120ms ease;
+    background 160ms ease,
+    color 160ms ease;
 }
 
 .seg-btn:hover {
@@ -790,6 +854,7 @@ svg text {
 
 .seg-btn.active {
   background: var(--panel-2);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
   color: var(--text);
 }
 
@@ -803,15 +868,16 @@ svg text {
 /* Off by default, so the resting state is the quiet one. An enabled chip takes its own
    series colour, which is the legend: no separate key box on the canvas. */
 .chip-toggle {
-  padding: 4px 9px;
+  padding: 5px 11px;
   border-radius: var(--r-pill);
-  border: 1px solid var(--line);
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--dim);
+  border: 1px solid var(--line-strong);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
   transition:
-    border-color 120ms ease,
-    color 120ms ease;
+    background 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
 }
 
 .chip-toggle:hover:not(:disabled) {
@@ -820,7 +886,8 @@ svg text {
 }
 
 .chip-toggle.on {
-  border-color: currentColor;
+  border-color: transparent;
+  background: color-mix(in srgb, currentColor 16%, transparent);
 }
 
 /* An indicator with too little history is shown and explained rather than hidden. A
@@ -837,7 +904,7 @@ svg text {
 .chart-canvas {
   width: 100%;
   position: relative;
-  min-height: 340px;
+  min-height: 440px;
 }
 
 /* Same height as the chart, so the panel does not jump when the candles arrive. */
@@ -880,11 +947,12 @@ svg text {
  */
 
 .hero-card {
-  background: linear-gradient(160deg, var(--panel-2), #1a2438);
-  border: none;
-  border-left: 3px solid var(--accent);
-  border-radius: var(--r);
-  padding: 22px 24px;
+  background:
+    radial-gradient(420px 220px at 100% 0%, rgba(59, 125, 237, 0.2), transparent 70%),
+    var(--panel-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  padding: 24px 26px;
 }
 
 .hero-head {
@@ -895,10 +963,10 @@ svg text {
 }
 
 .hero-symbol {
-  font-size: 30px;
-  font-weight: 650;
-  letter-spacing: 0.01em;
-  line-height: 1.1;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
 }
 
 .hero-strategy {
@@ -907,22 +975,16 @@ svg text {
 }
 
 .hero-score {
-  text-align: right;
-}
-
-.hero-score-value {
-  font-family: var(--mono);
-  font-size: 26px;
-  font-weight: 600;
-  color: var(--accent);
-  line-height: 1.1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
 }
 
 .hero-legs {
-  font-family: var(--mono);
-  font-size: 15px;
-  margin-top: 12px;
-  color: var(--text);
+  font-size: var(--t-title);
+  font-weight: 600;
+  margin-top: 14px;
 }
 
 .hero-sub {
@@ -938,34 +1000,14 @@ svg text {
 }
 
 .hero-card .btn {
-  margin-top: 14px;
-}
-
-/* The bar is length only. A colour ramp would rank the number against a threshold
-   that no validated result supports yet. */
-.score-bar {
-  height: 4px;
-  background: var(--line);
-  border-radius: 2px;
-  overflow: hidden;
-  margin: 12px 0;
-}
-
-.score-bar-fill {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-}
-
-.score-bar-fill.muted {
-  background: var(--dim);
+  margin-top: 20px;
 }
 
 .metric-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(94px, 1fr));
-  gap: 12px 8px;
-  margin-top: 4px;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: 16px 12px;
+  margin-top: 20px;
 }
 
 .metric {
@@ -974,23 +1016,23 @@ svg text {
 }
 
 .metric-value {
-  font-family: var(--mono);
-  font-size: 15px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--text);
 }
 
 .metric-label {
-  color: var(--dim);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
   margin-top: 1px;
 }
 
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 12px;
 }
 
 .play-card {
@@ -1000,12 +1042,15 @@ svg text {
   background: var(--panel-2);
   border: 1px solid transparent;
   border-radius: var(--r);
-  padding: 14px 16px;
-  transition: border-color 120ms ease;
+  padding: 16px 18px;
+  transition:
+    border-color 160ms ease,
+    transform 220ms var(--ease);
 }
 
 .play-card:hover {
   border-color: var(--accent);
+  transform: translateY(-2px);
 }
 
 /* Outlined, dimmed, and never hover-lit: this one is not tradeable. */
@@ -1018,38 +1063,34 @@ svg text {
 
 .play-card.blocked:hover {
   border-color: var(--line-strong);
+  transform: none;
 }
 
-.play-card.blocked .play-symbol,
-.play-card.blocked .play-score {
+.play-card.blocked .play-symbol {
   color: var(--muted);
 }
 
 .play-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
 }
 
 .play-symbol {
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.play-score {
-  font-family: var(--mono);
-  color: var(--accent);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
 }
 
 .play-strategy {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--t-small);
 }
 
 .play-legs {
-  font-family: var(--mono);
-  font-size: 12px;
-  margin-top: 5px;
+  font-size: var(--t-small);
+  font-weight: 600;
+  margin: 10px 0 12px;
   color: var(--text);
 }
 
@@ -1060,7 +1101,7 @@ svg text {
 }
 
 .play-metrics .metric-value {
-  font-size: 12px;
+  font-size: var(--t-body);
 }
 
 .play-foot {
@@ -1098,9 +1139,8 @@ svg text {
 .sample-banner {
   background: rgba(240, 166, 60, 0.10);
   border: 1px solid rgba(240, 166, 60, 0.35);
-  border-left: 3px solid var(--warn);
   border-radius: var(--r);
-  padding: 13px 16px;
+  padding: 14px 16px;
   margin-bottom: 12px;
   line-height: 1.55;
   color: var(--text);
@@ -1108,34 +1148,31 @@ svg text {
 
 .tile-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
 .tile {
   background: var(--panel-2);
   border: none;
   border-radius: var(--r);
-  padding: 14px 16px;
+  padding: 15px 17px;
 }
 
 .tile-value {
-  font-family: var(--mono);
-  font-size: 19px;
-  margin-top: 3px;
+  font-size: var(--t-stat);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-top: 2px;
   color: var(--text);
 }
 
 .tile-sub {
-  color: var(--dim);
-  font-size: 11px;
+  color: var(--muted);
+  font-size: 12px;
   margin-top: 3px;
-  line-height: 1.4;
-}
-
-.interval {
-  color: var(--dim);
-  font-size: 11px;
+  line-height: 1.45;
 }
 
 /* Equity curve. One series, so no legend: the panel title names it. */
@@ -1160,18 +1197,10 @@ svg text {
   stroke-dasharray: 3 3;
 }
 
-.curve-line {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 2;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-
 .curve-dot {
-  fill: var(--accent);
+  fill: var(--accent-light);
   stroke: var(--panel);
-  stroke-width: 2;
+  stroke-width: 1.5;
 }
 
 .crosshair {
@@ -1180,17 +1209,13 @@ svg text {
 }
 
 .axis-label {
-  fill: var(--dim);
-  font-size: 10px;
-  font-family: var(--mono);
+  fill: var(--chart-axis);
 }
 
 .curve-readout {
-  border-top: 1px solid var(--line);
-  padding-top: 8px;
-  margin-top: 4px;
-  font-size: 12px;
-  min-height: 30px;
+  margin-top: 8px;
+  font-size: var(--t-small);
+  min-height: 26px;
 }
 
 /* Calendar. Colour is reinforcement here, never the only channel: the signed value
@@ -1214,8 +1239,9 @@ svg text {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-weight: 600;
-  margin-bottom: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 10px;
 }
 
 .calendar-head .good,
@@ -1235,53 +1261,53 @@ td.bad {
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 2px;
+  gap: 5px;
 }
 
 .calendar-weekday {
   color: var(--dim);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 11px;
+  font-weight: 600;
   text-align: center;
   padding-bottom: 2px;
 }
 
 .calendar-cell {
   aspect-ratio: 1;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  padding: 3px 4px;
+  background: rgba(33, 43, 66, 0.32);
+  border-radius: 10px;
+  padding: 4px 4px 5px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   overflow: hidden;
+  transition: transform 220ms var(--ease);
 }
 
 .calendar-cell.empty {
-  border-color: transparent;
+  background: none;
 }
 
 .calendar-cell.filled.good {
-  background: rgba(31, 217, 160, 0.13);
-  border-color: rgba(31, 217, 160, 0.42);
+  background: color-mix(in srgb, var(--good) var(--depth, 14%), transparent);
 }
 
 .calendar-cell.filled.bad {
-  background: rgba(255, 59, 105, 0.13);
-  border-color: rgba(255, 59, 105, 0.42);
+  background: color-mix(in srgb, var(--bad) var(--depth, 14%), transparent);
 }
 
 .calendar-day {
   color: var(--dim);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .calendar-value {
-  font-family: var(--mono);
-  font-size: 10px;
+  /* One line, always: a figure broken across two reads as a different figure. */
+  white-space: nowrap;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   line-height: 1.2;
-  word-break: break-all;
 }
 
 .breakdown-grid {
@@ -1330,17 +1356,21 @@ tr.under-sampled td {
 .search-input {
   width: 100%;
   background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
   color: var(--text);
-  padding: 7px 10px;
-  font-size: 13px;
-  font-family: var(--mono);
+  padding: 10px 13px;
+  font-size: var(--t-body);
+  font-weight: 500;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .search-input:focus {
   outline: none;
   border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(59, 125, 237, 0.22);
 }
 
 .search-groups {
@@ -1382,7 +1412,7 @@ tr.under-sampled td {
   overflow-y: auto;
   background: var(--panel);
   border: 1px solid var(--line-strong);
-  border-radius: var(--r-sm);
+  border-radius: var(--r);
   /* The one shadow in the app. A dropdown overlaps content it does not belong to and
      needs to read as floating above it rather than punched into it. */
   box-shadow: 0 12px 28px rgb(0 0 0 / 45%);
@@ -1412,7 +1442,7 @@ tr.under-sampled td {
 }
 
 .search-ticker {
-  font-family: var(--mono);
+  font-family: var(--numeric);
   font-weight: 600;
 }
 
@@ -1453,7 +1483,6 @@ tr.under-sampled td {
 .home {
   display: flex;
   flex-direction: column;
-  gap: 16px;
 }
 
 .home-hint {
@@ -1466,25 +1495,29 @@ tr.under-sampled td {
 
 .pinned-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+  gap: 12px;
 }
 
 .pinned-card {
   background: var(--panel-2);
-  border: none;
+  border: 1px solid transparent;
   border-radius: var(--r);
-  padding: 12px;
+  padding: 15px 16px;
   text-align: left;
   color: var(--text);
   cursor: pointer;
   display: flex;
   flex-direction: column;
   gap: 4px;
+  transition:
+    border-color 160ms ease,
+    transform 220ms var(--ease);
 }
 
 .pinned-card:hover {
-  background: var(--line-strong);
+  border-color: var(--accent);
+  transform: translateY(-2px);
 }
 
 /* Outlined rather than filled, the same signal Best plays uses for a blocked near
@@ -1503,14 +1536,15 @@ tr.under-sampled td {
 }
 
 .pinned-ticker {
-  font-family: var(--mono);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 15px;
 }
 
 .pinned-price {
-  font-family: var(--mono);
-  font-size: 18px;
+  font-size: var(--t-stat);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 
 .pinned-tags {
@@ -1521,11 +1555,11 @@ tr.under-sampled td {
 }
 
 .tag {
-  font-size: 10px;
-  font-family: var(--mono);
-  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
   border-radius: var(--r-pill);
-  background: var(--bg);
+  background: rgba(10, 16, 32, 0.55);
   color: var(--muted);
 }
 
@@ -1545,55 +1579,62 @@ tr.under-sampled td {
 
 .group-tile {
   background: var(--panel-2);
-  border: none;
+  border: 1px solid transparent;
   border-radius: var(--r);
-  padding: 14px 12px;
+  padding: 15px 16px;
   color: var(--text);
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   text-align: left;
+  transition:
+    border-color 160ms ease,
+    transform 220ms var(--ease);
 }
 
 .group-tile:hover {
-  background: var(--line-strong);
+  border-color: var(--accent);
+  transform: translateY(-2px);
 }
 
 .group-name {
-  font-size: 13px;
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--muted);
 }
 
 .group-count {
-  font-family: var(--mono);
-  font-size: 20px;
-  color: var(--muted);
+  font-size: var(--t-stat);
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .browse-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: var(--t-small);
 }
 
 .browse-table th {
   text-align: left;
   color: var(--dim);
-  font-weight: 500;
-  font-size: 11px;
-  padding: 6px 8px;
+  font-weight: 600;
+  font-size: var(--t-caption);
+  padding: 9px 10px;
   border-bottom: 1px solid var(--line);
 }
 
 .browse-table td {
-  padding: 6px 8px;
+  text-align: left;
+  padding: 9px 10px;
   border-bottom: 1px solid var(--line);
 }
 
 .browse-table th.num,
 .browse-table td.num {
   text-align: right;
-  font-family: var(--mono);
+  font-family: var(--numeric);
 }
 
 /* Dimmed, not hidden. These are the symbols that cannot be screened yet, which is
@@ -1606,7 +1647,7 @@ tr.under-sampled td {
   background: none;
   border: none;
   color: var(--text);
-  font-family: var(--mono);
+  font-family: var(--numeric);
   font-weight: 600;
   cursor: pointer;
   padding: 0;
@@ -1651,7 +1692,7 @@ tr.under-sampled td {
 }
 
 .day-prompt strong {
-  font-family: var(--mono);
+  font-family: var(--numeric);
 }
 
 /* The shared plot frame. Everything that is not the price chart draws into this, so
@@ -1663,18 +1704,21 @@ tr.under-sampled td {
 
 .plot-readout {
   display: flex;
-  gap: 16px;
+  gap: 6px 20px;
   flex-wrap: wrap;
-  font-family: var(--mono);
-  font-size: 12px;
-  margin-bottom: 6px;
-  min-height: 18px;
+  font-size: var(--t-body);
+  font-weight: 700;
+  margin-bottom: 10px;
+  min-height: 21px;
 }
 
 .plot-stat em {
   font-style: normal;
-  color: var(--dim);
-  margin-right: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  display: inline-block;
+  margin-right: 5px;
 }
 
 .plot-stat.up {
@@ -1763,11 +1807,11 @@ tr.under-sampled td {
   }
 
   .topbar h1 {
-    font-size: 17px;
+    font-size: 22px;
   }
 
   .panel {
-    padding: 12px;
+    padding: 16px 14px;
   }
 
   /* Every table in the app is already inside one of these three wrappers, so the
@@ -1950,7 +1994,7 @@ tr.under-sampled td {
   margin-top: 6px;
   font-size: 11px;
   color: var(--muted);
-  font-family: var(--mono);
+  font-family: var(--numeric);
 }
 
 .edge-caption {
@@ -2013,7 +2057,7 @@ tr.under-sampled td {
   flex-wrap: wrap;
   gap: 18px;
   margin: 8px 0 4px;
-  font-family: var(--mono);
+  font-family: var(--numeric);
   font-size: 12px;
 }
 
@@ -2084,12 +2128,12 @@ tr.under-sampled td {
 .session-band-label {
   position: absolute;
   top: 4px;
-  left: 5px;
-  font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.08em;
+  left: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   color: var(--dim);
-  opacity: 0.75;
+  opacity: 0.8;
 }
 
 .session-band.phase-mh .session-band-label {
@@ -2119,7 +2163,7 @@ tr.under-sampled td {
   align-items: center;
   gap: 10px;
   padding: 5px 8px 3px 10px;
-  font-family: var(--mono);
+  font-family: var(--numeric);
   font-size: 11px;
 }
 
@@ -2205,7 +2249,7 @@ tr.under-sampled td {
   align-items: center;
   gap: 10px;
   padding: 3px 0;
-  font-family: var(--mono);
+  font-family: var(--numeric);
   font-size: 12px;
 }
 
@@ -2369,8 +2413,8 @@ tr.under-sampled td {
   display: flex;
   gap: 4px;
   align-items: flex-end;
-  border-bottom: 1px solid var(--line);
-  margin: 0 0 12px;
+  border-bottom: 1px solid var(--line-strong);
+  margin: 0 0 20px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -2384,13 +2428,14 @@ tr.under-sampled td {
   border: none;
   border-bottom: 2px solid transparent;
   color: var(--muted);
-  font-size: 14px;
-  padding: 9px 12px;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 11px 14px;
   white-space: nowrap;
   cursor: pointer;
   transition:
-    color 120ms ease,
-    border-color 120ms ease;
+    color 160ms ease,
+    border-color 160ms ease;
 }
 
 .ticker-tab:hover {
@@ -2398,9 +2443,8 @@ tr.under-sampled td {
 }
 
 .ticker-tab.active {
-  color: var(--text);
+  color: var(--accent-light);
   border-bottom-color: var(--accent);
-  font-weight: 500;
 }
 
 /* News. */
@@ -2466,7 +2510,7 @@ tr.under-sampled td {
   display: flex;
   gap: 12px;
   margin-top: 6px;
-  font-family: var(--mono);
+  font-family: var(--numeric);
   font-size: 11px;
   color: var(--dim);
 }
@@ -2497,7 +2541,7 @@ tr.under-sampled td {
 }
 
 .info-value {
-  font-family: var(--mono);
+  font-family: var(--numeric);
   font-size: 13px;
   color: var(--text);
 }
@@ -2528,22 +2572,25 @@ tr.under-sampled td {
 /* Refresh now. Sits in the header beside the connection badge: a control, not a panel,
    so it is quiet until hovered and never competes with the price next to it. */
 .refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   background: var(--panel-2);
-  border: 1px solid var(--line);
-  border-radius: 6px;
+  border: none;
+  border-radius: var(--r-pill);
   color: var(--muted);
-  font-family: var(--mono);
-  font-size: 11px;
-  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 13px;
   cursor: pointer;
   transition:
-    color 120ms ease,
-    border-color 120ms ease;
+    background 160ms ease,
+    color 160ms ease;
 }
 
 .refresh-btn:hover:not(:disabled) {
   color: var(--text);
-  border-color: var(--accent);
+  background: var(--line-strong);
 }
 
 .refresh-btn:disabled {
@@ -2555,12 +2602,10 @@ tr.under-sampled td {
    so without this the click looks like it did nothing. */
 .refresh-btn.done {
   color: var(--good);
-  border-color: var(--good);
 }
 
 .refresh-btn.failed {
   color: var(--bad);
-  border-color: var(--bad);
 }
 
 /* Importing a broker statement. A label wrapping a hidden file input, because the
@@ -2576,10 +2621,10 @@ tr.under-sampled td {
   display: inline-block;
   background: var(--accent);
   color: #fff;
-  border-radius: 7px;
+  border-radius: 10px;
   font-size: 13px;
   font-weight: 600;
-  padding: 8px 16px;
+  padding: 9px 16px;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -2605,9 +2650,8 @@ tr.under-sampled td {
 }
 
 .import-btn.secondary {
-  background: transparent;
+  background: var(--panel-2);
   color: var(--text);
-  border: 1px solid var(--line);
   text-decoration: none;
 }
 
@@ -2619,11 +2663,13 @@ tr.under-sampled td {
 
 .trade-table th,
 .trade-table td {
+  padding: 9px 7px;
+  font-size: 12px;
   white-space: nowrap;
 }
 
 .trade-table td.mono {
-  font-family: var(--mono);
+  font-family: var(--numeric);
   font-size: 12px;
 }
 
@@ -2661,13 +2707,16 @@ tr.under-sampled td {
   padding: 1px 8px;
   margin: 0 4px 2px 0;
   border-radius: 999px;
-  border: 1px solid var(--line);
-  color: var(--dim);
+  border: 1px solid var(--line-strong);
+  color: var(--muted);
   background: transparent;
   font-family: inherit;
+  font-weight: 600;
 }
 
 button.chip {
+  padding: 4px 11px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -2803,11 +2852,10 @@ button.chip {
 /* The capped-view banner. Accent rather than warning: it is a view the trader chose,
    and it names the real total so the chosen view is never mistaken for the record. */
 .view-banner {
-  background: rgba(59, 130, 246, 0.08);
-  border: 1px solid rgba(59, 130, 246, 0.3);
-  border-left: 3px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
   border-radius: var(--r);
-  padding: 10px 14px;
+  padding: 12px 16px;
   margin-bottom: 12px;
   line-height: 1.7;
   color: var(--text);
@@ -2827,21 +2875,19 @@ button.chip {
 /* Plain-English findings under a journal panel. Quiet on purpose: they explain the
    numbers above them and should not compete with them for attention. */
 .findings {
-  margin-top: 16px;
-  padding: 10px 14px;
-  border-left: 3px solid var(--accent);
-  border-radius: var(--r-sm);
-  background: rgba(59, 130, 246, 0.06);
-  font-size: 13px;
-  line-height: 1.6;
+  margin-top: 18px;
+  padding: 14px 18px;
+  border-radius: var(--r);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  font-size: var(--t-small);
+  line-height: 1.65;
   color: var(--text);
 }
 
 .findings-label {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--dim);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-light);
   margin-bottom: 4px;
 }
 
@@ -2857,10 +2903,307 @@ button.chip {
 /* Risk per trade. Bars past twice the median are sizing that crept. */
 .sizing-bars rect {
   fill: var(--accent);
-  opacity: 0.7;
+  opacity: 0.8;
 }
 
 .sizing-bars rect.flagged {
   fill: var(--warn);
   opacity: 1;
+}
+
+/* Pieces added with the shared chart marks ------------------------------- */
+
+.icon {
+  flex: none;
+}
+
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.nav-btn.active .icon {
+  color: var(--accent-light);
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Labels are written lower case in the views; the first letter is raised here so every
+   one of them reads the same way without editing each string. */
+.metric-label::first-letter,
+.stat .label::first-letter,
+.plot-stat em::first-letter,
+.controls label::first-letter,
+.first-cap::first-letter,
+.btn::first-letter,
+.chip::first-letter,
+.info-label::first-letter,
+.chip-toggle::first-letter {
+  text-transform: uppercase;
+}
+
+/* Room between a control and its own name, whatever whitespace the markup has. */
+.controls label > select,
+.controls label > input {
+  margin-left: 7px;
+}
+
+/* The small coloured line over a lead card's name. */
+.eyebrow {
+  color: var(--accent-light);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* The day's move as a tinted pill, sign included, so it reads without the colour. */
+.delta {
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sparkline {
+  display: block;
+  width: 100%;
+  margin: 6px 0 4px;
+}
+
+/* A share as a sweep. One hue at every value, on purpose: see Ring in draw.jsx. */
+.ring {
+  position: relative;
+  flex: none;
+}
+
+.ring svg {
+  display: block;
+  transform: rotate(-90deg);
+}
+
+.ring-track {
+  stroke: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.ring.muted .ring-track {
+  stroke: var(--line-strong);
+}
+
+.ring-value {
+  animation: ring-sweep 1100ms var(--ease) backwards;
+}
+
+.ring-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.ring-figure {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.hero-score .ring-figure {
+  font-size: 24px;
+}
+
+.ring.muted .ring-figure {
+  color: var(--muted);
+}
+
+.gauge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 32px;
+}
+
+.gauge-value {
+  font-size: var(--t-stat-lg);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.gauge-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.gauge-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(100px, 1fr));
+  gap: 16px 24px;
+}
+
+/* The three figures that answer "how am I doing", ahead of the ones that explain it. */
+.tile-row.lead-row {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.tile.lead {
+  border: 1px solid var(--line-strong);
+  padding: 18px 20px;
+}
+
+.tile.lead .tile-value {
+  font-size: var(--t-stat-lg);
+  line-height: 1.2;
+}
+
+.tile.with-ring {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.tile.with-ring .ring-figure {
+  font-size: 18px;
+}
+
+.line-tag {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.calendar-cell.clickable:hover {
+  transform: scale(1.06);
+}
+
+/* One ticker's figures while another's load: visible, and clearly not current. */
+.main .panel {
+  transition: opacity 200ms ease;
+}
+
+.main.swapping .panel {
+  opacity: 0.35;
+}
+
+/* One press look for everything that can be pressed. */
+.btn:active,
+.refresh-btn:active,
+.seg-btn:active,
+.chip-toggle:active,
+.import-btn:active,
+.play-card:not(.blocked):active,
+.pinned-card:active,
+.group-tile:active {
+  transform: scale(0.98);
+}
+
+/* Motion ------------------------------------------------------------------
+   Marks arrive once, when a chart first appears. Nothing here loops except the loading
+   text, and a refreshed number never animates: a figure on its way to its value is a
+   wrong figure. */
+.draw-line {
+  animation: draw-line 1100ms var(--ease) backwards;
+}
+
+.fade-in {
+  animation: fade-in 700ms ease 250ms backwards;
+}
+
+.cone-band {
+  animation: cone-in 900ms ease 300ms backwards;
+}
+
+.grow-x,
+.grow-y {
+  transform-box: fill-box;
+}
+
+.grow-x {
+  animation: grow-x 700ms var(--ease) backwards;
+}
+
+.grow-x.from-left {
+  transform-origin: right center;
+}
+
+.grow-x.from-right {
+  transform-origin: left center;
+}
+
+.grow-y {
+  transform-origin: center bottom;
+  animation: grow-y 700ms var(--ease) backwards;
+}
+
+/* The dash pattern exists only while the line is being drawn, so the finished line is a
+   plain solid stroke with no seam in it. */
+@keyframes draw-line {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ring-sweep {
+  from {
+    stroke-dasharray: 0 1;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes cone-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* Stacked under its title on a phone, the side note needs its own space below it. */
+@media (max-width: 860px) {
+  .panel-head {
+    margin-bottom: 14px;
+  }
+
+  .panel-head h2 {
+    margin-bottom: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

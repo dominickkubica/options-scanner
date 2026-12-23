@@ -166,11 +166,11 @@ export default function Gex({ symbol }) {
               <table>
                 <thead>
                   <tr>
-                    <th className="left">level</th>
-                    <th>price</th>
-                    <th>distance</th>
+                    <th className="left">Level</th>
+                    <th>Price</th>
+                    <th>Distance</th>
                     <th>%</th>
-                    <th>open interest</th>
+                    <th>Open interest</th>
                   </tr>
                 </thead>
                 <tbody>

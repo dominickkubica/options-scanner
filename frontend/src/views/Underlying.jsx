@@ -131,7 +131,7 @@ export default function Underlying({ symbol, summary, refresh = 0 }) {
         {history.data?.note && <Note>{history.data.note}</Note>}
         <PriceChart
           symbol={ticker}
-          bars={history.data?.bars}
+          bars={history.data?.symbol === ticker ? history.data.bars : undefined}
           loading={history.loading}
           days={days}
           onDaysChange={setDays}
@@ -202,14 +202,14 @@ export default function Underlying({ symbol, summary, refresh = 0 }) {
           <table>
             <thead>
               <tr>
-                <th className="left">expiry</th>
-                <th>dte</th>
-                <th>atm iv</th>
-                <th>expected move</th>
-                <th>straddle</th>
-                <th>contracts</th>
-                <th>solved</th>
-                <th>solve rate</th>
+                <th className="left">Expiry</th>
+                <th>DTE</th>
+                <th>ATM IV</th>
+                <th>Expected move</th>
+                <th>Straddle</th>
+                <th>Contracts</th>
+                <th>Solved</th>
+                <th>Solve rate</th>
               </tr>
             </thead>
             <tbody>

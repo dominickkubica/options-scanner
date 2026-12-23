@@ -59,7 +59,7 @@ export default function Information({ symbol, summary }) {
         {summary.partial && (
           <Note>
             At least one expiry failed to capture in this snapshot, so anything derived
-            from the surface — the term structure, the skew, the rank below — is drawn
+            from the surface (the term structure, the skew, the rank below) is drawn
             from less than the whole board.
           </Note>
         )}
@@ -80,7 +80,7 @@ export default function Information({ symbol, summary }) {
                 value={rank.observations}
                 hint={rank.confidence ? `confidence ${rank.confidence}` : null}
               />
-              <Row label="current" value={rank.current ? vol(rank.current) : "-"} />
+              <Row label="current IV" value={rank.iv ? vol(rank.iv) : "-"} />
             </>
           )}
           <Row
@@ -129,11 +129,13 @@ export default function Information({ symbol, summary }) {
       <Panel title="Provenance">
         <div className="info-grid">
           <Row label="provider" value={summary.provenance?.source || "-"} />
-          <Row label="captured" value={summary.provenance?.captured_at || "-"} />
           <Row
-            label="quotes"
-            value={summary.provenance?.realtime ? "real time" : "delayed"}
-            tone={summary.provenance?.realtime ? "" : "muted"}
+            label="captured"
+            value={
+              summary.provenance?.fetched_at
+                ? new Date(summary.provenance.fetched_at).toLocaleString()
+                : "-"
+            }
           />
         </div>
         <div className="chart-note">

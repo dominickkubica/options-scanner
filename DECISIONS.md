@@ -3769,6 +3769,46 @@ the generated map's rows and notes for whatever a prompt names. It is safe only 
 map is checked against the code; on the benchmark it answered 5 of 7 questions with no
 tool calls at half the cost. It applies to sessions started in this repository.
 
+## 2026-12-23: one visual system for the interface and every chart
+
+The look comes from the owner's lifting app, which already shared this palette. What was
+missing here was a type scale, one kind of raised surface, and motion.
+
+**Figures are set in tabular Inter, and monospace is for commands only.** The two reasons
+for monospace digits were alignment and a "terminal" look. Tabular figures give the first,
+and the second made every number quieter than its label.
+
+**SVG charts share `chart/paths.js` (geometry, pure and tested) and `chart/draw.jsx`
+(marks).** Before, each chart had its own line and tick code and they had drifted.
+
+**Only series that are samples of something continuous are smoothed.** The smoothing is
+monotone, so it never passes above or below the data. A payoff is never smoothed, because
+its corners are the strikes, and neither is skew, where a jagged strike is a quote problem
+worth seeing.
+
+**Profit charts change colour exactly at zero, with no blend.** A blended line makes a
+small loss look like nearly a profit.
+
+**Scores, win rate and IV rank are rings in one hue.** Same rule as the bar they replace:
+a red to green ramp would claim a threshold that nothing has validated.
+
+**Marks animate once, on arrival. Numbers never animate.** A figure counting up to its
+value is wrong the whole way there. All motion is off under `prefers-reduced-motion`.
+
+**Home sparklines go three at a time and are kept for fifteen minutes in the page.** Each
+one is a history request, so thirteen pins would otherwise cost thirteen per visit.
+
+**The last ticker's panels dim while the next loads.** At full strength they were one
+symbol's figures under another symbol's name.
+
+**Indicator panes carry one slot per price bar, blank during warmup.** The panes are synced
+to the price chart by bar number and used to start at the indicator's first value, so RSI
+sat 14 sessions left of its prices and MACD further. Found by looking at both right edges.
+
+**Two rows on Information read fields the API does not send.** The current IV and capture
+time always showed a dash. They read `iv` and `fetched_at` now. A "quotes" row that always
+said "delayed" for the same reason is gone.
+
 ## Archived from CLAUDE.md, 2026-10-22
 
 Moved verbatim when CLAUDE.md was trimmed for token cost. CLAUDE.md keeps every rule as a

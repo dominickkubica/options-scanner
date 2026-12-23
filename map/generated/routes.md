@@ -33,7 +33,7 @@ Every route, all under `/api`. *Uses* is what the endpoint reaches through optsc
 | `/symbols/{symbol}` | GET | `api/routers/symbols.py` | api/deps.py: solved_symbol; api/views.py: symbol_summary_view | `App` |
 | `/symbols/{symbol}/chain` | GET | `api/routers/symbols.py` | api/deps.py: solved_symbol; api/views.py: chain_view | `Chain`, `Payoff`, `Underlying` |
 | `/symbols/{symbol}/gex` | GET | `api/routers/levels.py` | analytics/gex.py: OiRow, build_profile; analytics/greeks.py: time_to_expiry; api/deps.py: MAX_OI_EXPIRIES, live_quotes, make_provenance, oi_chain, oi_expiries, vendor_symbol; api/views.py: gex_view; market_calendar.py: market_local_date, previous_trading_day, session_state; tickers.py: normalize_ticker | `Gex` |
-| `/symbols/{symbol}/history` | GET | `api/routers/symbols.py` | api/deps.py: DAILY_INTERVAL, price_history; api/views.py: history_view | `Underlying` |
+| `/symbols/{symbol}/history` | GET | `api/routers/symbols.py` | api/deps.py: DAILY_INTERVAL, price_history; api/views.py: history_view | `Home`, `Underlying` |
 | `/symbols/{symbol}/levels` | GET | `api/routers/levels.py` | analytics/levels.py: build_levels; api/deps.py: price_history, solved_symbol; api/views.py: levels_view | `Levels` |
 | `/symbols/{symbol}/news` | GET | `api/routers/symbols.py` | providers/: get_news_provider; providers/errors.py: NoDataAvailable, ProviderError | `News` |
 | `/watchlist` | GET | `api/routers/watchlist.py` | api/deps.py: live_quotes; api/routers/quotes.py: quote_views; catalogue.py: last_capture; storage/db.py: list_watchlist, seed_watchlist, session | `App` |

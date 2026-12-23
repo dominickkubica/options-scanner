@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { api } from "../api.js";
+import { Ring } from "../components/chart/draw.jsx";
 import { ErrorBox, Notes, Panel, useAsync } from "../components/common.jsx";
 import { count, money, num, pct, reasonLabel, strategyLabel } from "../format.js";
 
@@ -34,9 +35,9 @@ import { count, money, num, pct, reasonLabel, strategyLabel } from "../format.js
 //      choice it exists to present, so each strategy gets exactly one slot and wins it
 //      against its own kind.
 //
-//   4. The score gets a bar, not a colour band. A green-amber-red ramp would assert
-//      that some threshold is good, and no threshold here has earned that: the
-//      validation study is still under its own cluster minimum. The bar shows the
+//   4. The score gets a ring in one hue, not a colour band. A green-amber-red ramp would
+//      assert that some threshold is good, and no threshold here has earned that: the
+//      validation study is still under its own cluster minimum. The ring shows the
 //      number relative to the others on screen and claims nothing else.
 
 const TOP_COUNT = 6;
@@ -51,11 +52,12 @@ function legText(row) {
     .join(" / ");
 }
 
-function ScoreBar({ score, muted }) {
-  const width = `${Math.max(0, Math.min(1, score)) * 100}%`;
+function ScoreRing({ score, muted, size = 48, stroke = 5 }) {
   return (
-    <div className="score-bar" title={`score ${num(score, 3)}`}>
-      <span className={`score-bar-fill ${muted ? "muted" : ""}`} style={{ width }} />
+    <div title={`score ${num(score, 3)}`}>
+      <Ring value={score} size={size} stroke={stroke} muted={muted}>
+        <span className="ring-figure">{num(score, 2)}</span>
+      </Ring>
     </div>
   );
 }
@@ -75,11 +77,12 @@ function HeroPlay({ play, onOpenPayoff }) {
     <div className="hero-card">
       <div className="hero-head">
         <div>
+          <div className="eyebrow">Top of the screen</div>
           <div className="hero-symbol">{play.symbol}</div>
           <div className="hero-strategy">{strategyLabel(play.strategy)}</div>
         </div>
         <div className="hero-score">
-          <div className="hero-score-value">{num(play.score, 3)}</div>
+          <ScoreRing score={play.score} size={92} stroke={9} />
           <div className="metric-label">score</div>
         </div>
       </div>
@@ -88,8 +91,6 @@ function HeroPlay({ play, onOpenPayoff }) {
       <div className="hero-sub">
         {play.expiry} &middot; {play.dte}d to expiry &middot; spot {num(play.underlying_price)}
       </div>
-
-      <ScoreBar score={play.score} />
 
       <div className="metric-row">
         <Metric label="credit" value={num(play.credit)} />
@@ -124,17 +125,18 @@ function PlayCard({ play, onOpenPayoff }) {
   return (
     <button type="button" className="play-card" onClick={() => onOpenPayoff(play)}>
       <div className="play-head">
-        <span className="play-symbol">{play.symbol}</span>
-        <span className="play-score">{num(play.score, 3)}</span>
+        <div>
+          <div className="play-symbol">{play.symbol}</div>
+          <div className="play-strategy">{strategyLabel(play.strategy)}</div>
+        </div>
+        <ScoreRing score={play.score} />
       </div>
-      <div className="play-strategy">{strategyLabel(play.strategy)}</div>
       <div className="play-legs">{legText(play)}</div>
-      <ScoreBar score={play.score} />
       <div className="play-metrics">
         <Metric label="credit" value={num(play.credit)} />
         <Metric label="profit" value={money(play.max_profit)} />
         <Metric label="ann" value={pct(play.annualized_return, 0)} />
-        <Metric label="pop" value={pct(play.probability_of_profit, 0)} />
+        <Metric label="POP" value={pct(play.probability_of_profit, 0)} />
       </div>
       <div className="play-foot">
         {play.expiry} &middot; {play.dte}d
@@ -150,12 +152,13 @@ function BlockedCard({ item }) {
   return (
     <div className="play-card blocked">
       <div className="play-head">
-        <span className="play-symbol">{play.symbol}</span>
-        <span className="play-score">{num(play.score, 3)}</span>
+        <div>
+          <div className="play-symbol">{play.symbol}</div>
+          <div className="play-strategy">{strategyLabel(play.strategy)}</div>
+        </div>
+        <ScoreRing score={play.score} muted />
       </div>
-      <div className="play-strategy">{strategyLabel(play.strategy)}</div>
       <div className="play-legs">{legText(play)}</div>
-      <ScoreBar score={play.score} muted />
       <div className="blocker-line">
         {countdown === null ? "blocked by" : "waiting on"} {reasonLabel(item.blocker)}
       </div>

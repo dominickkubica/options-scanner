@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { niceTicks } from "./paths.js";
+
+export { linePath } from "./paths.js";
 
 // The shared foundation for every chart that is not a time series.
 //
@@ -104,21 +107,11 @@ export function scales({ width, height, margin, xs, ys, yPad = 0.08 }) {
   };
 }
 
-/** Evenly spaced tick values across a range, including both ends. */
-export function ticks(min, max, count = 4) {
-  if (!Number.isFinite(min) || !Number.isFinite(max) || count < 2) return [];
-  const step = (max - min) / (count - 1);
-  return Array.from({ length: count }, (_, index) => min + step * index);
-}
+export const DEFAULT_MARGIN = { top: 14, right: 58, bottom: 28, left: 12 };
 
-/** An SVG path through points already in plot space. */
-export function linePath(points) {
-  return points
-    .map((point, index) => `${index === 0 ? "M" : "L"}${point.x.toFixed(2)},${point.y.toFixed(2)}`)
-    .join(" ");
-}
-
-export const DEFAULT_MARGIN = { top: 12, right: 52, bottom: 24, left: 12 };
+//: Room one x label needs, in pixels. Decides how many fit rather than a fixed count, so
+//: a narrow panel gets fewer labels instead of overlapping ones.
+const X_LABEL_ROOM = 92;
 
 /**
  * A plot frame: horizontal gridlines, a value axis, and crosshair tracking.
@@ -134,6 +127,7 @@ export function Plot({
   ys,
   yTicks = 4,
   formatY = (value) => value.toFixed(2),
+  formatX,
   empty = "Nothing to draw.",
   onHoverX,
   children,
@@ -171,7 +165,15 @@ export function Plot({
     );
   }
 
-  const gridValues = ticks(scale.yMin, scale.yMax, yTicks);
+  // Round values, so an axis reads 660, 680, 700 rather than 663.41, 681.07, 698.73.
+  const gridValues = niceTicks(scale.yMin, scale.yMax, yTicks);
+  const xValues = formatX
+    ? niceTicks(
+        scale.xMin,
+        scale.xMax,
+        Math.max(2, Math.floor((scale.right - scale.left) / X_LABEL_ROOM)),
+      )
+    : [];
 
   return (
     <div ref={ref} className="plot">
@@ -197,15 +199,22 @@ export function Plot({
               />
               {/* Labels sit outside the plot on the right, matching the price chart's
                   axis, so nothing is written over the data. */}
-              <text
-                x={scale.right + 6}
-                y={y + 3}
-                fill="var(--chart-axis)"
-                style={{ fontSize: 10 }}
-              >
+              <text x={scale.right + 8} y={y + 4}>
                 {formatY(value)}
               </text>
             </g>
+          );
+        })}
+
+        {xValues.map((value) => {
+          const x = scale.toX(value);
+          // The first and last labels stay inside the plot instead of running off it.
+          const anchor =
+            x < scale.left + 20 ? "start" : x > scale.right - 20 ? "end" : "middle";
+          return (
+            <text key={`x-${value}`} x={x} y={height - 8} textAnchor={anchor}>
+              {formatX(value)}
+            </text>
           );
         })}
 

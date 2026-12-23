@@ -1,6 +1,7 @@
 import { Component, useCallback, useEffect, useState } from "react";
 import { api } from "../api.js";
 import { age, duration } from "../format.js";
+import Icon from "./Icon.jsx";
 import { CONNECTION, LIVE_STATES, cycleAge, cycleOverdue } from "../live.js";
 
 // One place for loading, error, and "the server said why". Every panel uses it, so
@@ -323,7 +324,14 @@ export function RefreshButton({ onDone }) {
       disabled={state === "working"}
       title="Drop cached quotes, chains and candles, then refetch what is on screen"
     >
-      {state === "working" ? "..." : state === "done" ? "updated" : "refresh"}
+      <Icon name="refresh" size={14} />
+      {state === "working"
+        ? "Refreshing"
+        : state === "done"
+          ? "Updated"
+          : state === "failed"
+            ? "Failed"
+            : "Refresh"}
     </button>
   );
 }

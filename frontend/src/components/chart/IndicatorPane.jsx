@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CrosshairMode, LineStyle, createChart } from "lightweight-charts";
-import { themeColour, withAlpha } from "./theme.js";
+import { FALLBACK_FONT, applyChartFont, themeColour, withAlpha } from "./theme.js";
 import { resolvePlotColour } from "./colours.js";
 import { num } from "../../format.js";
 
@@ -90,8 +90,8 @@ export default function IndicatorPane({
       layout: {
         background: { color: "transparent" },
         textColor: theme.axis,
-        fontFamily: '"JetBrains Mono", "Cascadia Mono", Consolas, "SF Mono", monospace',
-        fontSize: 10,
+        fontFamily: FALLBACK_FONT,
+        fontSize: 11,
         attributionLogo: false,
       },
       grid: { vertLines: { visible: false }, horzLines: { color: theme.grid } },
@@ -113,6 +113,7 @@ export default function IndicatorPane({
     });
 
     chartRef.current = chart;
+    const cancelFont = applyChartFont(chart);
     const map = new Map();
     for (const plot of indicator.plots) {
       map.set(plot.key, seriesFor(chart, plot, resolvePlotColour(theme, colours, indicator.id, plot)));
@@ -144,6 +145,7 @@ export default function IndicatorPane({
     }
 
     return () => {
+      cancelFont();
       chart.remove();
       chartRef.current = null;
       seriesRef.current = new Map();
@@ -160,7 +162,11 @@ export default function IndicatorPane({
     const last = {};
     for (const plot of indicator.plots) {
       const rows = computed[plot.key] || [];
-      map.get(plot.key)?.setData(rows);
+      // One slot per price bar, blank where the indicator has no value yet. The two
+      // charts are kept in step by bar number, so a pane that began at its own first
+      // value drew an RSI 14 sessions to the left of the prices it was measuring.
+      const valued = new Map(rows.map((row) => [row.time, row]));
+      map.get(plot.key)?.setData(bars.map((bar) => valued.get(bar.time) ?? { time: bar.time }));
       for (const row of rows) {
         const slot = index.get(row.time) || {};
         slot[plot.key] = row.value;

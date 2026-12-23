@@ -12,6 +12,7 @@ import {
   useAsync,
 } from "./components/common.jsx";
 import { CONNECTION, useLive } from "./live.js";
+import Icon from "./components/Icon.jsx";
 import SymbolSearch from "./components/SymbolSearch.jsx";
 import BestPlays from "./views/BestPlays.jsx";
 import Browse from "./views/Browse.jsx";
@@ -261,6 +262,11 @@ export default function App() {
   const onTicker = TICKER_KEYS.has(view);
 
   const apiDown = Boolean(health.error);
+  // The last symbol's numbers stay up while the next one loads. Dimmed, because at full
+  // strength they were one ticker's figures under another ticker's name.
+  const swapping = Boolean(
+    onTicker && summary.loading && summary.data && summary.data.symbol !== symbol,
+  );
   const retryConnection = () => {
     health.reload();
     watchlist.reload();
@@ -296,6 +302,24 @@ export default function App() {
                 ? "no connection"
                 : "connecting"}
           </small>
+        </div>
+
+        {/* Above the pins: the pinned list has no fixed length, and under a dozen rows of
+            it these six were off the bottom of the screen. */}
+        <div>
+          <div className="nav-list">
+            {MAIN_VIEWS.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                className={`nav-btn ${view === item.key ? "active" : ""}`}
+                onClick={() => setView(item.key)}
+              >
+                <Icon name={item.key} />
+                {item.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div>
@@ -392,22 +416,6 @@ export default function App() {
           </div>
         </div>
 
-        <div>
-          <div className="section-label">Views</div>
-          <div className="nav-list">
-            {MAIN_VIEWS.map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                className={`nav-btn ${view === item.key ? "active" : ""}`}
-                onClick={() => setView(item.key)}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
         {/* The standing sidebar disclaimer is gone, removed on request. It said the data
             was delayed and the scores unvalidated, and both remain true -- but it said
             them in the one place that could never be specific. The freshness of any
@@ -417,7 +425,7 @@ export default function App() {
             thing it qualifies is worth more than a paragraph nobody reads twice. */}
       </aside>
 
-      <main className="main">
+      <main className={`main ${swapping ? "swapping" : ""}`}>
         <div className="topbar">
           <button
             type="button"
@@ -426,7 +434,7 @@ export default function App() {
             aria-expanded={navOpen}
             onClick={() => setNavOpen((open) => !open)}
           >
-            ☰
+            <Icon name="menu" />
           </button>
           <h1>{TITLES[view] || symbol || "no symbol"}</h1>
           {/* The price and its provenance belong to a symbol, so they only appear on a

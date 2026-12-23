@@ -77,7 +77,7 @@ export default function Levels({ summary }) {
             <div className="stats">
               <Stat label="sessions" value={data.sessions} />
               <Stat
-                label="atr"
+                label="ATR"
                 value={num(data.atr)}
                 hint={data.atr ? `${pct(data.atr / data.spot, 2)} of spot` : undefined}
               />
@@ -113,12 +113,12 @@ export default function Levels({ summary }) {
                 <table>
                   <thead>
                     <tr>
-                      <th className="left">price</th>
-                      <th>kind</th>
-                      <th>touches</th>
-                      <th>expected</th>
+                      <th className="left">Price</th>
+                      <th>Kind</th>
+                      <th>Touches</th>
+                      <th>Expected</th>
                       <th>p</th>
-                      <th>last</th>
+                      <th>Last</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -193,10 +193,12 @@ function Histogram({ distribution, spot }) {
             key={index}
             x={index * width}
             y={140 - height}
-            width={Math.max(width - 1, 1)}
+            width={Math.max(width - 3, 1)}
             height={height}
-            fill={straddles ? "var(--accent)" : "var(--line)"}
-            opacity={straddles ? 0.9 : 0.7}
+            rx="3"
+            fill={straddles ? "var(--accent)" : "var(--line-strong)"}
+            className="grow-y"
+            style={{ animationDelay: `${index * 15}ms` }}
           />
         );
       })}

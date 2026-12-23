@@ -127,14 +127,14 @@ function PositionPanel({ position }) {
         <table>
           <thead>
             <tr>
-              <th className="left">leg</th>
-              <th>qty</th>
-              <th>fill</th>
-              <th>mark</th>
-              <th>iv</th>
-              <th>delta</th>
-              <th>theta</th>
-              <th>vega</th>
+              <th className="left">Leg</th>
+              <th>Qty</th>
+              <th>Fill</th>
+              <th>Mark</th>
+              <th>IV</th>
+              <th>Delta</th>
+              <th>Theta</th>
+              <th>Vega</th>
             </tr>
           </thead>
           <tbody>

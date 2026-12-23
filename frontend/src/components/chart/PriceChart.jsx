@@ -10,7 +10,13 @@ import {
   resolvePlotColour,
   saveColours,
 } from "./colours.js";
-import { readChartTheme, themeColour, withAlpha } from "./theme.js";
+import {
+  FALLBACK_FONT,
+  applyChartFont,
+  readChartTheme,
+  themeColour,
+  withAlpha,
+} from "./theme.js";
 import { compact, num, pct } from "../../format.js";
 
 // The price chart.
@@ -155,7 +161,7 @@ export function sessionRuns(bars) {
   return runs;
 }
 
-const CHART_HEIGHT = 340;
+const CHART_HEIGHT = 440;
 
 //: Trading days in a calendar year, used to turn a window label into a bar count.
 //:
@@ -439,8 +445,8 @@ export default function PriceChart({
       layout: {
         background: { color: "transparent" },
         textColor: theme.axis,
-        fontFamily: '"JetBrains Mono", "Cascadia Mono", Consolas, "SF Mono", monospace',
-        fontSize: 10.5,
+        fontFamily: FALLBACK_FONT,
+        fontSize: 11.5,
         attributionLogo: false,
       },
       grid: {
@@ -519,8 +525,8 @@ export default function PriceChart({
     });
 
     const area = chart.addAreaSeries({
-      lineColor: theme.accent,
-      topColor: withAlpha(theme.accent, 0.28),
+      lineColor: theme.accentLight,
+      topColor: withAlpha(theme.accent, 0.38),
       bottomColor: withAlpha(theme.accent, 0),
       lineWidth: 2,
       priceLineStyle: LineStyle.Dashed,
@@ -545,6 +551,7 @@ export default function PriceChart({
 
     chartRef.current = chart;
     setChartReady(chart);
+    const cancelFont = applyChartFont(chart);
     seriesRef.current = { candle, area, volume };
 
     chart.subscribeCrosshairMove((param) => {
@@ -568,6 +575,7 @@ export default function PriceChart({
 
     return () => {
       node.removeEventListener("dblclick", reset);
+      cancelFont();
       chart.remove();
       chartRef.current = null;
       seriesRef.current = { candle: null, area: null, volume: null };
@@ -630,7 +638,7 @@ export default function PriceChart({
       withVolume.map((bar) => ({
         time: bar.time,
         value: bar.volume,
-        color: withAlpha(bar.close >= bar.open ? theme.up : theme.down, 0.35),
+        color: withAlpha(bar.close >= bar.open ? theme.up : theme.down, 0.28),
       })),
     );
 

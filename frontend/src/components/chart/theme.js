@@ -23,6 +23,7 @@ const FALLBACK = {
   "--chart-ma-fast": "#f0a63c",
   "--chart-ma-slow": "#a855f7",
   "--accent": "#3b7ded",
+  "--accent-light": "#7ab8ff",
   "--panel": "#141b2c",
   "--panel-2": "#212b42",
   "--text": "#e6ebf2",
@@ -55,10 +56,33 @@ export function readChartTheme() {
     maFast: resolved["--chart-ma-fast"],
     maSlow: resolved["--chart-ma-slow"],
     accent: resolved["--accent"],
+    accentLight: resolved["--accent-light"],
     panel: resolved["--panel"],
     panelRaised: resolved["--panel-2"],
     text: resolved["--text"],
     dim: resolved["--dim"],
+  };
+}
+
+//: The face every canvas label is set in: the same one the page uses, so an axis price
+//: and the header price above it look like one number.
+const CANVAS_FONT = '"Inter Variable", Inter, "Segoe UI", sans-serif';
+
+//: What a chart is created with. The canvas cannot swap a web font in when it arrives,
+//: so it starts on a system face and `applyChartFont` moves it over once loaded.
+export const FALLBACK_FONT = '"Segoe UI", sans-serif';
+
+/** Switch a chart to the page's font once the browser has it. Returns a canceller. */
+export function applyChartFont(chart) {
+  let live = true;
+  document.fonts
+    ?.load('500 12px "Inter Variable"')
+    .then(() => live && chart.applyOptions({ layout: { fontFamily: CANVAS_FONT } }))
+    .catch(() => {
+      // The system face is already on the chart, so a font that never loads costs nothing.
+    });
+  return () => {
+    live = false;
   };
 }
 

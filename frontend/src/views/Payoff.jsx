@@ -173,10 +173,10 @@ export default function Payoff({ symbol, expiries, initialPosition, onConsumed }
             <table>
               <thead>
                 <tr>
-                  <th className="left">action</th>
-                  <th className="left">right</th>
-                  <th>strike</th>
-                  <th>qty</th>
+                  <th className="left">Action</th>
+                  <th className="left">Right</th>
+                  <th>Strike</th>
+                  <th>Qty</th>
                   <th />
                 </tr>
               </thead>
@@ -280,12 +280,12 @@ export default function Payoff({ symbol, expiries, initialPosition, onConsumed }
             <table>
               <thead>
                 <tr>
-                  <th className="left">leg</th>
-                  <th>strike</th>
-                  <th>qty</th>
-                  <th>mid</th>
-                  <th>iv</th>
-                  <th>delta</th>
+                  <th className="left">Leg</th>
+                  <th>Strike</th>
+                  <th>Qty</th>
+                  <th>Mid</th>
+                  <th>IV</th>
+                  <th>Delta</th>
                 </tr>
               </thead>
               <tbody>

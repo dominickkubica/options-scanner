@@ -195,25 +195,25 @@ export default function Chain({ symbol, expiries, expiry, onExpiry, live }) {
         <table className="chain-table">
           <thead>
             <tr>
-              <th>iv</th>
-              <th>delta</th>
-              <th>gamma</th>
-              <th>theta</th>
-              <th>vega</th>
-              <th>vol</th>
-              <th>oi</th>
-              <th>bid</th>
-              <th>ask</th>
-              <th style={{ textAlign: "center" }}>strike</th>
-              <th>bid</th>
-              <th>ask</th>
-              <th>oi</th>
-              <th>vol</th>
-              <th>vega</th>
-              <th>theta</th>
-              <th>gamma</th>
-              <th>delta</th>
-              <th>iv</th>
+              <th>IV</th>
+              <th>Delta</th>
+              <th>Gamma</th>
+              <th>Theta</th>
+              <th>Vega</th>
+              <th>Vol</th>
+              <th>OI</th>
+              <th>Bid</th>
+              <th>Ask</th>
+              <th style={{ textAlign: "center" }}>Strike</th>
+              <th>Bid</th>
+              <th>Ask</th>
+              <th>OI</th>
+              <th>Vol</th>
+              <th>Vega</th>
+              <th>Theta</th>
+              <th>Gamma</th>
+              <th>Delta</th>
+              <th>IV</th>
             </tr>
           </thead>
           <tbody>

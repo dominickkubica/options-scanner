@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
+import { LineTag, Marker, SignedLine } from "./chart/draw.jsx";
 import { Plot, PlotReadout, linePath } from "./chart/plot.jsx";
 import { money, num } from "../format.js";
 
@@ -14,7 +15,7 @@ import { money, num } from "../format.js";
 // colour: solid for expiry, dashed for today. A colourblind reader gets the same
 // separation, and the legend below names both.
 
-export default function PayoffChart({ payoff, height = 300 }) {
+export default function PayoffChart({ payoff, height = 320 }) {
   const [hover, setHover] = useState(null);
   const points = payoff.points || [];
 
@@ -73,7 +74,8 @@ export default function PayoffChart({ payoff, height = 300 }) {
         height={height}
         xs={xs}
         ys={ys}
-        formatY={(value) => `$${value.toFixed(0)}`}
+        formatY={(value) => money(value)}
+        formatX={(value) => num(value, 0)}
         onHoverX={onHoverX}
         empty="No payoff to draw. The position needs at least one priced leg."
       >
@@ -97,14 +99,6 @@ export default function PayoffChart({ payoff, height = 300 }) {
               stroke="var(--accent)"
               strokeDasharray="3 3"
             />
-            <text
-              x={scale.toX(payoff.spot) + 4}
-              y={scale.top + 10}
-              fill="var(--accent)"
-              style={{ fontSize: 10 }}
-            >
-              spot {num(payoff.spot)}
-            </text>
 
             {(payoff.breakevens || []).map((value) => (
               <g key={value}>
@@ -116,14 +110,6 @@ export default function PayoffChart({ payoff, height = 300 }) {
                   stroke="var(--warn)"
                   strokeDasharray="1 4"
                 />
-                <text
-                  x={scale.toX(value) + 4}
-                  y={scale.bottom - 4}
-                  fill="var(--warn)"
-                  style={{ fontSize: 10 }}
-                >
-                  BE {num(value)}
-                </text>
               </g>
             ))}
 
@@ -135,27 +121,46 @@ export default function PayoffChart({ payoff, height = 300 }) {
               )}
               fill="none"
               stroke="var(--muted)"
-              strokeWidth="1.5"
-              strokeDasharray="4 3"
+              strokeWidth="1.75"
+              strokeDasharray="5 5"
+              strokeLinecap="round"
+              className="fade-in"
             />
-            <path
-              d={linePath(
-                points.map((point) => ({
-                  x: scale.toX(point.price),
-                  y: scale.toY(point.at_expiry),
-                })),
-              )}
-              fill="none"
-              stroke="var(--chart-up)"
-              strokeWidth="2"
+            {/* Never smoothed: the corners at the strikes are the position. */}
+            <SignedLine
+              points={points.map((point) => ({
+                x: scale.toX(point.price),
+                y: scale.toY(point.at_expiry),
+              }))}
+              scale={scale}
+              baseline={scale.toY(0)}
             />
 
+            {/* Names last, so no curve is drawn across one. Spot at the top and
+                breakevens at the bottom, because the two are often close together. */}
+            <LineTag
+              x={scale.toX(payoff.spot)}
+              y={scale.top + 8}
+              text={`spot ${num(payoff.spot)}`}
+              colour="var(--accent-light)"
+              anchor="middle"
+            />
+            {(payoff.breakevens || []).map((value) => (
+              <LineTag
+                key={`tag-${value}`}
+                x={scale.toX(value)}
+                y={scale.bottom - 10}
+                text={`BE ${num(value)}`}
+                colour="var(--warn)"
+                anchor="middle"
+              />
+            ))}
+
             {shown && (
-              <circle
-                cx={scale.toX(shown.price)}
-                cy={scale.toY(shown.at_expiry)}
-                r="3.5"
-                fill="var(--chart-up)"
+              <Marker
+                x={scale.toX(shown.price)}
+                y={scale.toY(shown.at_expiry)}
+                colour={shown.at_expiry >= 0 ? "var(--chart-up)" : "var(--chart-down)"}
               />
             )}
           </>
@@ -163,7 +168,7 @@ export default function PayoffChart({ payoff, height = 300 }) {
       </Plot>
 
       <div className="chart-note">
-        Solid: at expiry. Dashed: at T plus zero, repriced at each leg&apos;s own entry
+        Solid: at expiry, green where it pays and red where it loses. Dashed: at T plus zero, repriced at each leg&apos;s own entry
         volatility. A short premium position sits below its expiry curve for most of its
         life, which is the shape of being paid to wait.
       </div>

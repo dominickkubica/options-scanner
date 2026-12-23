@@ -71,12 +71,12 @@ function SignalTable({ signals, onSelect, empty }) {
       <table>
         <thead>
           <tr>
-            <th title="Rarity, not confidence. See the note below.">sev</th>
-            <th className="left">symbol</th>
-            <th className="left">what</th>
-            <th className="left">detail</th>
-            <th className="num">price</th>
-            <th className="num">session</th>
+            <th title="Rarity, not confidence. See the note below.">Sev</th>
+            <th className="left">Symbol</th>
+            <th className="left">What</th>
+            <th className="left">Detail</th>
+            <th className="num">Price</th>
+            <th className="num">Session</th>
           </tr>
         </thead>
         <tbody>
@@ -196,10 +196,10 @@ export default function Signals({ onSelect, symbol = null }) {
           <table className="signal-legend">
             <thead>
               <tr>
-                <th className="left">signal</th>
-                <th>sev</th>
-                <th>fires on</th>
-                <th className="left">what it says</th>
+                <th className="left">Signal</th>
+                <th>Sev</th>
+                <th>Fires on</th>
+                <th className="left">What it says</th>
               </tr>
             </thead>
             <tbody>

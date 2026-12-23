@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { GradientLine } from "./chart/draw.jsx";
 import { useMeasuredWidth } from "./chart/plot.jsx";
 import { num, pct, vol } from "../format.js";
 
@@ -19,15 +20,15 @@ import { num, pct, vol } from "../format.js";
 //     nothing to say about direction.
 
 const PADDING = { top: 16, right: 168, bottom: 28, left: 8 };
-const HEIGHT = 380;
+const HEIGHT = 420;
 
 //: Right gutter text. Was 9, which is below what most people can read comfortably at a
 //: glance and was the smaller half of the problem.
-const LABEL_SIZE = 11;
+const LABEL_SIZE = 12;
 
 //: Minimum vertical gap between two gutter labels. Slightly more than the font size, so
 //: adjacent rows have air rather than merely not overlapping.
-const LABEL_GAP = 13;
+const LABEL_GAP = 15;
 
 //: How far a label may be pushed from its line before it earns a leader line. Below
 //: this the eye pairs them without help; above it, an unconnected number beside the
@@ -41,10 +42,10 @@ const PROJECTION_SHARE = 0.32;
 const KIND_STYLE = {
   swing_high: { colour: "var(--chart-down)", label: "swing high" },
   swing_low: { colour: "var(--chart-up)", label: "swing low" },
-  point_of_control: { colour: "#c9a227", label: "point of control" },
-  value_area: { colour: "#8a7a2f", label: "value area" },
-  volume_node: { colour: "#6b7a8f", label: "volume node" },
-  round_number: { colour: "#4a4a52", label: "round number" },
+  point_of_control: { colour: "var(--warn)", label: "point of control" },
+  value_area: { colour: "var(--chart-level)", label: "value area" },
+  volume_node: { colour: "var(--muted)", label: "volume node" },
+  round_number: { colour: "var(--dim)", label: "round number" },
 };
 
 // Spread a column of labels so none of them overlap.
@@ -174,9 +175,7 @@ export default function LevelsChart({ data }) {
     PADDING.top + plotHeight - 2,
   );
 
-  const closeLine = bars
-    .map((bar, index) => `${index === 0 ? "M" : "L"} ${xHistory(index)} ${y(bar.close)}`)
-    .join(" ");
+  const closes = bars.map((bar, index) => ({ x: xHistory(index), y: y(bar.close) }));
 
   return (
     <div ref={ref}>
@@ -207,8 +206,9 @@ export default function LevelsChart({ data }) {
                 key={deviations}
                 points={`${start} ${upper.join(" ")} ${lower.join(" ")}`}
                 fill="var(--accent)"
-                opacity={deviations >= 2 ? 0.08 : 0.16}
+                opacity={deviations >= 2 ? 0.1 : 0.2}
                 stroke="none"
+                className="cone-band"
               />
             );
           })}
@@ -239,7 +239,18 @@ export default function LevelsChart({ data }) {
         {/* Price. A close line rather than candles: this panel is about where price
             sat relative to levels over a year, and a year of candles at this width is
             a smear. The Underlying view has the candles. */}
-        <path d={closeLine} fill="none" stroke="var(--text)" strokeWidth="1.3" />
+        <GradientLine
+          points={closes}
+          scale={{
+            left: PADDING.left,
+            right: PADDING.left + historyWidth,
+            top: PADDING.top,
+            bottom: PADDING.top + plotHeight,
+          }}
+          light="var(--accent-light)"
+          width={2}
+          smooth={false}
+        />
 
         {/* The divider between what happened and what is projected. */}
         <line
@@ -247,15 +258,10 @@ export default function LevelsChart({ data }) {
           x2={PADDING.left + historyWidth}
           y1={PADDING.top}
           y2={PADDING.top + plotHeight}
-          stroke="var(--line)"
-          strokeDasharray="2 3"
+          stroke="var(--line-strong)"
+          strokeDasharray="2 4"
         />
-        <text
-          x={PADDING.left + historyWidth + 4}
-          y={PADDING.top + 10}
-          fontSize="9"
-          fill="var(--dim)"
-        >
+        <text x={PADDING.left + historyWidth + 6} y={HEIGHT - 8}>
           today
         </text>
 
@@ -314,9 +320,12 @@ export default function LevelsChart({ data }) {
             <text
               x={width - PADDING.right + 20}
               y={label.y}
-              fontSize={LABEL_SIZE}
-              fill={label.colour}
-              fontWeight={label.strong ? 600 : 400}
+              className="gutter-label"
+              style={{
+                fontSize: LABEL_SIZE,
+                fill: label.strong ? "var(--accent-light)" : label.colour,
+                fontWeight: label.strong ? 700 : 500,
+              }}
             >
               {label.text}
             </text>

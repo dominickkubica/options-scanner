@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../api.js";
 import { ErrorBox, Note, Notes, Panel, useAsync } from "../components/common.jsx";
-import { Plot, PlotReadout, linePath } from "../components/chart/plot.jsx";
+import { Marker, SignedLine } from "../components/chart/draw.jsx";
+import { Plot, PlotReadout } from "../components/chart/plot.jsx";
 
 // Backtesting: build a strategy, run it, and read what the answer is actually worth.
 //
@@ -89,7 +90,7 @@ function EquityChart({ points }) {
           {
             label: "equity",
             value: hover ? hover.value.toFixed(3) : "-",
-            tone: hover && hover.value < 1 ? "bad" : undefined,
+            tone: hover && hover.value < 1 ? "down" : undefined,
           },
           {
             label: "final",
@@ -98,10 +99,11 @@ function EquityChart({ points }) {
         ]}
       />
       <Plot
-        height={220}
+        height={260}
         xs={xs}
         ys={ys}
         formatY={(value) => value.toFixed(2)}
+        formatX={(value) => points[value]?.date?.slice(0, 7) ?? ""}
         onHoverX={onHoverX}
         empty="No trades, so there is no curve."
       >
@@ -117,23 +119,20 @@ function EquityChart({ points }) {
               stroke="var(--chart-axis)"
               strokeDasharray="2 4"
             />
-            <path
-              d={linePath(
-                points.map((point, index) => ({
-                  x: scale.toX(index),
-                  y: scale.toY(point.value),
-                })),
-              )}
-              fill="none"
-              stroke="var(--accent)"
-              strokeWidth="2"
+            {/* Coloured by side of the starting line, the same way the journal is. */}
+            <SignedLine
+              points={points.map((point, index) => ({
+                x: scale.toX(index),
+                y: scale.toY(point.value),
+              }))}
+              scale={scale}
+              baseline={Math.min(scale.bottom, Math.max(scale.top, scale.toY(1)))}
             />
             {hover && (
-              <circle
-                cx={scale.toX(hover.index)}
-                cy={scale.toY(hover.value)}
-                r="4"
-                fill="var(--accent)"
+              <Marker
+                x={scale.toX(hover.index)}
+                y={scale.toY(hover.value)}
+                colour={hover.value >= 1 ? "var(--chart-up)" : "var(--chart-down)"}
               />
             )}
           </>
@@ -409,11 +408,11 @@ export default function Backtest() {
               <table>
                 <thead>
                   <tr>
-                    <th className="left">year</th>
-                    <th>trades</th>
-                    <th>mean</th>
-                    <th>win</th>
-                    <th>portfolio</th>
+                    <th className="left">Year</th>
+                    <th>Trades</th>
+                    <th>Mean</th>
+                    <th>Win</th>
+                    <th>Portfolio</th>
                   </tr>
                 </thead>
                 <tbody>

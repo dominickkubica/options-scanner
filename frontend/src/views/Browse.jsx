@@ -107,12 +107,12 @@ export default function Browse({ group, onSelectGroup, onSelect }) {
               <thead>
                 <tr>
                   <th aria-label="pin" />
-                  <th>symbol</th>
-                  <th className="num">last close</th>
-                  <th className="num">change</th>
-                  <th className="num">sessions</th>
-                  <th>groups</th>
-                  <th>held</th>
+                  <th>Symbol</th>
+                  <th className="num">Last close</th>
+                  <th className="num">Change</th>
+                  <th className="num">Sessions</th>
+                  <th>Groups</th>
+                  <th>Held</th>
                 </tr>
               </thead>
               <tbody>

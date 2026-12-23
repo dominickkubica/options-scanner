@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
-import { Plot, PlotReadout, linePath } from "./chart/plot.jsx";
+import { GradientLine, LineTag, Marker } from "./chart/draw.jsx";
+import { Plot, PlotReadout } from "./chart/plot.jsx";
 import { num, vol } from "../format.js";
 
 // The two volatility surface charts: vol across expiries, and vol across strikes.
@@ -40,38 +41,41 @@ export function TermStructure({ points, backwardated, slope }) {
     <div>
       <PlotReadout
         items={[
-          { label: "dte", value: hover ? `${hover.dte}d` : "hover" },
-          { label: "atm iv", value: hover ? vol(hover.iv) : "-" },
+          { label: "DTE", value: hover ? `${hover.dte}d` : "hover" },
+          { label: "ATM IV", value: hover ? vol(hover.iv) : "-" },
           { label: "expiry", value: hover ? hover.expiry : "-" },
         ]}
       />
       <Plot
-        height={200}
+        height={240}
         xs={xs}
         ys={ys}
         formatY={(value) => vol(value)}
+        formatX={(value) => `${value}d`}
         onHoverX={onHoverX}
         empty="No expiry has a solvable at the money volatility."
       >
         {({ scale }) => (
           <>
-            <path
-              d={linePath(
-                usable.map((point) => ({ x: scale.toX(point.dte), y: scale.toY(point.iv) })),
-              )}
-              fill="none"
-              stroke="var(--accent)"
-              strokeWidth="2"
+            <GradientLine
+              points={usable.map((point) => ({
+                x: scale.toX(point.dte),
+                y: scale.toY(point.iv),
+              }))}
+              scale={scale}
+              light="var(--accent-light)"
             />
+            {/* The dots are the measurements; the line between them is only a guide. */}
             {usable.map((point) => (
               <circle
                 key={point.expiry}
                 cx={scale.toX(point.dte)}
                 cy={scale.toY(point.iv)}
-                r={hover && hover.expiry === point.expiry ? 4.5 : 2.5}
-                fill="var(--accent)"
+                r="3"
+                className="curve-dot fade-in"
               />
             ))}
+            {hover && <Marker x={scale.toX(hover.dte)} y={scale.toY(hover.iv)} />}
           </>
         )}
       </Plot>
@@ -128,16 +132,17 @@ export function SkewCurve({ putSkew, callSkew, spot, atmIv }) {
       <PlotReadout
         items={[
           { label: "strike", value: hover ? num(hover.strike) : "hover" },
-          { label: "iv", value: hover ? vol(hover.iv) : "-" },
+          { label: "IV", value: hover ? vol(hover.iv) : "-" },
           { label: "side", value: hover ? hover.side : "-" },
-          { label: "atm", value: atmIv ? vol(atmIv) : "-" },
+          { label: "ATM", value: atmIv ? vol(atmIv) : "-" },
         ]}
       />
       <Plot
-        height={200}
+        height={240}
         xs={xs}
         ys={ys}
         formatY={(value) => vol(value)}
+        formatX={(value) => num(value, 0)}
         onHoverX={onHoverX}
         empty={`No strike within ${Math.round(SKEW_BAND * 100)}% of spot solved for a volatility.`}
       >
@@ -153,28 +158,40 @@ export function SkewCurve({ putSkew, callSkew, spot, atmIv }) {
                 strokeDasharray="3 3"
               />
             )}
-            <path
-              d={linePath(
-                puts.map((point) => ({ x: scale.toX(point.strike), y: scale.toY(point.iv) })),
-              )}
-              fill="none"
-              stroke="var(--chart-down)"
-              strokeWidth="1.8"
+            <GradientLine
+              points={puts.map((point) => ({
+                x: scale.toX(point.strike),
+                y: scale.toY(point.iv),
+              }))}
+              scale={scale}
+              colour="var(--chart-down)"
+              smooth={false}
+              fill={false}
             />
-            <path
-              d={linePath(
-                calls.map((point) => ({ x: scale.toX(point.strike), y: scale.toY(point.iv) })),
-              )}
-              fill="none"
-              stroke="var(--chart-up)"
-              strokeWidth="1.8"
+            <GradientLine
+              points={calls.map((point) => ({
+                x: scale.toX(point.strike),
+                y: scale.toY(point.iv),
+              }))}
+              scale={scale}
+              colour="var(--chart-up)"
+              smooth={false}
+              fill={false}
             />
+            {spot && (
+              <LineTag
+                x={scale.toX(spot)}
+                y={scale.top + 8}
+                text={`spot ${num(spot)}`}
+                colour="var(--accent-light)"
+                anchor="middle"
+              />
+            )}
             {hover && (
-              <circle
-                cx={scale.toX(hover.strike)}
-                cy={scale.toY(hover.iv)}
-                r="4"
-                fill={hover.side === "put" ? "var(--chart-down)" : "var(--chart-up)"}
+              <Marker
+                x={scale.toX(hover.strike)}
+                y={scale.toY(hover.iv)}
+                colour={hover.side === "put" ? "var(--chart-down)" : "var(--chart-up)"}
               />
             )}
           </>

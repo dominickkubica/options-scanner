@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import { api } from "../api.js";
+import { Sparkline } from "../components/chart/draw.jsx";
 import { ErrorBox, Note, Panel, useAsync } from "../components/common.jsx";
 import SymbolSearch from "../components/SymbolSearch.jsx";
 import { money, pct } from "../format.js";
@@ -16,8 +18,63 @@ import { money, pct } from "../format.js";
 // only the second can be screened. "293 symbols" on its own would be a lie of
 // emphasis, so the tile says both and the smaller number is the one in the accent.
 
+//: Sessions of closes behind each card's line: about three months of trading.
+const TREND_SESSIONS = 63;
+
+//: How long a fetched trend is reused. It is a three month shape, so a quarter of an hour
+//: changes nothing, and coming back to Home should not spend a request per pinned symbol.
+const TREND_TTL_MS = 15 * 60 * 1000;
+
+const trendCache = new Map();
+
+//: How many of those requests run at once.
+const TREND_LANES = 3;
+
+// Daily closes for the pinned symbols, a few requests at a time. They come out of the same
+// request budget as everything else on the page and nothing on a card waits for them.
+function useTrends(watchlist) {
+  const [trends, setTrends] = useState({});
+  const key = (watchlist || []).map((entry) => entry.symbol).join(",");
+
+  useEffect(() => {
+    let live = true;
+    const queue = key.split(",").filter(Boolean);
+    const run = async () => {
+      while (live && queue.length > 0) {
+        const symbol = queue.shift();
+        let held = trendCache.get(symbol);
+        if (!held || Date.now() - held.at > TREND_TTL_MS) {
+          try {
+            const history = await api.history(symbol, { days: TREND_SESSIONS });
+            held = { at: Date.now(), values: history.bars.map((bar) => bar.close) };
+            trendCache.set(symbol, held);
+          } catch {
+            // No line is the honest drawing of no history. The card still has its price.
+            continue;
+          }
+        }
+        const { values } = held;
+        if (live) setTrends((prev) => ({ ...prev, [symbol]: values }));
+      }
+    };
+    for (let lane = 0; lane < TREND_LANES; lane += 1) run();
+    return () => {
+      live = false;
+    };
+  }, [key]);
+
+  return trends;
+}
+
+// The line is coloured by its own three months, not by today's move beside it.
+function trendTone(values) {
+  if (!values || values.length < 2) return "flat";
+  return values[values.length - 1] >= values[0] ? "up" : "down";
+}
+
 export default function Home({ onSelect, onGoto, quotes = {} }) {
   const home = useAsync(() => api.home(), []);
+  const trends = useTrends(home.data?.watchlist);
 
   if (home.error) return <ErrorBox error={home.error} onRetry={home.reload} />;
   if (!home.data) return <div className="empty-state">loading</div>;
@@ -82,10 +139,18 @@ export default function Home({ onSelect, onGoto, quotes = {} }) {
                 <div className="pinned-head">
                   <span className="pinned-ticker">{entry.symbol}</span>
                   {change !== null && change !== undefined && (
-                    <span className={change >= 0 ? "up" : "down"}>{pct(change, 2)}</span>
+                    <span className={`delta ${change >= 0 ? "up" : "down"}`}>
+                      {change >= 0 ? "+" : ""}
+                      {pct(change, 2)}
+                    </span>
                   )}
                 </div>
                 <div className="pinned-price">{money(price, 2)}</div>
+                <Sparkline
+                  values={trends[entry.symbol]}
+                  tone={trendTone(trends[entry.symbol])}
+                  title={`${entry.symbol} daily closes, last ${TREND_SESSIONS} sessions`}
+                />
                 <div className="provenance">
                   {/* Labelled, always. A price with no provenance cannot be told apart
                       from a stale one, whichever source it came from. */}

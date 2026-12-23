@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
 import { api } from "../api.js";
+import { Marker, Ring, SignedLine } from "../components/chart/draw.jsx";
+import { niceTicks } from "../components/chart/paths.js";
 import { useMeasuredWidth } from "../components/chart/plot.jsx";
 import { ErrorBox, Notes, Panel, useAsync } from "../components/common.jsx";
 import { count, money, num, pct } from "../format.js";
@@ -30,9 +32,9 @@ import { count, money, num, pct } from "../format.js";
 // Nothing time-of-day based is ever estimated. The Robinhood CSV carries dates only;
 // times come from the order history import or from what the trader types.
 
-const PAD = { top: 12, right: 14, bottom: 24, left: 58 };
-const CURVE_HEIGHT = 220;
-const SIZING_HEIGHT = 120;
+const PAD = { top: 14, right: 14, bottom: 28, left: 58 };
+const CURVE_HEIGHT = 280;
+const SIZING_HEIGHT = 160;
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 function signClass(value) {
@@ -50,22 +52,17 @@ function signedR(value) {
   return `${value > 0 ? "+" : ""}${value.toFixed(2)}R`;
 }
 
-// A proportion with the interval it actually earned, never the bare number.
-function IntervalText({ interval, digits = 0 }) {
-  if (!interval) return <>n/a</>;
-  return (
-    <>
-      {pct(interval.value, digits)}{" "}
-      <span className="interval">
-        ({pct(interval.low, digits)} to {pct(interval.high, digits)})
-      </span>
-    </>
-  );
+function shortDay(iso) {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
 }
 
-function Tile({ label, value, sub, tone }) {
+function Tile({ label, value, sub, tone, lead }) {
   return (
-    <div className="tile">
+    <div className={`tile ${lead ? "lead" : ""}`}>
       <div className="metric-label">{label}</div>
       <div className={`tile-value ${tone || ""}`}>{value}</div>
       {sub && <div className="tile-sub">{sub}</div>}
@@ -103,11 +100,10 @@ function EquityCurve({ days }) {
   if (!geom)
     return <div className="empty-state">No closed trades yet. Import a Robinhood statement above.</div>;
 
-  const path = days
-    .map((point, i) => `${i === 0 ? "M" : "L"}${geom.x(i)},${geom.y(point.cumulative)}`)
-    .join(" ");
+  const points = days.map((point, i) => ({ x: geom.x(i), y: geom.y(point.cumulative) }));
   const zeroY = geom.y(0);
-  const ticks = [geom.high, (geom.high + geom.low) / 2, geom.low];
+  const last = points[points.length - 1];
+  const tone = (value) => (value >= 0 ? "var(--chart-up)" : "var(--chart-down)");
 
   return (
     <div className="curve-wrap" ref={ref}>
@@ -116,36 +112,47 @@ function EquityCurve({ days }) {
         className="curve"
         onMouseLeave={() => setHover(null)}
       >
-        {ticks.map((value, i) => (
-          <g key={i}>
+        {niceTicks(geom.low, geom.high, 5).map((value) => (
+          <g key={value}>
             <line
               x1={PAD.left}
               x2={width - PAD.right}
               y1={geom.y(value)}
               y2={geom.y(value)}
-              className="grid-line"
+              className={value === 0 ? "zero-line" : "grid-line"}
             />
-            <text x={PAD.left - 8} y={geom.y(value) + 4} className="axis-label" textAnchor="end">
+            <text x={PAD.left - 10} y={geom.y(value) + 4} className="axis-label" textAnchor="end">
               {money(value)}
             </text>
           </g>
         ))}
 
-        {geom.low < 0 && geom.high > 0 && (
-          <line x1={PAD.left} x2={width - PAD.right} y1={zeroY} y2={zeroY} className="zero-line" />
+        <SignedLine
+          points={points}
+          scale={{ top: PAD.top, bottom: PAD.top + geom.plotH }}
+          baseline={zeroY}
+          smooth
+        />
+
+        {/* The latest close is marked; the rest appear under the cursor. A dot on every
+            day turned the curve into beads once there were fifty of them. */}
+        {hover === null && (
+          <Marker x={last.x} y={last.y} colour={tone(days[days.length - 1].cumulative)} />
         )}
 
-        <path d={path} className="curve-line" />
-
-        {days.map((point, i) => (
-          <circle
-            key={point.day}
-            cx={geom.x(i)}
-            cy={geom.y(point.cumulative)}
-            r={4}
-            className="curve-dot"
-          />
-        ))}
+        <text x={PAD.left} y={CURVE_HEIGHT - 8} className="axis-label">
+          {shortDay(days[0].day)}
+        </text>
+        {days.length > 1 && (
+          <text
+            x={width - PAD.right}
+            y={CURVE_HEIGHT - 8}
+            className="axis-label"
+            textAnchor="end"
+          >
+            {shortDay(days[days.length - 1].day)}
+          </text>
+        )}
 
         {hover !== null && (
           <line
@@ -154,6 +161,13 @@ function EquityCurve({ days }) {
             y1={PAD.top}
             y2={CURVE_HEIGHT - PAD.bottom}
             className="crosshair"
+          />
+        )}
+        {hover !== null && (
+          <Marker
+            x={points[hover].x}
+            y={points[hover].y}
+            colour={tone(days[hover].cumulative)}
           />
         )}
 
@@ -203,6 +217,9 @@ function CalendarPnl({ days, selected, onSelect }) {
     }
     return [...byMonth.entries()].sort(([a], [b]) => a.localeCompare(b));
   }, [days]);
+  // The biggest day either way. A cell's depth of colour is its share of this, so the
+  // days that made the record stand out before any figure is read.
+  const biggest = Math.max(1, ...days.map((point) => Math.abs(point.profit)));
 
   if (months.length === 0)
     return <div className="empty-state">No closed trades yet. Import a Robinhood statement above.</div>;
@@ -246,6 +263,11 @@ function CalendarPnl({ days, selected, onSelect }) {
                   <div
                     key={iso}
                     className={classes}
+                    style={
+                      point
+                        ? { "--depth": `${12 + (Math.abs(point.profit) / biggest) * 38}%` }
+                        : undefined
+                    }
                     onClick={point ? () => onSelect(selected === iso ? null : iso) : undefined}
                     title={
                       point
@@ -284,12 +306,12 @@ function BreakdownTable({ title, rows, extra }) {
         <table>
           <thead>
             <tr>
-              <th className="left">{title}</th>
+              <th className="left first-cap">{title}</th>
               <th>n</th>
-              <th>clusters</th>
-              <th>win rate</th>
-              <th>mean</th>
-              <th>total</th>
+              <th>Clusters</th>
+              <th>Win rate</th>
+              <th>Mean</th>
+              <th>Total</th>
               {extra && <th>{extra.label}</th>}
             </tr>
           </thead>
@@ -412,19 +434,19 @@ function TradeTable({ positions, selected, onSelect, book, onSaved }) {
       <table className="trade-table">
         <thead>
           <tr>
-            <th className="left">opened</th>
-            <th className="left">closed</th>
-            <th className="left">symbol</th>
-            <th className="left">strategy</th>
+            <th className="left">Opened</th>
+            <th className="left">Closed</th>
+            <th className="left">Symbol</th>
+            <th className="left">Strategy</th>
             <th>DTE</th>
-            <th className="left">legs</th>
-            <th>qty</th>
-            <th>entry</th>
-            <th>exit</th>
+            <th className="left">Legs</th>
+            <th>Qty</th>
+            <th>Entry</th>
+            <th>Exit</th>
             <th>P&amp;L</th>
             <th>R</th>
-            <th>in / out (PT)</th>
-            <th className="left">tags</th>
+            <th>In / out (PT)</th>
+            <th className="left">Tags</th>
           </tr>
         </thead>
         <tbody>
@@ -599,11 +621,11 @@ function PositionEditor({ position, strategies, mistakeTags, stopMultiple, onSav
       <table className="legs-table">
         <thead>
           <tr>
-            <th className="left">leg</th>
-            <th>qty</th>
-            <th>open</th>
-            <th>close</th>
-            <th>cash</th>
+            <th className="left">Leg</th>
+            <th>Qty</th>
+            <th>Open</th>
+            <th>Close</th>
+            <th>Cash</th>
           </tr>
         </thead>
         <tbody>
@@ -772,7 +794,7 @@ function BookTiles({ book }) {
           r
             ? r.low === null
               ? "one cluster, no interval"
-              : `${signedR(r.low)} to ${signedR(r.high)}${r.indistinguishable_from_zero ? " — includes zero" : ""}`
+              : `${signedR(r.low)} to ${signedR(r.high)}${r.indistinguishable_from_zero ? ", includes zero" : ""}`
             : null
         }
       />
@@ -834,7 +856,7 @@ function SizingChart({ points, median, basis }) {
   return (
     <div className="curve-wrap" ref={ref}>
       <svg viewBox={`0 0 ${width} ${SIZING_HEIGHT}`} className="curve sizing-bars">
-        {[top, top / 2].map((tick) => (
+        {niceTicks(0, top, 3).map((tick) => (
           <g key={tick}>
             <line x1={PAD.left} x2={width - PAD.right} y1={y(tick)} y2={y(tick)} className="grid-line" />
             <text x={PAD.left - 8} y={y(tick) + 4} className="axis-label" textAnchor="end">
@@ -852,7 +874,9 @@ function SizingChart({ points, median, basis }) {
             y={y(value(point))}
             width={Math.max(band * 0.7, 1)}
             height={PAD.top + plotH - y(value(point))}
-            className={median && value(point) > 2 * median ? "flagged" : ""}
+            rx={Math.min(band * 0.2, 4)}
+            className={`grow-y ${median && value(point) > 2 * median ? "flagged" : ""}`}
+            style={{ animationDelay: `${Math.min(i * 12, 500)}ms` }}
           >
             <title>
               {`${point.day} ${point.key.split("|")[0]}: risk ${money(point.risk)}` +
@@ -1050,16 +1074,32 @@ export default function Journal() {
             </button>
           </div>
         )}
-        <div className="tile-row">
-          {/* "closed trades" counts (symbol, closing day) entries, the audited grain. */}
+        <div className="tile-row lead-row">
           <Tile
-            label="closed trades"
-            value={count(data.trades)}
-            sub={`${count(data.settlement_dates)} sessions traded · ${count(book.positions.filter((p) => !p.is_open).length)} positions`}
+            lead
+            label="total"
+            value={signedMoney(data.total_profit)}
+            tone={signClass(data.total_profit)}
+            sub={view?.capped ? "capped at your median size" : "every closed trade"}
           />
-          <Tile label="win rate" value={<IntervalText interval={data.win_rate} />} />
+          <div className="tile lead with-ring">
+            <Ring value={data.win_rate?.value ?? 0} size={76} stroke={8} muted={!data.win_rate}>
+              <span className="ring-figure">
+                {data.win_rate ? pct(data.win_rate.value, 0) : "n/a"}
+              </span>
+            </Ring>
+            <div>
+              <div className="metric-label">win rate</div>
+              <div className="tile-sub">
+                {data.win_rate
+                  ? `likely between ${pct(data.win_rate.low, 0)} and ${pct(data.win_rate.high, 0)}`
+                  : "no closed trades yet"}
+              </div>
+            </div>
+          </div>
           {/* Per trade, not per day: total profit over the (symbol, day) count. */}
           <Tile
+            lead
             label="expectancy / trade"
             value={expectancy ? signedMoney(expectancy.value, 2) : "n/a"}
             tone={expectancy ? signClass(expectancy.value) : ""}
@@ -1068,10 +1108,18 @@ export default function Journal() {
                 ? expectancy.low === null
                   ? "one cluster, no interval"
                   : expectancy.indistinguishable_from_zero
-                    ? `${signedMoney(expectancy.low, 0)} to ${signedMoney(expectancy.high, 0)} — includes zero`
+                    ? `${signedMoney(expectancy.low, 0)} to ${signedMoney(expectancy.high, 0)}, includes zero`
                     : `${signedMoney(expectancy.low, 0)} to ${signedMoney(expectancy.high, 0)}`
                 : null
             }
+          />
+        </div>
+        <div className="tile-row">
+          {/* "closed trades" counts (symbol, closing day) entries, the audited grain. */}
+          <Tile
+            label="closed trades"
+            value={count(data.trades)}
+            sub={`${count(data.settlement_dates)} sessions traded · ${count(book.positions.filter((p) => !p.is_open).length)} positions`}
           />
           <Tile label="avg win" value={signedMoney(data.avg_win, 2)} tone="good" />
           <Tile label="avg loss" value={signedMoney(data.avg_loss, 2)} tone="bad" />
@@ -1080,10 +1128,8 @@ export default function Journal() {
             value={data.profit_factor === null ? "undefined" : num(data.profit_factor, 2)}
             sub={data.profit_factor === null ? "nothing lost yet" : null}
           />
-          <Tile label="total" value={signedMoney(data.total_profit)} tone={signClass(data.total_profit)} />
           <Tile label="max drawdown" value={money(data.max_drawdown)} />
         </div>
-        <div style={{ height: 10 }} />
         <BookTiles book={book} />
         <Findings items={book.insights?.performance} />
       </Panel>

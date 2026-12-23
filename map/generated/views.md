@@ -12,7 +12,7 @@ Every file under `frontend/src/views`, and any other frontend file that calls th
 | `Browse` | `catalogue` (GET /catalogue), `pin` (POST /watchlist/{}), `unpin` (DELETE /watchlist/{}) |
 | `Chain` | `chain` (GET /symbols/{}/chain) |
 | `Gex` | `gex` (GET /symbols/{}/gex) |
-| `Home` | `home` (GET /home) |
+| `Home` | `history` (GET /symbols/{}/history), `home` (GET /home) |
 | `Ideas` | `ideas` (GET /ideas) |
 | `Information` | none (composes other views) |
 | `Journal` | `deleteScreenshot` (DELETE /journal/screenshot/{}), `fetchRegime` (POST /journal/regime), `importStatement` (POST /journal/import), `journal` (GET /journal), `journalExportUrl` (GET /journal/export.csv), `saveAnnotation` (PUT /journal/annotation), `screenshotUrl` (GET /journal/screenshot/{}), `setBalance` (PUT /journal/balance), `uploadScreenshot` (POST /journal/screenshot) |

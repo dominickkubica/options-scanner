@@ -9,16 +9,10 @@
 // Everything here draws only what it was given. A null point is a gap in the line,
 // not a zero, which is why the path builder breaks the line rather than bridging it.
 
-import { pct, vol } from "../format.js";
+import { Ring } from "./chart/draw.jsx";
+import { count, pct, vol } from "../format.js";
 
 export function IvRankGauge({ ivRank, note }) {
-  const width = 260;
-  const height = 96;
-  const barY = 42;
-  const barH = 14;
-  const left = 16;
-  const right = width - 16;
-
   if (!ivRank) {
     // Two different absences, and they need different sentences. A tenor mismatch is
     // about this capture and no amount of waiting fixes it; a missing history is
@@ -42,36 +36,32 @@ export function IvRankGauge({ ivRank, note }) {
 
   return (
     <div>
-      <svg viewBox={`0 0 ${width} ${height}`} width="100%" height={height} role="img">
-        <rect x={left} y={barY} width={right - left} height={barH} rx="3" fill="var(--panel-2)" />
-        {usable && (
-          <>
-            <rect
-              x={left}
-              y={barY}
-              width={(right - left) * ivRank.rank}
-              height={barH}
-              rx="3"
-              fill="var(--accent)"
-            />
-            <text x={left} y={barY - 8} fill="var(--text)" style={{ fontSize: 15 }}>
-              {pct(ivRank.rank, 0)} rank
-            </text>
-            <text x={right} y={barY - 8} textAnchor="end">
-              {pct(ivRank.percentile, 0)} percentile
-            </text>
-          </>
-        )}
-        {!usable && (
-          <text x={left} y={barY - 8} fill="var(--muted)" style={{ fontSize: 14 }}>
-            no rank published
-          </text>
-        )}
-        <text x={left} y={barY + barH + 14}>
-          IV {vol(ivRank.iv)} vol points, confidence {ivRank.confidence},{" "}
-          {ivRank.observations} observations
-        </text>
-      </svg>
+      <div className="gauge">
+        <Ring value={usable ? ivRank.rank : 0} size={132} stroke={12} muted={!usable}>
+          <span className="gauge-value">{usable ? pct(ivRank.rank, 0) : "n/a"}</span>
+          <span className="gauge-label">{usable ? "IV rank" : "no rank"}</span>
+        </Ring>
+        <div className="gauge-facts">
+          <div className="metric">
+            <span className="metric-value">{vol(ivRank.iv)}</span>
+            <span className="metric-label">IV, vol points</span>
+          </div>
+          {usable && (
+            <div className="metric">
+              <span className="metric-value">{pct(ivRank.percentile, 0)}</span>
+              <span className="metric-label">percentile</span>
+            </div>
+          )}
+          <div className="metric">
+            <span className="metric-value">{ivRank.confidence}</span>
+            <span className="metric-label">confidence</span>
+          </div>
+          <div className="metric">
+            <span className="metric-value">{count(ivRank.observations)}</span>
+            <span className="metric-label">observations</span>
+          </div>
+        </div>
+      </div>
       {ivRank.caveat && <div className="chart-note">{ivRank.caveat}</div>}
       {/* Which series the rank is measured against: a Cboe index, a vendor export or
           this project's own captures. The API has always sent it and the gauge never
