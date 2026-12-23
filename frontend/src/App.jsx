@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "./api.js";
+import { LiveQuote, useTickFeed } from "./ticks.js";
 import { useQuotes } from "./useQuotes.js";
 import {
   ApiDown,
@@ -160,6 +161,7 @@ export default function App() {
     [pinnedKey, symbol],
   );
   const livePrices = useQuotes(quoted);
+  useTickFeed(symbol ? [symbol, ...quoted.filter((name) => name !== symbol)] : quoted);
   const quotes = { ...(watchlist.data?.quotes || {}), ...livePrices.quotes };
 
   // What the pills are actually showing, in three words.
@@ -350,7 +352,9 @@ export default function App() {
           <div className="symbol-list">
             {(watchlist.data?.symbols || []).map((name) => {
               const captured = watchlist.data.captured[name];
-              const quote = quotes[name];
+              return (
+                <LiveQuote key={name} symbol={name} quote={quotes[name]}>
+                  {(quote) => {
               // The pill's colour always follows the day's direction, even in price
               // mode where the number itself carries no sign. That is what makes the
               // column scannable: the colour answers "which way" before the eye has
@@ -364,7 +368,6 @@ export default function App() {
               const mode = QUOTE_MODES[quoteMode];
               return (
                 <div
-                  key={name}
                   className={`symbol-row ${name === symbol ? "active" : ""} ${
                     captured ? "" : "empty"
                   }`}
@@ -412,6 +415,9 @@ export default function App() {
                   )}
                 </div>
               );
+                  }}
+                </LiveQuote>
+              );
             })}
           </div>
         </div>
@@ -443,16 +449,18 @@ export default function App() {
               two pages that have nothing to do with the sidebar selection, where it
               read as a stale header nobody could dismiss. */}
           {onTicker && (quotes[symbol] || summary.data) && (
-            <span className="spot">
-              {num(quotes[symbol]?.last ?? summary.data?.spot)}
-            </span>
+            <LiveQuote symbol={symbol} quote={quotes[symbol]}>
+              {(quote) => <span className="spot">{num(quote?.last ?? summary.data?.spot)}</span>}
+            </LiveQuote>
           )}
           {/* Two different ages, so two different badges. The price above is a quote;
               the capture below is the option chain, which really is from yesterday and
               should keep saying so. Sharing one badge is what made a live price look
               24 hours old. */}
           {onTicker && quotes[symbol]?.as_of && (
-            <QuoteAge quote={quotes[symbol]} />
+            <LiveQuote symbol={symbol} quote={quotes[symbol]}>
+              {(quote) => <QuoteAge quote={quote} />}
+            </LiveQuote>
           )}
           {onTicker && summary.data && (
             <Provenance provenance={summary.data.provenance} label="chain captured" />

@@ -23,6 +23,7 @@ Every route, all under `/api`. *Uses* is what the endpoint reaches through optsc
 | `/journal/screenshot/{shot_id}` | DELETE GET | `api/routers/journal.py` | storage/db.py: session; storage/journal_book.py: delete_screenshot, screenshot | `Journal` |
 | `/live/status` | GET | `api/routers/live.py` | api/deps.py: live_hub | `App` |
 | `/live/stream` | GET | `api/routers/live.py` | api/deps.py: live_hub | `live` |
+| `/live/ticks` | GET | `api/routers/live.py` | api/deps.py: tick_hub | `ticks` |
 | `/payoff` | POST | `api/routers/payoff.py` | analytics/payoff.py: DEFAULT_RANGE, build_payoff; api/routers/symbols.py: require_symbol; api/views.py: payoff_view | `Payoff` |
 | `/positions` | GET | `api/routers/positions.py` | api/views.py: portfolio_view; jobs/manage.py: run_manage; providers/: ProviderError | `Positions` |
 | `/quotes` | GET | `api/routers/quotes.py` | api/deps.py: live_quotes; market_calendar.py: session_state | `useQuotes` |

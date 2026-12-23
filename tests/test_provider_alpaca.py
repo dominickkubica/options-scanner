@@ -498,3 +498,54 @@ class TestBatchedChains:
 
         got = Looping().get_chains("QQQ", [date(2026, 9, 18), date(2026, 9, 25)])
         assert set(got) == {date(2026, 9, 18)}
+
+
+class TestRecentIntradayBars:
+    """The quarter hour the free plan withholds, filled from IEX."""
+
+    @staticmethod
+    def _row(minute: int, close: float, **over) -> dict:
+        return {
+            "t": f"2026-09-08T15:{minute:02d}:00Z",
+            "o": close,
+            "h": close + 1,
+            "l": close - 1,
+            "c": close,
+            "v": 1000,
+            **over,
+        }
+
+    def _provider(self, iex: object) -> AlpacaProvider:
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.params["feed"] == "sip":
+                rows = [self._row(1, 100.0), self._row(2, 101.0)]
+                return httpx.Response(200, json={"bars": {"QQQ": rows}})
+            if isinstance(iex, httpx.Response):
+                return iex
+            return httpx.Response(200, json={"bars": {"QQQ": iex}})
+
+        return build(handler)
+
+    def test_newer_minutes_are_added_without_a_volume(self) -> None:
+        bars = self._provider([self._row(3, 105.0, v=7)]).get_intraday_bars("QQQ", "1Min")
+        assert [bar.close for bar in bars] == [100.0, 101.0, 105.0]
+        # Two percent of the tape's volume is a wrong number, so it is no number.
+        assert [bar.volume for bar in bars] == [1000, 1000, None]
+        assert bars[-1].source == "iex"
+
+    def test_the_last_consolidated_bar_is_finished_not_replaced(self) -> None:
+        bars = self._provider([self._row(2, 104.0)]).get_intraday_bars("QQQ", "1Min")
+        last = bars[-1]
+        assert (last.open, last.high, last.low, last.close) == (101.0, 105.0, 100.0, 104.0)
+        assert last.volume == 1000
+
+    def test_losing_iex_costs_only_the_newest_minutes(self) -> None:
+        refused = httpx.Response(403, json={"message": "no"})
+        bars = self._provider(refused).get_intraday_bars("QQQ", "1Min")
+        assert [bar.close for bar in bars] == [100.0, 101.0]
+
+    def test_a_finished_session_asks_iex_for_nothing(self) -> None:
+        bars = self._provider([self._row(3, 105.0)]).get_intraday_bars(
+            "QQQ", "1Min", session=date(2026, 9, 1)
+        )
+        assert len(bars) == 2

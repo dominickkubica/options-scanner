@@ -25,7 +25,14 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from optscan import __version__
-from optscan.api.deps import clear_caches, frontend_dist, live_hub, reset_live_hub, settings_dep
+from optscan.api.deps import (
+    clear_caches,
+    frontend_dist,
+    live_hub,
+    reset_live_hub,
+    reset_tick_hub,
+    settings_dep,
+)
 from optscan.api.routers import (
     backtest,
     catalogue,
@@ -135,6 +142,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     live_hub(settings).start()
     yield
     reset_live_hub()
+    reset_tick_hub()
     clear_caches()
 
 

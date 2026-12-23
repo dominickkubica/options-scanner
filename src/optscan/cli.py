@@ -1107,6 +1107,9 @@ def _cmd_serve(settings: Settings, args: argparse.Namespace) -> int:
         port=port,
         reload=args.reload,
         log_config=None,
+        # An open tab holds a live stream that never ends by itself. Without a limit,
+        # stopping the server waits for every browser to be closed first.
+        timeout_graceful_shutdown=3,
     )
     return 0
 

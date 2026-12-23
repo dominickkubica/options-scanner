@@ -22,6 +22,15 @@ const FALLBACK = {
   "--chart-crosshair": "#6a7386",
   "--chart-ma-fast": "#f0a63c",
   "--chart-ma-slow": "#a855f7",
+  "--ind-amber": "#f5b14c",
+  "--ind-violet": "#a78bfa",
+  "--ind-blue": "#5b9dff",
+  "--ind-pink": "#f472b6",
+  "--ind-cyan": "#2dd4d4",
+  "--ind-lime": "#c5e063",
+  "--ind-slate": "#93a4c3",
+  "--ind-orchid": "#d58be8",
+  "--ind-sand": "#d8c7a0",
   "--accent": "#3b7ded",
   "--accent-light": "#7ab8ff",
   "--panel": "#141b2c",
@@ -48,6 +57,7 @@ export function readChartTheme() {
   }
 
   return {
+    tokens: resolved,
     up: resolved["--chart-up"],
     down: resolved["--chart-down"],
     grid: resolved["--chart-grid"],
@@ -88,16 +98,7 @@ export function applyChartFont(chart) {
 
 /** A token name to its resolved colour, for indicators that name their colour in CSS. */
 export function themeColour(theme, tokenName) {
-  const map = {
-    "--chart-up": theme.up,
-    "--chart-down": theme.down,
-    "--chart-axis": theme.axis,
-    "--chart-ma-fast": theme.maFast,
-    "--chart-ma-slow": theme.maSlow,
-    "--accent": theme.accent,
-    "--dim": theme.dim,
-  };
-  return map[tokenName] || theme.axis;
+  return theme.tokens[tokenName] || theme.axis;
 }
 
 // Hex to rgba, so one palette entry can serve both a solid line and a translucent fill

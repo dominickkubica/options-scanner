@@ -1,4 +1,4 @@
-"""The live feed: a polling loop, a delta encoder, and a fan-out to open browsers."""
+"""The live feeds: polled option chains (`hub`) and pushed last trades (`ticker`)."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from optscan.live.hub import (
     Subscription,
     contract_key,
 )
+from optscan.live.ticker import TickHub, TickSubscription
 
 __all__ = [
     "LiveCycle",
@@ -21,5 +22,7 @@ __all__ = [
     "LiveState",
     "LiveStatus",
     "Subscription",
+    "TickHub",
+    "TickSubscription",
     "contract_key",
 ]

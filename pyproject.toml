@@ -39,6 +39,10 @@ dependencies = [
     # runtime dependency that only arrives through a dev extra is a broken install
     # waiting for the first person who does not install the dev extra.
     "httpx>=0.27,<1",
+    # The push price feeds. Already here through uvicorn[standard] and yfinance; named
+    # for the same reason as httpx above.
+    "websockets>=13,<18",
+    "protobuf>=4,<8",
 ]
 
 [project.optional-dependencies]
@@ -133,6 +137,7 @@ ignore = [
 # Phase 5 added Tradier, which has no SDK: it is reached over plain HTTP. So the thing
 # to ban is the HTTP client itself, which is what a shortcut to a vendor endpoint from
 # a router or a job would have to import. Same rule as yfinance, one layer down.
+"websockets".msg = "Vendor sockets are only opened inside optscan.providers."
 "httpx".msg = "Vendor HTTP calls are only made inside optscan.providers."
 "optscan.providers.alpaca".msg = "Build providers through get_provider, not by importing the adapter."
 "robin_stocks".msg = "Robinhood is only reached inside optscan.providers.robinhood_orders."

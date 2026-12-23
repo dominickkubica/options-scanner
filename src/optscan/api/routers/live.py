@@ -32,9 +32,9 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query, Request, status
 from fastapi.responses import StreamingResponse
 
-from optscan.api.deps import SettingsDep, live_hub
+from optscan.api.deps import SettingsDep, live_hub, tick_hub
 from optscan.api.schemas import LiveStatusOut
-from optscan.live import Subscription
+from optscan.live import Subscription, TickHub, TickSubscription
 from optscan.logging import get_logger
 
 router = APIRouter(tags=["live"])
@@ -48,6 +48,10 @@ HEARTBEAT_SECONDS = 15.0
 #: How long each wait on the hub's queue blocks before the loop checks whether the
 #: client is still connected. Not a heartbeat: nothing is written on these.
 DISCONNECT_CHECK_SECONDS = 1.0
+
+#: Least time between two frames of trades. Four redraws a second reads as live, and a
+#: busy symbol prints far more often than that.
+TICK_FRAME_SECONDS = 0.25
 
 # Annotated aliases rather than calls in default arguments, the same convention deps.py
 # uses. Same wiring, and it keeps the linter's general objection to calls in defaults
@@ -139,6 +143,57 @@ async def _events(request: Request, hub, subscription: Subscription) -> AsyncIte
                 continue
             last_beat = time.monotonic()
             yield _frame(name, payload)
+    finally:
+        hub.release(subscription)
+
+
+@router.get("/live/ticks")
+def live_ticks(
+    request: Request,
+    settings: SettingsDep,
+    symbols: Annotated[str, Query(min_length=1, max_length=400)],
+) -> StreamingResponse:
+    """Last trades for these symbols, pushed as they print.
+
+    Refused with a reason rather than opened and silent, for the same reason as the
+    chain stream above.
+    """
+    if not settings.tick_stream_enabled:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Live trades are off. Set OPTSCAN_TICK_STREAM_ENABLED=true to turn them on.",
+        )
+    hub = tick_hub(settings)
+    try:
+        subscription = hub.subscribe(symbols.split(","))
+    except ValueError as error:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=str(error)
+        ) from error
+    return StreamingResponse(
+        _tick_events(request, hub, subscription),
+        media_type="text/event-stream",
+        headers=SSE_HEADERS,
+    )
+
+
+async def _tick_events(
+    request: Request, hub: TickHub, subscription: TickSubscription
+) -> AsyncIterator[str]:
+    """Send every trade, gathered into frames, with the session they fall in."""
+    last_beat = time.monotonic()
+    try:
+        yield _frame("hello", {"session": hub.market})
+        while not await request.is_disconnected():
+            ticks = await asyncio.to_thread(subscription.take, DISCONNECT_CHECK_SECONDS)
+            if ticks:
+                last_beat = time.monotonic()
+                rows = [[t.symbol, t.price, t.at, t.day_volume, t.source] for t in ticks]
+                yield _frame("ticks", {"session": hub.market, "ticks": rows})
+                await asyncio.sleep(TICK_FRAME_SECONDS)
+            elif time.monotonic() - last_beat >= HEARTBEAT_SECONDS:
+                last_beat = time.monotonic()
+                yield ": keepalive\n\n"
     finally:
         hub.release(subscription)
 

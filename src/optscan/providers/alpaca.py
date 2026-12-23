@@ -61,7 +61,7 @@ import httpx
 
 from optscan.config import ALPACA_OPTIONS_START, Settings
 from optscan.logging import get_logger
-from optscan.market_calendar import SessionState, session_state
+from optscan.market_calendar import SessionState, market_local_date, session_state
 from optscan.models import (
     LiveQuote,
     NewsItem,
@@ -1065,7 +1065,61 @@ class AlpacaProvider(MarketDataProvider):
         rows = (bars or {}).get(ticker) if isinstance(bars, dict) else None
         if not rows:
             raise NoDataAvailable(f"alpaca returned no {interval} bars for {ticker}")
-        return [_bar(ticker, row, self.name) for row in rows]
+        consolidated = [_bar(ticker, row, self.name) for row in rows]
+        if session is not None and session != market_local_date(self.now()):
+            return consolidated
+        return self._with_recent(ticker, interval, consolidated)
+
+    def _with_recent(
+        self, ticker: str, interval: str, consolidated: list[PriceBar]
+    ) -> list[PriceBar]:
+        """Fill the quarter hour the free plan withholds, from IEX's own bars.
+
+        Without this an intraday chart ends sixteen minutes ago. IEX is current to the
+        minute and its prices are real trades, but its volume is about two percent of
+        the market's, so these bars carry none: a histogram that dropped to a fiftieth
+        at the right hand edge would read as the market going quiet. The consolidated
+        bar replaces each one as it comes of age.
+
+        A failure here costs the newest candles, never the chart.
+        """
+        last = consolidated[-1]
+        try:
+            body = self._get(
+                f"{self.settings.alpaca_data_url}{STOCK_BARS_PATH}",
+                {
+                    "symbols": ticker,
+                    "timeframe": interval,
+                    "start": last.ts.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "feed": REALTIME_FEED,
+                    "limit": 1_000,
+                    "adjustment": "all",
+                    "sort": "asc",
+                },
+            )
+            rows = (body.get("bars") or {}).get(ticker) or []
+            recent = [_bar(ticker, row, REALTIME_FEED) for row in rows]
+        except (ProviderError, OSError) as error:
+            log.warning("recent bars unavailable", symbol=ticker, error=str(error))
+            return consolidated
+
+        out = list(consolidated)
+        for bar in recent:
+            if bar.ts < last.ts:
+                continue
+            if bar.ts == last.ts:
+                # The consolidated bar can end part way through its own interval, at the
+                # edge of what the plan serves. IEX saw the rest of it.
+                out[-1] = last.model_copy(
+                    update={
+                        "high": max(last.high, bar.high),
+                        "low": min(last.low, bar.low),
+                        "close": bar.close,
+                    }
+                )
+                continue
+            out.append(bar.model_copy(update={"volume": None}))
+        return out
 
     def get_option_bars(
         self,

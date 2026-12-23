@@ -4,6 +4,7 @@ import { Sparkline } from "../components/chart/draw.jsx";
 import { ErrorBox, Note, Panel, useAsync } from "../components/common.jsx";
 import SymbolSearch from "../components/SymbolSearch.jsx";
 import { money, pct } from "../format.js";
+import { LiveQuote } from "../ticks.js";
 
 // The landing page.
 //
@@ -126,12 +127,13 @@ export default function Home({ onSelect, onGoto, quotes = {} }) {
               // cards read only from /home, which serves stored closes, so the same
               // symbol showed 315.34 here and 325.88 in the sidebar pill six inches to
               // the left. Two numbers for one price is worse than either being wrong.
-              const quote = quotes[entry.symbol];
+              return (
+                <LiveQuote key={entry.symbol} symbol={entry.symbol} quote={quotes[entry.symbol]}>
+                  {(quote) => {
               const price = quote?.last ?? entry.last_close;
               const change = quote?.change_pct ?? entry.change_pct;
               return (
               <button
-                key={entry.symbol}
                 type="button"
                 className={`pinned-card ${entry.screenable ? "" : "waiting"}`}
                 onClick={() => onSelect?.(entry.symbol)}
@@ -167,6 +169,9 @@ export default function Home({ onSelect, onGoto, quotes = {} }) {
                   )}
                 </div>
               </button>
+              );
+                  }}
+                </LiveQuote>
               );
             })}
           </div>

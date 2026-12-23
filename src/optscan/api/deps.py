@@ -44,7 +44,7 @@ from optscan.config import REPO_ROOT, Settings, get_settings
 from optscan.jobs.load import latest_snapshot
 from optscan.jobs.scan import STALE_AFTER_HOURS, load_iv_history
 from optscan.jobs.snapshot import capture_symbol
-from optscan.live import LiveHub
+from optscan.live import LiveHub, TickHub
 from optscan.logging import get_logger
 from optscan.market_calendar import SessionState, session_state
 from optscan.models import ChainSnapshot, LiveQuote, OptionChain, PriceBar, SymbolEvents
@@ -56,6 +56,7 @@ from optscan.providers import (
     get_provider,
     get_quote_providers,
 )
+from optscan.providers.tick_sources import tick_sources
 from optscan.screener.config import DEFAULT_CONFIG_FILENAME, ScreenConfig
 from optscan.screener.context import SymbolAnalysis, analyze_snapshot
 from optscan.storage import db
@@ -292,6 +293,7 @@ def clear_caches() -> None:
         _SOLVE_LOCKS.clear()
     screen_config.cache_clear()
     reset_live_hub()
+    reset_tick_hub()
 
 
 # --------------------------------------------------------------------------------
@@ -385,6 +387,27 @@ def reset_live_hub() -> None:
     """Stop and forget the hub. Called on shutdown, and between tests."""
     with _HUB_GUARD:
         hub = _HUB.pop("hub", None)
+    if hub is not None:
+        hub.stop()
+
+
+_TICKS: dict[str, TickHub] = {}
+
+
+def tick_hub(settings: Settings) -> TickHub:
+    """The process wide trade feed, created on first use. It connects on first subscriber."""
+    with _HUB_GUARD:
+        hub = _TICKS.get("hub")
+        if hub is None:
+            hub = TickHub(lambda: tick_sources(settings), max_symbols=settings.tick_max_symbols)
+            _TICKS["hub"] = hub
+        return hub
+
+
+def reset_tick_hub() -> None:
+    """Close the sockets and forget the feed. Called on shutdown, and between tests."""
+    with _HUB_GUARD:
+        hub = _TICKS.pop("hub", None)
     if hub is not None:
         hub.stop()
 
@@ -856,7 +879,20 @@ def _with_forming_bar(
     forming = _forming_bar(settings, symbol, newest)
     if forming is None:
         return result
-    return [*bars, forming], note
+    held = bars[-1]
+    if forming.ts.date() > held.ts.date():
+        return [*bars, forming], note
+    # A vendor's own history already has a bar for today, as old as the cache around it.
+    # Its open is the official one; everything else has moved since.
+    moved = forming.model_copy(
+        update={
+            "open": held.open,
+            "high": max(held.high, forming.high),
+            "low": min(held.low, forming.low),
+            "volume": max(held.volume or 0, forming.volume or 0) or None,
+        }
+    )
+    return [*bars[:-1], moved], note
 
 
 #: How the quote provider is obtained. A module level seam rather than a direct call,
@@ -978,15 +1014,17 @@ def _forming_bar(settings: Settings, symbol: str, newest_stored: date) -> PriceB
 
     Built from the same live quote the watchlist pills use, so the chart's last candle
     and the header price cannot disagree. Returns None outside a session, when the quote
-    is a stored fallback, or when the quote's session is not newer than what is already
-    held -- appending a bar for a session storage already has would double it.
+    is a stored fallback, or when the quote's session is already held and has finished:
+    a completed bar is the official one and is left alone.
     """
     quotes, _note = live_quotes(settings, [symbol])
     quote = quotes.get(symbol)
     if quote is None or quote.feed == "stored" or quote.last is None:
         return None
     session = quote.session_date
-    if session is None or session <= newest_stored:
+    if session is None or session < newest_stored:
+        return None
+    if session == newest_stored and session_state(datetime.now(UTC)) is not SessionState.OPEN:
         return None
 
     return PriceBar(

@@ -240,7 +240,8 @@ npm --prefix frontend run dev       # or Vite on :5173, proxying /api to :8000
 Three things about the dashboard are deliberate and worth knowing before you read a
 number off it:
 
-- **It shows the last stored capture, not the market**, unless the live feed is on. The
+- **Stock prices and candles move with each trade while the market is open. Option numbers
+  are the last stored capture**, unless the chain feed is on. The
   header carries the capture time and its age on every screen, and a capture over six
   hours old is badged stale.
 - **A stalled live feed is reported as stalled.** A stream can stay open and silent,

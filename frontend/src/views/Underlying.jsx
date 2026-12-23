@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import PriceChart, { INDICATOR_WARMUP } from "../components/chart/PriceChart.jsx";
 import { IvRankGauge, SkewCurve, TermStructure } from "../components/charts.jsx";
+import { easternDay } from "../components/chart/liveBars.js";
 import { ErrorBox, Note, Panel, Provenance, Stat, useAsync } from "../components/common.jsx";
 import { count, num, pct, vol } from "../format.js";
 
@@ -9,6 +10,10 @@ import { count, num, pct, vol } from "../format.js";
 //: intraday cache: asking faster returns the identical payload and spends a request to
 //: learn nothing.
 const CHART_REFRESH_SECONDS = 15;
+
+//: The same for today's minute candles. Trades already move the newest one, so this only
+//: has to replace what they built with the real bar, at the pace minute bars appear.
+const SESSION_REFRESH_SECONDS = 30;
 
 // The volatility view of one underlying: where price has been, where implied vol sits
 // against its own history, how vol varies across expiries, and how it varies across
@@ -31,9 +36,7 @@ export default function Underlying({ symbol, summary, refresh = 0 }) {
   // Sessions of history, not calendar days: the endpoint returns one bar per unit. 126
   // is six months of trading, and is the chart's default window.
   const [days, setDays] = useState(126);
-  // Null lets the server pick the first screenable expiry. The front week's smile is
-  // dominated by gamma and is the least useful one to open on.
-  const [skewExpiry, setSkewExpiry] = useState(null);
+  const [chosenExpiry, setSkewExpiry] = useState(null);
   // Intraday drill-in. `session` set means the chart is showing one named day
   // rather than a rolling window, which is a different question and gets its own
   // header rather than being folded into the interval control.
@@ -62,14 +65,20 @@ export default function Underlying({ symbol, summary, refresh = 0 }) {
   // would spend a request to redraw an identical chart.
   const reloadHistory = history.reload;
   useEffect(() => {
-    if (!ticker || session) return undefined;
+    if (!ticker || (session && session !== easternDay(Date.now() / 1000))) return undefined;
     const timer = window.setInterval(() => {
       // A hidden tab is not being looked at, and its requests come out of the same
       // vendor budget as the capture jobs.
       if (!document.hidden) reloadHistory();
-    }, CHART_REFRESH_SECONDS * 1000);
+    }, (session ? SESSION_REFRESH_SECONDS : CHART_REFRESH_SECONDS) * 1000);
     return () => window.clearInterval(timer);
   }, [ticker, interval, days, session, reloadHistory]);
+  // Opens on the first expiry after today. One that settles today has few strikes left
+  // with a two sided market, and its smile is mostly the ones deep in the money.
+  const held = summary?.expiries.some((item) => item.expiry === chosenExpiry);
+  const skewExpiry = held
+    ? chosenExpiry
+    : summary?.expiries.find((item) => item.dte > 0)?.expiry ?? null;
   const chain = useAsync(() => api.chain(ticker, skewExpiry), [ticker, skewExpiry], {
     enabled: Boolean(summary),
   });
@@ -143,7 +152,7 @@ export default function Underlying({ symbol, summary, refresh = 0 }) {
         />
         <div className="chart-note">
           {session
-            ? "One session, intraday. Bounded to the calendar day rather than to market hours, so the pre and post market bars are included: on a quiet name those are often the whole reason to open a day."
+            ? "One session, intraday, moving with each trade while it is today's. The last quarter hour has prices but no volume, because the free feed withholds it. Bounded to the calendar day rather than to market hours, so the pre and post market bars are included: on a quiet name those are often the whole reason to open a day."
             : "Daily candles are read from stored history, so they work for any synced symbol. Weekly and monthly are those same bars grouped, not a second series. Click a candle to open that day."}
         </div>
       </Panel>

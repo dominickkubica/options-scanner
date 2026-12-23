@@ -65,6 +65,9 @@ function bucketKey(iso, interval) {
  * month rather than as whichever day happened to close it.
  */
 export function aggregate(bars, interval) {
+  // Minute bars carry epoch seconds and are never grouped. They arrive here for one
+  // render when a chart switches from minutes to weeks, before the daily bars land.
+  if (typeof bars?.[0]?.time === "number") return bars;
   if (!bars || bars.length === 0) return [];
   if (interval === "1D") return bars;
 

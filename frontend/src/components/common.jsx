@@ -155,7 +155,8 @@ export function ConnectionBadge({ status, connection, cycle }) {
   return (
     <div className={`connection ${tone}`} title={status.detail || undefined}>
       <span className="dot" />
-      <span className="label">{label}</span>
+      {/* Off is about option chains alone. Beside prices that move it read as a fault. */}
+      {status.state !== "disabled" && <span className="label">{label}</span>}
       <span className="session">market {status.session}</span>
     </div>
   );

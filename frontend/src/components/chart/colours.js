@@ -96,7 +96,7 @@ export function colourRows(indicators, theme, colours) {
       rows.push({
         key,
         group: indicator.label,
-        label: plot.label,
+        label: plot.label || indicator.label,
         value: resolvePlotColour(theme, colours, indicator.id, plot),
         overridden: Boolean(colours[key]),
       });

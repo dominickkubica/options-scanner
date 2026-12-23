@@ -3809,6 +3809,52 @@ sat 14 sessions left of its prices and MACD further. Found by looking at both ri
 time always showed a dash. They read `iv` and `fetched_at` now. A "quotes" row that always
 said "delayed" for the same reason is gone.
 
+## 2026-12-23: candles move with each trade
+
+Intraday candles ended seventeen minutes ago and today's intraday chart never refreshed.
+Alpaca's free plan withholds the last quarter hour of consolidated bars, and the refresh
+timer skipped any chart opened on one day, including the day still trading.
+
+**Two free push feeds are read together and the newer trade wins.** Over 42 seconds Yahoo's
+streamer sent about one update a second for every symbol tried, thin names included, and
+Alpaca's IEX socket was quicker (0.45 s against 1.6 to 8.6 s) but silent for TJX. Yahoo's
+is unofficial and can vanish; IEX still moves the liquid names if it does.
+
+**The missing quarter hour comes from IEX minute bars, with no volume.** IEX prices are real
+trades. Its volume is about two percent of the market's, and a histogram that fell to a
+fiftieth at the right hand edge would read as the market going quiet. VWAP and relative
+volume therefore stop where the consolidated volume does.
+
+**Trades finish the last candle and add the next ones. They never rewrite a bar the server
+sent.** Each refresh replaces what was built in the browser. A daily candle that does not
+exist yet is not invented, because there is no open to draw it from.
+
+**Today's daily bar is refreshed even when the vendor's history already holds one.** It was
+only ever appended, so a symbol read straight from Alpaca kept the bar it was first cached
+with for fifteen minutes. A finished session's bar is still left alone.
+
+**One set of sockets per server, opened by the first tab and closed after the last.** The
+free Alpaca plan allows one connection. Nothing connects while the market is closed, and
+the feed costs no requests, so it does not compete with the 15:45 capture.
+
+**The chart's view is chosen when what is shown changes, never on a refresh.** It used to
+reset every fifteen seconds, which would have made a live chart impossible to scroll.
+
+**`optscan serve` gives open connections three seconds to finish.** A stream never ends by
+itself, so stopping the server would otherwise wait for every tab to close.
+
+**Indicators moved from thirteen chips to one menu, and what is on is named above the
+chart.** Each has a colour of its own (MA 20 and EMA 9 shared one), bands have a soft fill,
+RSI and Stochastic shade their middle ground, and MACD bars are coloured by side of zero
+and faded when shrinking.
+
+**One year of daily bars is drawn as candles.** The 400 bar limit counted the 200 warmup
+bars that are off screen, so a year always fell back to a line.
+
+**Skew draws puts below spot and calls above it, and opens on the first expiry after
+today.** The in the money side is mostly intrinsic value and solved to 250 vol points on
+QQQ. Term structure leaves out an expiry that settles today, and says so.
+
 ## Archived from CLAUDE.md, 2026-10-22
 
 Moved verbatim when CLAUDE.md was trimmed for token cost. CLAUDE.md keeps every rule as a

@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CrosshairMode, LineStyle, createChart } from "lightweight-charts";
-import { FALLBACK_FONT, applyChartFont, themeColour, withAlpha } from "./theme.js";
-import { resolvePlotColour } from "./colours.js";
+import { FALLBACK_FONT, applyChartFont, withAlpha } from "./theme.js";
+import { plotKey, resolvePlotColour } from "./colours.js";
+import { ZoneFill } from "./fills.js";
+import { toneColour } from "./indicators.js";
+import { tailStart } from "./liveBars.js";
 import { num } from "../../format.js";
 
 // One indicator, in its own chart below the price.
@@ -34,7 +37,10 @@ import { num } from "../../format.js";
 
 //: Height of one pane. Tall enough that a bounded oscillator has a readable shape,
 //: short enough that three of them still leave the price chart the main event.
-const PANE_HEIGHT = 132;
+const PANE_HEIGHT = 116;
+
+//: How solid an oscillator's middle ground is.
+const ZONE_ALPHA = 0.06;
 
 //: Forced width for every price axis so the panes and the price chart share a left
 //: edge. Chosen to fit "100.00" plus the label padding.
@@ -43,20 +49,23 @@ export const AXIS_MIN_WIDTH = 64;
 /** True while a range is being applied, so the echo does not bounce back. */
 let syncing = false;
 
-function seriesFor(chart, plot, colour) {
-  const shared = {
-    priceLineVisible: false,
-    lastValueVisible: false,
-    crosshairMarkerVisible: plot.seriesType !== "histogram",
-  };
-  if (plot.seriesType === "histogram") {
-    return chart.addHistogramSeries({ ...shared, color: withAlpha(colour, 0.5) });
-  }
-  return chart.addLineSeries({
+function seriesFor(chart, plot) {
+  const shared = { priceLineVisible: false, lastValueVisible: false };
+  if (plot.seriesType === "histogram") return chart.addHistogramSeries(shared);
+  const line = {
     ...shared,
-    color: colour,
-    lineWidth: plot.lineWidth || 1.4,
-  });
+    lineWidth: plot.lineWidth || 2,
+    crosshairMarkerRadius: 3,
+    crosshairMarkerBorderWidth: 0,
+  };
+  return plot.seriesType === "area" ? chart.addAreaSeries(line) : chart.addLineSeries(line);
+}
+
+/** What `applyOptions` needs to paint a series of this kind in one colour. */
+function paint(plot, colour) {
+  return plot.seriesType === "area"
+    ? { lineColor: colour, topColor: withAlpha(colour, 0.2), bottomColor: withAlpha(colour, 0) }
+    : { color: colour };
 }
 
 export default function IndicatorPane({
@@ -74,11 +83,15 @@ export default function IndicatorPane({
   const container = useRef(null);
   const chartRef = useRef(null);
   const seriesRef = useRef(new Map());
+  const drawn = useRef({ bars: null, colours: null });
   // Computed values indexed by bar time, so reading the crosshair is a map lookup.
   // The first version recomputed the whole indicator inside the crosshair handler,
   // which ran an RSI over every bar on every mouse move.
   const byTime = useRef(new Map());
   const [values, setValues] = useState(null);
+  // A trade must not replace the value under the cursor, and leaving must restore the last.
+  const hovering = useRef(false);
+  const lastValues = useRef(null);
 
   // Create once. Rebuilding on every data change flashes the pane.
   useEffect(() => {
@@ -94,7 +107,11 @@ export default function IndicatorPane({
         fontSize: 11,
         attributionLogo: false,
       },
-      grid: { vertLines: { visible: false }, horzLines: { color: theme.grid } },
+      grid: {
+        vertLines: { visible: false },
+        // An oscillator is read against its own levels, so it gets those and no grid.
+        horzLines: { visible: !indicator.zone, color: theme.grid },
+      },
       rightPriceScale: {
         borderVisible: false,
         minimumWidth: AXIS_MIN_WIDTH,
@@ -102,11 +119,18 @@ export default function IndicatorPane({
       },
       // The time axis lives on the price chart alone. Repeating it under every pane is
       // three copies of the same row taking height from the data.
-      timeScale: { visible: false, borderVisible: false, rightOffset: 4 },
+      timeScale: {
+        visible: false,
+        borderVisible: false,
+        rightOffset: 6,
+        // The price chart moves this one. Both shifting for a new bar would move it twice.
+        shiftVisibleRangeOnNewBar: false,
+      },
       crosshair: {
         mode: CrosshairMode.Magnet,
-        vertLine: { color: theme.crosshair, width: 1, style: LineStyle.Dashed, labelVisible: false },
-        horzLine: { color: theme.crosshair, width: 1, style: LineStyle.Dashed, labelBackgroundColor: theme.panelRaised },
+        vertLine: { color: withAlpha(theme.crosshair, 0.45), width: 1, style: LineStyle.Solid, labelVisible: false },
+        // The value under the cursor is in the header.
+        horzLine: { visible: false, labelVisible: false },
       },
       handleScroll: true,
       handleScale: true,
@@ -116,7 +140,7 @@ export default function IndicatorPane({
     const cancelFont = applyChartFont(chart);
     const map = new Map();
     for (const plot of indicator.plots) {
-      map.set(plot.key, seriesFor(chart, plot, resolvePlotColour(theme, colours, indicator.id, plot)));
+      map.set(plot.key, seriesFor(chart, plot));
     }
     seriesRef.current = map;
 
@@ -128,10 +152,14 @@ export default function IndicatorPane({
       for (const level of bounds.guides || []) {
         first.createPriceLine({
           price: level,
-          color: themeColour(theme, "--chart-axis"),
+          color: withAlpha(theme.axis, 0.35),
           lineWidth: 1,
-          lineStyle: LineStyle.Dashed,
-          axisLabelVisible: true,
+          lineStyle: LineStyle.Dotted,
+          // Only a zone's levels are written on the axis, in place of its own ticks and in
+          // the same plain text. Elsewhere the ticks already say where the level is.
+          axisLabelVisible: Boolean(indicator.zone),
+          axisLabelColor: theme.panel,
+          axisLabelTextColor: theme.axis,
           title: "",
         });
       }
@@ -142,9 +170,23 @@ export default function IndicatorPane({
           }),
         });
       }
+      if (indicator.zone) {
+        const [low, high] = indicator.zone;
+        const colour = resolvePlotColour(theme, colours, indicator.id, indicator.plots[0]);
+        first.attachPrimitive(new ZoneFill(low, high, withAlpha(colour, ZONE_ALPHA)));
+        const isLevel = (value) => bounds.guides.some((level) => Math.abs(level - value) < 1e-6);
+        first.applyOptions({
+          priceFormat: {
+            type: "custom",
+            minMove: 0.01,
+            formatter: (value) => (isLevel(value) ? String(Math.round(value)) : ""),
+          },
+        });
+      }
     }
 
     return () => {
+      drawn.current = { bars: null, colours: null };
       cancelFont();
       chart.remove();
       chartRef.current = null;
@@ -152,47 +194,52 @@ export default function IndicatorPane({
     };
   }, [indicator, theme]);
 
-  // Data, and the time index the header reads from.
+  // Data and colours, and the time index the header reads from.
   useEffect(() => {
     const map = seriesRef.current;
     if (map.size === 0) return;
     const computed = indicator.compute(bars);
+    const recoloured = drawn.current.colours !== colours;
+    const start = recoloured ? -1 : tailStart(drawn.current.bars, bars);
+    drawn.current = { bars, colours };
 
     const index = new Map();
     const last = {};
     for (const plot of indicator.plots) {
       const rows = computed[plot.key] || [];
+      const series = map.get(plot.key);
+      const base = resolvePlotColour(theme, colours, indicator.id, plot);
+      const override = colours[plotKey(indicator.id, plot.key)];
+      if (recoloured) series.applyOptions(paint(plot, base));
+
       // One slot per price bar, blank where the indicator has no value yet. The two
       // charts are kept in step by bar number, so a pane that began at its own first
       // value drew an RSI 14 sessions to the left of the prices it was measuring.
-      const valued = new Map(rows.map((row) => [row.time, row]));
-      map.get(plot.key)?.setData(bars.map((bar) => valued.get(bar.time) ?? { time: bar.time }));
-      for (const row of rows) {
+      const valued = new Map();
+      rows.forEach((row, at) => {
+        const previous = at > 0 ? rows[at - 1].value : null;
+        valued.set(
+          row.time,
+          plot.tone
+            ? { ...row, color: toneColour(plot, row.value, previous, { base, override, theme, withAlpha }) }
+            : row,
+        );
         const slot = index.get(row.time) || {};
         slot[plot.key] = row.value;
         index.set(row.time, slot);
-      }
+      });
+      const slotFor = (bar) => valued.get(bar.time) ?? { time: bar.time };
+      if (start >= 0) for (const bar of bars.slice(start)) series.update(slotFor(bar));
+      else series.setData(bars.map(slotFor));
       last[plot.key] = rows.length ? rows[rows.length - 1].value : null;
     }
     byTime.current = index;
 
     // The header shows the last value until the cursor says otherwise, so a pane that
     // has never been hovered is still reading something.
-    setValues(last);
-  }, [indicator, bars]);
-
-  // Colours, applied in place. Not a dependency of the create effect: rebuilding the
-  // chart to change a line colour would throw away the reader's scroll position.
-  useEffect(() => {
-    for (const plot of indicator.plots) {
-      const series = seriesRef.current.get(plot.key);
-      if (!series) continue;
-      const colour = resolvePlotColour(theme, colours, indicator.id, plot);
-      series.applyOptions({
-        color: plot.seriesType === "histogram" ? withAlpha(colour, 0.5) : colour,
-      });
-    }
-  }, [indicator, theme, colours]);
+    if (!hovering.current) setValues(last);
+    lastValues.current = last;
+  }, [indicator, bars, theme, colours]);
 
   // Two-way range sync with the price chart, plus crosshair in one direction.
   useEffect(() => {
@@ -225,8 +272,10 @@ export default function IndicatorPane({
     // value there into the header. Splitting them meant two subscriptions doing the
     // same lookup on every frame.
     const onMainCrosshair = (param) => {
+      hovering.current = Boolean(param.time);
       if (!param.time) {
         chart.clearCrosshairPosition();
+        setValues(lastValues.current);
         return;
       }
       const first = seriesRef.current.get(indicator.plots[0].key);
@@ -239,7 +288,11 @@ export default function IndicatorPane({
     // Hovering the pane itself reads the same index, so both routes to the header
     // agree by construction rather than by two implementations happening to match.
     const onOwnCrosshair = (param) => {
-      if (!param.time) return;
+      hovering.current = Boolean(param.time);
+      if (!param.time) {
+        setValues(lastValues.current);
+        return;
+      }
       const hit = byTime.current.get(param.time);
       if (hit) setValues((current) => ({ ...current, ...hit }));
     };
@@ -275,7 +328,7 @@ export default function IndicatorPane({
         </span>
         <span className="pane-name">
           {indicator.label}
-          {indicator.paramLabel ? `(${indicator.paramLabel})` : ""}
+          {indicator.paramLabel && <em>{indicator.paramLabel}</em>}
         </span>
         {/* Every plot's value at the crosshair, coloured to match its line, so a MACD
             header reads the same order as the lines under it. */}
@@ -285,9 +338,8 @@ export default function IndicatorPane({
             className="pane-value"
             style={{ color: resolvePlotColour(theme, colours, indicator.id, plot) }}
           >
-            {plot.label}:{values?.[plot.key] === null || values?.[plot.key] === undefined
-              ? " -"
-              : ` ${num(values[plot.key])}`}
+            {plot.label && <em>{plot.label}</em>}
+            {values?.[plot.key] == null ? "-" : num(values[plot.key])}
           </span>
         ))}
         <button

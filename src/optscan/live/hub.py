@@ -456,8 +456,9 @@ class LiveHub:
         if not settings.live_enabled:
             state = LiveState.DISABLED
             detail = (
-                "The live feed is off. Every number on this screen comes from the last "
-                "stored capture. Set OPTSCAN_LIVE_ENABLED=true to turn it on."
+                "Option chains are not streaming, so every option number comes from the "
+                "last capture. Stock prices are live. Set OPTSCAN_LIVE_ENABLED=true to "
+                "stream chains too."
             )
         elif self._stopped:
             state = LiveState.STOPPED

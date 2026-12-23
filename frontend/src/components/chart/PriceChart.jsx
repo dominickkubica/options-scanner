@@ -1,9 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CrosshairMode, LineStyle, createChart } from "lightweight-charts";
 import { aggregate } from "./aggregate.js";
-import { DEFAULT_ENABLED, INDICATORS, INDICATORS_BY_ID, latestValue } from "./indicators.js";
+import { BandFill } from "./fills.js";
+import { DEFAULT_ENABLED, INDICATORS_BY_ID } from "./indicators.js";
+import IndicatorMenu from "./IndicatorMenu.jsx";
 import IndicatorPane, { AXIS_MIN_WIDTH } from "./IndicatorPane.jsx";
 import ColourPicker from "./ColourPicker.jsx";
+import LiveBadge from "./LiveBadge.jsx";
+import { easternDay, tailStart } from "./liveBars.js";
+import { useLiveBars } from "./useLiveBars.js";
 import {
   loadColours,
   resolveCoreColour,
@@ -14,7 +19,6 @@ import {
   FALLBACK_FONT,
   applyChartFont,
   readChartTheme,
-  themeColour,
   withAlpha,
 } from "./theme.js";
 import { compact, num, pct } from "../../format.js";
@@ -161,7 +165,13 @@ export function sessionRuns(bars) {
   return runs;
 }
 
-const CHART_HEIGHT = 440;
+const CHART_HEIGHT = 460;
+
+//: How solid the volume bars are. They are context for the candles, not a second chart.
+const VOLUME_ALPHA = 0.2;
+
+//: How solid the fill between two bands is. Three can overlap and still show candles.
+const BAND_ALPHA = 0.07;
 
 //: Trading days in a calendar year, used to turn a window label into a bar count.
 //:
@@ -226,33 +236,26 @@ function timeKey(time) {
   return null;
 }
 
-function addPlotSeries(chart, plot, theme, colour, priceScaleId) {
-  const shared = {
+function addPlotSeries(chart, plot, colour) {
+  return chart.addLineSeries({
+    color: colour,
+    lineWidth: plot.lineWidth || 2,
+    lineStyle: plot.dashed ? LineStyle.Dashed : LineStyle.Solid,
     priceLineVisible: false,
     lastValueVisible: false,
     crosshairMarkerVisible: false,
-    // Overlays share the price axis. A lower pane indicator gets its own, because an
-    // RSI bounded 0 to 100 drawn against a price axis is a flat line at the bottom of
-    // the chart and a MACD centred on zero is a flat line off the top.
-    ...(priceScaleId ? { priceScaleId } : {}),
-  };
-  if (plot.seriesType === "histogram") {
-    return chart.addHistogramSeries({ ...shared, color: colour });
-  }
-  if (plot.seriesType === "area") {
-    return chart.addAreaSeries({
-      ...shared,
-      lineColor: colour,
-      topColor: withAlpha(colour, 0.24),
-      bottomColor: withAlpha(colour, 0),
-      lineWidth: plot.lineWidth || 2,
-    });
-  }
-  return chart.addLineSeries({
-    ...shared,
-    color: colour,
-    lineWidth: plot.lineWidth || 1.2,
   });
+}
+
+/** Give a series its rows, touching only those from `since` on when that is known. */
+function drawRows(series, rows, since) {
+  if (since === undefined) {
+    series.setData(rows);
+    return;
+  }
+  let index = rows.length;
+  while (index > 0 && rows[index - 1].time >= since) index -= 1;
+  for (; index < rows.length; index += 1) series.update(rows[index]);
 }
 
 //: Intraday intervals offered when drilling into a single session. Deliberately
@@ -268,6 +271,14 @@ const SESSION_INTERVALS = ["1Min", "2Min", "5Min"];
 //: had enough to be read. Lower indicators now get their own charts underneath, so the
 //: price pane keeps one shape whatever is switched on. See IndicatorPane.
 const PRICE_MARGINS = { top: 0.08, bottom: 0.28 };
+
+const candleRow = ({ time, open, high, low, close }) => ({ time, open, high, low, close });
+
+const volumeRow = (bar, theme) => ({
+  time: bar.time,
+  value: bar.volume,
+  color: withAlpha(bar.close >= bar.open ? theme.up : theme.down, VOLUME_ALPHA),
+});
 
 function ChartTypeToggle({ chartType, setChartType }) {
   return (
@@ -289,40 +300,39 @@ function ChartTypeToggle({ chartType, setChartType }) {
   );
 }
 
-function ColourButton({ open, onToggle }) {
+/** The lines on the price, by name, with their value at the crosshair. */
+function OverlayLegend({ overlays, at, colourOf, onRemove }) {
+  if (overlays.length === 0) return null;
   return (
-    <button
-      type="button"
-      className={`seg-btn colour-button ${open ? "active" : ""}`}
-      onClick={onToggle}
-      title="Adjust the colour of any line on the chart"
-    >
-      Colours
-    </button>
-  );
-}
-
-function IndicatorChips({ chips, theme, onToggle }) {
-  return (
-    <div className="chip-toggles">
-      {chips.map((chip) => (
-        <button
-          key={chip.indicator.id}
-          type="button"
-          className={`chip-toggle ${chip.on ? "on" : ""} ${chip.drawable ? "" : "unavailable"}`}
-          disabled={!chip.drawable}
-          title={chip.reason || undefined}
-          style={
-            chip.on
-              ? { color: themeColour(theme, chip.indicator.plots[0].colourToken) }
-              : undefined
-          }
-          onClick={() => onToggle(chip.indicator.id)}
-        >
-          {chip.indicator.label}
-          {chip.on && chip.value !== null && <span> {num(chip.value)}</span>}
-          {!chip.drawable && <span className="chip-reason"> {chip.reason}</span>}
-        </button>
+    <div className="chart-legend">
+      {overlays.map(({ indicator, computed, reason }) => (
+        <span key={indicator.id} className="legend-item">
+          <span className="swatch" style={{ background: colourOf(indicator) }} />
+          <span className="legend-name">{indicator.label}</span>
+          {reason ? (
+            <span className="legend-reason">{reason}</span>
+          ) : (
+            indicator.plots.map((plot) => {
+              const rows = computed[plot.key] || [];
+              const row = at
+                ? rows.find((item) => item.time === at)
+                : rows[rows.length - 1];
+              return (
+                <span key={plot.key} className="legend-value" title={plot.label}>
+                  {row ? num(row.value) : "-"}
+                </span>
+              );
+            })
+          )}
+          <button
+            type="button"
+            className="legend-remove"
+            aria-label={`Remove ${indicator.name}`}
+            onClick={() => onRemove(indicator.id)}
+          >
+            ×
+          </button>
+        </span>
       ))}
     </div>
   );
@@ -330,7 +340,7 @@ function IndicatorChips({ chips, theme, onToggle }) {
 
 export default function PriceChart({
   symbol,
-  bars,
+  bars: servedBars,
   loading,
   days,
   onDaysChange,
@@ -373,8 +383,13 @@ export default function PriceChart({
   const clickRef = useRef(null);
   const [pendingDay, setPendingDay] = useState(null);
 
-  const displayBars = useMemo(() => aggregate(bars || [], interval), [bars, interval]);
+  const bars = useLiveBars(symbol, servedBars, { session, interval: dataInterval });
   const isIntraday = Boolean(session);
+  const displayBars = useMemo(() => aggregate(bars || [], interval), [bars, interval]);
+  // What each series was last given, so a trade updates one candle and not all of them.
+  const drawnBars = useRef(null);
+  const drawnOverlays = useRef(null);
+  const drawnView = useRef(null);
 
   // How many aggregated bars the requested window comes to. Derived by aggregating the
   // window's own slice rather than by dividing, because a week is not a fixed number of
@@ -430,7 +445,7 @@ export default function PriceChart({
   // flattened, and session mode has neither of the controls the degradation notice
   // tells the reader to reach for.
   const degraded =
-    !isIntraday && chartType === "candles" && displayBars.length > CANDLE_LIMIT;
+    !isIntraday && chartType === "candles" && windowBars > CANDLE_LIMIT;
   const effectiveType = degraded ? "area" : chartType;
 
   // Create the chart exactly once. Every later change is applyOptions or setData on the
@@ -446,7 +461,7 @@ export default function PriceChart({
         background: { color: "transparent" },
         textColor: theme.axis,
         fontFamily: FALLBACK_FONT,
-        fontSize: 11.5,
+        fontSize: 11,
         attributionLogo: false,
       },
       grid: {
@@ -465,7 +480,7 @@ export default function PriceChart({
       },
       timeScale: {
         borderVisible: false,
-        rightOffset: 4,
+        rightOffset: 6,
         // Not pinned to the data's edges. Pinning is right for a chart that always shows
         // everything it loaded, and wrong here: both the intraday view and the daily
         // warmup deliberately open on a slice, and clamping the scroll to the loaded
@@ -476,13 +491,13 @@ export default function PriceChart({
       crosshair: {
         mode: CrosshairMode.Magnet,
         vertLine: {
-          color: theme.crosshair,
+          color: withAlpha(theme.crosshair, 0.45),
           width: 1,
-          style: LineStyle.Dashed,
+          style: LineStyle.Solid,
           labelBackgroundColor: theme.panelRaised,
         },
         horzLine: {
-          color: theme.crosshair,
+          color: withAlpha(theme.crosshair, 0.45),
           width: 1,
           style: LineStyle.Dashed,
           labelBackgroundColor: theme.panelRaised,
@@ -526,7 +541,7 @@ export default function PriceChart({
 
     const area = chart.addAreaSeries({
       lineColor: theme.accentLight,
-      topColor: withAlpha(theme.accent, 0.38),
+      topColor: withAlpha(theme.accent, 0.28),
       bottomColor: withAlpha(theme.accent, 0),
       lineWidth: 2,
       priceLineStyle: LineStyle.Dashed,
@@ -580,6 +595,9 @@ export default function PriceChart({
       chartRef.current = null;
       seriesRef.current = { candle: null, area: null, volume: null };
       indicatorSeries.current = new Map();
+      drawnBars.current = null;
+      drawnOverlays.current = null;
+      drawnView.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -590,36 +608,45 @@ export default function PriceChart({
     const { candle, area, volume } = seriesRef.current;
     if (!chart || !candle) return;
 
-    // Set here rather than in an effect of its own. A separate effect has its own
-    // lifecycle and can fire after the creation effect's cleanup has called
-    // chart.remove(), which the library reports as "Value is null" and which blanks
-    // the whole page. This effect already proved the chart is alive.
-    //
-    // The axis must show clock times on an intraday series: without it every label on
-    // a one day chart is the same date and the axis says nothing.
-    chart.applyOptions({
-      timeScale: {
-        timeVisible: isIntraday,
-        secondsVisible: false,
-        // Eastern, so the labels agree with the session bands drawn above them and with
-        // every market hour anybody quotes. Daily bars keep the library's own date
-        // formatting, which is already right.
-        tickMarkFormatter: isIntraday ? (time) => easternClock(time) : undefined,
-      },
-      localization: {
-        timeFormatter: isIntraday ? (time) => easternClock(time) : undefined,
-      },
-    });
-
-    const priceData = displayBars.map((bar) => ({
-      time: bar.time,
-      open: bar.open,
-      high: bar.high,
-      low: bar.low,
-      close: bar.close,
-    }));
-    candle.setData(priceData);
-    area.setData(displayBars.map((bar) => ({ time: bar.time, value: bar.close })));
+    // One trade changes one candle. Handing the whole series over for each is what makes
+    // a live chart stutter, so it is done only when the bars really are different ones.
+    const start = tailStart(drawnBars.current, displayBars);
+    drawnBars.current = displayBars;
+    if (start >= 0) {
+      for (const bar of displayBars.slice(start)) {
+        candle.update(candleRow(bar));
+        area.update({ time: bar.time, value: bar.close });
+        if (bar.volume != null) volume.update(volumeRow(bar, theme));
+      }
+    } else {
+      // Set here rather than in an effect of its own. A separate effect has its own
+      // lifecycle and can fire after the creation effect's cleanup has called
+      // chart.remove(), which the library reports as "Value is null" and which blanks
+      // the whole page. This effect already proved the chart is alive.
+      //
+      // The axis must show clock times on an intraday series: without it every label on
+      // a one day chart is the same date and the axis says nothing.
+      chart.applyOptions({
+        timeScale: {
+          timeVisible: isIntraday,
+          secondsVisible: false,
+          // Eastern, so the labels agree with the session bands drawn above them and
+          // with every market hour anybody quotes. Daily bars keep the library's own
+          // date formatting, which is already right.
+          tickMarkFormatter: isIntraday ? (time) => easternClock(time) : undefined,
+        },
+        localization: {
+          timeFormatter: isIntraday ? (time) => easternClock(time) : undefined,
+        },
+      });
+      candle.setData(displayBars.map(candleRow));
+      area.setData(displayBars.map((bar) => ({ time: bar.time, value: bar.close })));
+      // A bar with no volume is left out rather than plotted at zero. An unknown that
+      // renders as a flat bar reads as a session that did not trade.
+      volume.setData(
+        displayBars.filter((bar) => bar.volume != null).map((bar) => volumeRow(bar, theme)),
+      );
+    }
 
     // Both series always hold the data so switching between them is instant, but only
     // the visible one may draw a last price line. `visible: false` hides a series'
@@ -629,18 +656,11 @@ export default function PriceChart({
     candle.applyOptions({ visible: showingCandles, priceLineVisible: showingCandles });
     area.applyOptions({ visible: !showingCandles, priceLineVisible: !showingCandles });
 
-    // A bar with no volume is left out rather than plotted at zero. An unknown that
-    // renders as a flat bar reads as a session that did not trade.
-    const withVolume = displayBars.filter(
-      (bar) => bar.volume !== null && bar.volume !== undefined,
-    );
-    volume.setData(
-      withVolume.map((bar) => ({
-        time: bar.time,
-        value: bar.volume,
-        color: withAlpha(bar.close >= bar.open ? theme.up : theme.down, 0.28),
-      })),
-    );
+    // The view is chosen when what is being looked at changes, and never again: a chart
+    // that scrolled back to its opening position on every refresh could not be read.
+    const view = [symbol, session, dataInterval, interval, days, displayBars[0]?.time].join("|");
+    if (displayBars.length === 0 || drawnView.current === view) return;
+    drawnView.current = view;
 
     // What to show is not what was loaded.
     //
@@ -661,8 +681,11 @@ export default function PriceChart({
       }
       // A holiday or a symbol with no regular-hours prints has no session to open on,
       // so fall back to the most recent slice rather than showing nothing.
+      // While the session is still trading, the candle being watched is the last one, so
+      // it opens there instead.
+      const trading = last >= 0 && last === displayBars.length - 1 && session === easternDay(Date.now() / 1000);
       range =
-        first >= 0 && last > first
+        first >= 0 && last > first && !(trading && last - first > INTRADAY_VISIBLE_BARS)
           ? { from: Math.max(0, first - 4), to: Math.min(displayBars.length, last + 4) }
           : {
               from: Math.max(0, displayBars.length - INTRADAY_VISIBLE_BARS),
@@ -674,7 +697,26 @@ export default function PriceChart({
 
     if (range) chart.timeScale().setVisibleLogicalRange(range);
     else chart.timeScale().fitContent();
-  }, [displayBars, effectiveType, theme, isIntraday, windowBars]);
+  }, [displayBars, effectiveType, theme, isIntraday, windowBars, symbol, session, dataInterval, interval, days]);
+
+  // Computed once for both the lines and the legend that reads them.
+  const overlays = useMemo(
+    () =>
+      enabled
+        .map((id) => INDICATORS_BY_ID.get(id))
+        .filter((indicator) => indicator?.group === "overlay")
+        .map((indicator) => {
+          const computed = indicator.compute(displayBars);
+          const drawn = indicator.plots.some((plot) => computed[plot.key]?.length);
+          return {
+            indicator,
+            computed,
+            // Said rather than left as a line that never appears.
+            reason: drawn ? null : indicator.unavailable(displayBars.length),
+          };
+        }),
+    [enabled, displayBars],
+  );
 
   // Indicator series, reconciled against the registry. Nothing here names an indicator.
   useEffect(() => {
@@ -682,42 +724,54 @@ export default function PriceChart({
     if (!chart) return;
 
     const live = indicatorSeries.current;
-
     for (const [id, entry] of [...live.entries()]) {
       if (!enabled.includes(id)) {
-        for (const series of entry.values()) chart.removeSeries(series);
+        for (const series of entry.lines.values()) chart.removeSeries(series);
         live.delete(id);
       }
     }
 
-    for (const id of enabled) {
-      const indicator = INDICATORS_BY_ID.get(id);
-      // Lower indicators are their own charts now, so this effect only owns overlays.
-      if (!indicator || indicator.group === "lower") continue;
+    const start = tailStart(drawnOverlays.current, displayBars);
+    drawnOverlays.current = displayBars;
 
-      let entry = live.get(id);
+    for (const { indicator, computed } of overlays) {
+      let since = start >= 0 ? displayBars[start].time : undefined;
+      let entry = live.get(indicator.id);
       if (!entry) {
-        entry = new Map();
+        entry = { lines: new Map(), fill: null };
         for (const plot of indicator.plots) {
-          const colour = resolvePlotColour(theme, colours, id, plot);
-          entry.set(plot.key, addPlotSeries(chart, plot, theme, colour));
+          const colour = resolvePlotColour(theme, colours, indicator.id, plot);
+          entry.lines.set(plot.key, addPlotSeries(chart, plot, colour));
         }
-        live.set(id, entry);
+        if (indicator.fill) {
+          entry.fill = new BandFill();
+          entry.lines.get(indicator.fill[0]).attachPrimitive(entry.fill);
+        }
+        live.set(indicator.id, entry);
+        since = undefined;
       }
 
-      const computed = indicator.compute(displayBars);
       for (const plot of indicator.plots) {
-        const series = entry.get(plot.key);
-        series.setData(computed[plot.key] || []);
+        const series = entry.lines.get(plot.key);
+        drawRows(series, computed[plot.key] || [], since);
         // Re-applied every pass rather than only at creation, so changing a colour
         // recolours the line in place instead of tearing the series down and back up.
-        const colour = resolvePlotColour(theme, colours, id, plot);
-        series.applyOptions(
-          plot.seriesType === "histogram" ? { color: colour } : { color: colour },
+        series.applyOptions({ color: resolvePlotColour(theme, colours, indicator.id, plot) });
+      }
+      if (entry.fill) {
+        const [upper, lower] = indicator.fill.map((key) => computed[key] || []);
+        const edge = indicator.plots.find((plot) => plot.key === indicator.fill[0]);
+        entry.fill.set(
+          upper.map((row, index) => ({
+            time: row.time,
+            upper: row.value,
+            lower: lower[index].value,
+          })),
+          withAlpha(resolvePlotColour(theme, colours, indicator.id, edge), BAND_ALPHA),
         );
       }
     }
-  }, [enabled, displayBars, theme, colours]);
+  }, [enabled, overlays, displayBars, theme, colours]);
 
   // Candle and volume colours, applied separately from creation so a colour change does
   // not rebuild the price series and lose the reader's scroll position.
@@ -736,26 +790,20 @@ export default function PriceChart({
     });
   }, [theme, colours]);
 
-  // Chip state for every registered indicator, whether on or off, so a chip can say
-  // why it cannot draw instead of silently doing nothing when clicked.
-  const chips = useMemo(
+  const colourOf = (indicator) => {
+    // A histogram's own token is its fallback grey, so an indicator with lines is named
+    // by the first of those.
+    const plot =
+      indicator.plots.find((item) => item.seriesType !== "histogram") || indicator.plots[0];
+    return resolvePlotColour(theme, colours, indicator.id, plot);
+  };
+
+  const sessionOpen = useMemo(
     () =>
-      INDICATORS.map((indicator) => {
-        const drawable = displayBars.length >= indicator.minBars;
-        const on = enabled.includes(indicator.id);
-        const value =
-          drawable && on
-            ? latestValue(indicator.compute(displayBars)[indicator.plots[0].key])
-            : null;
-        return {
-          indicator,
-          drawable,
-          on,
-          value,
-          reason: drawable ? null : indicator.unavailable(displayBars.length),
-        };
-      }),
-    [displayBars, enabled],
+      isIntraday
+        ? displayBars.find((bar) => sessionPhase(bar.time)?.key === "MH")?.open ?? null
+        : null,
+    [displayBars, isIntraday],
   );
 
   const readout = useMemo(() => {
@@ -766,8 +814,11 @@ export default function PriceChart({
     const at = index >= 0 ? index : displayBars.length - 1;
     const bar = displayBars[at];
     const previous = at > 0 ? displayBars[at - 1] : null;
-    const change = previous ? bar.close - previous.close : null;
-    const changePct = previous && previous.close ? change / previous.close : null;
+    // A minute against the minute before it is noise in a headline, so an intraday bar is
+    // measured from the session's open, and says so.
+    const base = isIntraday ? sessionOpen : previous?.close;
+    const change = base ? bar.close - base : null;
+    const changePct = base ? change / base : null;
 
     // Volume against the twenty bars before this one. None of the window may have an
     // unknown volume: treating a gap as zero drops the average and makes the ratio
@@ -801,9 +852,13 @@ export default function PriceChart({
       volumeTone,
       hovering: Boolean(hoveredKey),
     };
-  }, [displayBars, hoveredKey]);
+  }, [displayBars, hoveredKey, isIntraday, sessionOpen]);
 
   const windows = WINDOWS[interval];
+  const newest = displayBars[displayBars.length - 1]?.time;
+  // The day the newest daily candle covers, which on a trading day is today.
+  const latestDay = isIntraday || typeof newest !== "string" ? null : bars[bars.length - 1].time;
+  const trading = !isIntraday || session === easternDay(Date.now() / 1000);
 
   // Kept current on every render so the click subscription, which is installed once,
   // always calls the latest one.
@@ -884,13 +939,14 @@ export default function PriceChart({
                 <span className={`chart-change ${direction}`}>
                   {readout.change >= 0 ? "+" : ""}
                   {num(readout.change)} ({readout.change >= 0 ? "+" : ""}
-                  {pct(readout.changePct)})
+                  {pct(readout.changePct)}){isIntraday && " since open"}
                 </span>
               )}
             </>
           ) : (
             <span className="chart-last dim">no candles</span>
           )}
+          {trading && <LiveBadge symbol={symbol} />}
         </div>
 
         {readout && (
@@ -952,65 +1008,75 @@ export default function PriceChart({
         </div>
       )}
 
-      {session ? (
-        <div className="chart-controls">
-          <button type="button" className="btn primary" onClick={onBackToDaily}>
-            Back to daily
-          </button>
-          <span className="provenance">showing {session}</span>
-          <div className="seg" role="group" aria-label="intraday interval">
-            {SESSION_INTERVALS.map((id) => (
-              <button
-                key={id}
-                type="button"
-                className={`seg-btn ${dataInterval === id ? "active" : ""}`}
-                onClick={() => onIntervalChange?.(id)}
-              >
-                {id.replace("Min", "m")}
-              </button>
-            ))}
-          </div>
-          {/* Session mode used to stop here, which meant no chart type toggle and no
-              indicators at all once you drilled into a day. Drilling in is exactly when
-              somebody wants a moving average and an RSI on the thing they are looking
-              at, so both rows are shared with the daily view now. */}
-          <ChartTypeToggle chartType={chartType} setChartType={setChartType} />
-          <ColourButton open={pickerOpen} onToggle={() => setPickerOpen((v) => !v)} />
-          <IndicatorChips chips={chips} theme={theme} onToggle={toggleIndicator} />
-        </div>
-      ) : (
+      {/* One row for every chart. Minutes sit beside days, weeks and months because they
+          are the same choice to the person making it. */}
       <div className="chart-controls">
         <div className="seg" role="group" aria-label="interval">
+          {SESSION_INTERVALS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              className={`seg-btn ${isIntraday && dataInterval === id ? "active" : ""}`}
+              title="The latest session"
+              disabled={!isIntraday && !latestDay}
+              onClick={() =>
+                isIntraday ? onIntervalChange?.(id) : onOpenSession?.(latestDay, id)
+              }
+            >
+              {id.replace("Min", "m")}
+            </button>
+          ))}
+          <span className="seg-rule" aria-hidden="true" />
           {INTERVAL_IDS.map((id) => (
             <button
               key={id}
               type="button"
-              className={`seg-btn ${interval === id ? "active" : ""}`}
-              onClick={() => changeInterval(id)}
+              className={`seg-btn ${!isIntraday && interval === id ? "active" : ""}`}
+              onClick={() => {
+                if (isIntraday) onBackToDaily?.();
+                changeInterval(id);
+              }}
             >
               {id}
             </button>
           ))}
         </div>
 
-        <div className="seg" role="group" aria-label="window">
-          {windows.options.map((option) => (
-            <button
-              key={option.days}
-              type="button"
-              className={`seg-btn ${days === option.days ? "active" : ""}`}
-              onClick={() => onDaysChange(option.days)}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
+        {isIntraday ? (
+          <span className="session-name">{session}</span>
+        ) : (
+          <div className="seg" role="group" aria-label="window">
+            {windows.options.map((option) => (
+              <button
+                key={option.days}
+                type="button"
+                className={`seg-btn ${days === option.days ? "active" : ""}`}
+                onClick={() => onDaysChange(option.days)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        )}
 
-        <ChartTypeToggle chartType={chartType} setChartType={setChartType} />
-        <ColourButton open={pickerOpen} onToggle={() => setPickerOpen((v) => !v)} />
-        <IndicatorChips chips={chips} theme={theme} onToggle={toggleIndicator} />
+        <div className="chart-tools">
+          <ChartTypeToggle chartType={chartType} setChartType={setChartType} />
+          <IndicatorMenu
+            enabled={enabled}
+            barCount={displayBars.length}
+            colourOf={colourOf}
+            onToggle={toggleIndicator}
+          />
+          <button
+            type="button"
+            className={`chart-tool ${pickerOpen ? "active" : ""}`}
+            onClick={() => setPickerOpen((open) => !open)}
+            title="Adjust the colour of any line on the chart"
+          >
+            Colours
+          </button>
+        </div>
       </div>
-      )}
 
       {pickerOpen && (
         <ColourPicker
@@ -1021,6 +1087,13 @@ export default function PriceChart({
           onClose={() => setPickerOpen(false)}
         />
       )}
+
+      <OverlayLegend
+        overlays={overlays}
+        at={hoveredKey}
+        colourOf={colourOf}
+        onRemove={toggleIndicator}
+      />
 
       <div className="chart-canvas" ref={container}>
         {loading && <div className="chart-skeleton" />}
@@ -1071,7 +1144,7 @@ export default function PriceChart({
 
       {degraded && (
         <div className="chart-note">
-          {displayBars.length} bars is past the point where a candle body is wide enough
+          {windowBars} bars is past the point where a candle body is wide enough
           to read, so this window is drawn as a line.{" "}
           {/* The advice has to match the controls that exist. In session mode there is
               no weekly interval and no window control, so naming them sends the reader

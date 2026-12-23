@@ -62,6 +62,17 @@
   --chart-ma-fast: #f0a63c;
   --chart-ma-slow: #a855f7;
   --chart-level: #b98a3e;
+  /* One hue per indicator, so two lines on one chart are never the same colour. None is
+     the green or red a candle uses. */
+  --ind-amber: #f5b14c;
+  --ind-violet: #a78bfa;
+  --ind-blue: #5b9dff;
+  --ind-pink: #f472b6;
+  --ind-cyan: #2dd4d4;
+  --ind-lime: #c5e063;
+  --ind-slate: #93a4c3;
+  --ind-orchid: #d58be8;
+  --ind-sand: #d8c7a0;
 
   /* One type scale, and only these. Captions and column heads, body and controls,
      card titles, section titles, then the three sizes a headline figure comes in. */
@@ -858,47 +869,201 @@ svg text {
   color: var(--text);
 }
 
-.chip-toggles {
+.seg-btn:disabled {
+  opacity: 0.45;
+}
+
+.seg-rule {
+  width: 1px;
+  margin: 5px 4px;
+  background: var(--line-strong);
+}
+
+.session-name {
+  color: var(--muted);
+  font-size: var(--t-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-tools {
   display: inline-flex;
-  gap: 6px;
+  align-items: center;
+  gap: 8px;
   flex-wrap: wrap;
   margin-left: auto;
 }
 
-/* Off by default, so the resting state is the quiet one. An enabled chip takes its own
-   series colour, which is the legend: no separate key box on the canvas. */
-.chip-toggle {
-  padding: 5px 11px;
-  border-radius: var(--r-pill);
-  border: 1px solid var(--line-strong);
+.chart-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--muted);
   font-size: 12px;
   font-weight: 600;
-  color: var(--muted);
   transition:
     background 160ms ease,
-    border-color 160ms ease,
     color 160ms ease;
 }
 
-.chip-toggle:hover:not(:disabled) {
-  border-color: var(--line-strong);
+.chart-tool:hover,
+.chart-tool.active {
+  color: var(--text);
+}
+
+.chart-tool.active {
+  background: var(--panel-2);
+}
+
+.tool-count {
+  min-width: 17px;
+  padding: 1px 5px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--accent-light) 22%, transparent);
+  color: var(--accent-light);
+  font-size: 10.5px;
+  text-align: center;
+}
+
+.indicator-menu {
+  position: relative;
+}
+
+.indicator-list {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 310px;
+  max-height: 430px;
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--panel);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5);
+}
+
+.indicator-group {
+  padding: 9px 10px 5px;
+  color: var(--dim);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.indicator-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: var(--r-sm);
+  color: var(--text);
+  font-size: 13px;
+  text-align: left;
+}
+
+.indicator-row:hover:not(:disabled) {
+  background: var(--panel-2);
+}
+
+.indicator-row:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.indicator-row .swatch {
+  opacity: 0.4;
+}
+
+.indicator-row.on .swatch {
+  opacity: 1;
+}
+
+.indicator-name {
+  flex: 1;
+}
+
+.indicator-name em {
+  display: block;
+  color: var(--dim);
+  font-size: 11px;
+  font-style: normal;
+}
+
+.indicator-row .check {
+  color: var(--accent-light);
+}
+
+.swatch {
+  flex: none;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+/* What is on the price, named above it. The value follows the crosshair. */
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0 2px 8px;
+  font-size: 12px;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.legend-name {
   color: var(--muted);
 }
 
-.chip-toggle.on {
-  border-color: transparent;
-  background: color-mix(in srgb, currentColor 16%, transparent);
+.legend-value {
+  color: var(--text);
+  font-family: var(--numeric);
+  font-variant-numeric: tabular-nums;
 }
 
-/* An indicator with too little history is shown and explained rather than hidden. A
-   chip that vanishes reads as a bug; one that says why reads as an answer. */
-.chip-toggle.unavailable {
-  cursor: default;
-  opacity: 0.55;
-}
-
-.chip-reason {
+.legend-reason {
   color: var(--dim);
+}
+
+.legend-remove {
+  padding: 0 3px;
+  color: var(--dim);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.legend-remove:hover {
+  color: var(--text);
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent-light);
+  font-size: var(--t-small);
+  font-weight: 600;
+}
+
+.live-badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.live-badge.quiet {
+  color: var(--dim);
+  font-weight: 500;
 }
 
 .chart-canvas {
@@ -1782,6 +1947,22 @@ tr.under-sampled td {
     transform: none;
   }
 
+  /* Against the screen's edges, because the button can sit anywhere on the row. */
+  .chart-tools {
+    position: relative;
+    margin-left: 0;
+  }
+
+  .indicator-menu {
+    position: static;
+  }
+
+  .indicator-list {
+    right: auto;
+    left: 0;
+    width: min(310px, 78vw);
+  }
+
   .app.nav-open .nav-backdrop {
     display: block;
     position: fixed;
@@ -2162,9 +2343,9 @@ tr.under-sampled td {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 5px 8px 3px 10px;
+  padding: 8px 8px 2px 4px;
   font-family: var(--numeric);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 /* The grip is the drag affordance. The whole pane is draggable, but without something
@@ -2183,7 +2364,19 @@ tr.under-sampled td {
 
 .pane-name {
   color: var(--text);
+  font-weight: 600;
+}
+
+.pane-name em,
+.pane-value em {
+  margin: 0 5px;
+  color: var(--dim);
+  font-style: normal;
   font-weight: 500;
+}
+
+.pane-value em {
+  margin-left: 0;
 }
 
 /* Coloured to match the line it reports, so a MACD header maps onto its three lines
@@ -2941,8 +3134,7 @@ button.chip {
 .first-cap::first-letter,
 .btn::first-letter,
 .chip::first-letter,
-.info-label::first-letter,
-.chip-toggle::first-letter {
+.info-label::first-letter {
   text-transform: uppercase;
 }
 
@@ -3093,7 +3285,7 @@ button.chip {
 .btn:active,
 .refresh-btn:active,
 .seg-btn:active,
-.chip-toggle:active,
+.chart-tool:active,
 .import-btn:active,
 .play-card:not(.blocked):active,
 .pinned-card:active,

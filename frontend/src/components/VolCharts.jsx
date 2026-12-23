@@ -20,7 +20,10 @@ const SKEW_BAND = 0.2;
 
 export function TermStructure({ points, backwardated, slope }) {
   const [hover, setHover] = useState(null);
-  const usable = points || [];
+  // An expiry that settles today solves to several times any other, and one point there
+  // flattens the rest of the curve into a line. It is left off, and the note says so.
+  const usable = useMemo(() => (points || []).filter((point) => point.dte > 0), [points]);
+  const expiring = (points || []).find((point) => point.dte === 0);
 
   const xs = useMemo(() => usable.map((point) => point.dte), [usable]);
   const ys = useMemo(() => usable.map((point) => point.iv), [usable]);
@@ -51,7 +54,7 @@ export function TermStructure({ points, backwardated, slope }) {
         xs={xs}
         ys={ys}
         formatY={(value) => vol(value)}
-        formatX={(value) => `${value}d`}
+        formatX={(value) => (Number.isInteger(value) ? `${value}d` : "")}
         onHoverX={onHoverX}
         empty="No expiry has a solvable at the money volatility."
       >
@@ -87,6 +90,7 @@ export function TermStructure({ points, backwardated, slope }) {
                 ? "Backwardated, so something is expected soon. Look for the event before selling the front."
                 : "Normal upward term structure."
             }`}
+        {expiring && ` Today's expiry is at ${vol(expiring.iv)} and is not drawn.`}
       </div>
     </div>
   );
@@ -101,8 +105,20 @@ export function SkewCurve({ putSkew, callSkew, spot, atmIv }) {
     [spot],
   );
 
-  const puts = useMemo(() => inBand(putSkew), [inBand, putSkew]);
-  const calls = useMemo(() => inBand(callSkew), [inBand, callSkew]);
+  // Puts below spot, calls above it. A strike's in the money side is nearly all intrinsic
+  // value, so a cent of its quote is many points of volatility, and drawing both sides
+  // buries the smile under those. A thin chain with nothing else is drawn whole.
+  const { puts, calls, whole } = useMemo(() => {
+    const allPuts = inBand(putSkew);
+    const allCalls = inBand(callSkew);
+    const outer = {
+      puts: allPuts.filter((point) => point.strike <= spot),
+      calls: allCalls.filter((point) => point.strike >= spot),
+    };
+    return outer.puts.length > 1 || outer.calls.length > 1
+      ? { ...outer, whole: false }
+      : { puts: allPuts, calls: allCalls, whole: true };
+  }, [inBand, putSkew, callSkew, spot]);
 
   const xs = useMemo(
     () => [...puts, ...calls].map((point) => point.strike),
@@ -198,10 +214,11 @@ export function SkewCurve({ putSkew, callSkew, spot, atmIv }) {
         )}
       </Plot>
       <div className="chart-note">
-        Red: puts. Green: calls. Each point is that strike&apos;s own solved volatility,
-        in vol points. Drawn over strikes within {Math.round(SKEW_BAND * 100)}% of spot:
-        a 0.00 by 0.05 wing solves to a real 195 percent vol and would flatten the rest
-        of the curve into the bottom of the panel.
+        {whole
+          ? "Red: puts. Green: calls. Too few strikes out of the money are quoted tightly enough, so both sides of every strike are drawn. "
+          : "Red: puts below spot. Green: calls above it. "}
+        Each point is that strike&apos;s own solved volatility, within{" "}
+        {Math.round(SKEW_BAND * 100)}% of spot.
       </div>
     </div>
   );

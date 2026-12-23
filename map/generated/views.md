@@ -26,6 +26,7 @@ Every file under `frontend/src/views`, and any other frontend file that calls th
 | `components/SymbolSearch` | `catalogue` (GET /catalogue), `pin` (POST /watchlist/{}), `unpin` (DELETE /watchlist/{}) |
 | `components/common` | `refresh` (POST /refresh) |
 | `live` | `fetch /live/stream` (GET /live/stream) |
+| `ticks` | `fetch /live/ticks` (GET /live/ticks) |
 | `useQuotes` | `quotes` (GET /quotes) |
 
 ## Client calls that match no route

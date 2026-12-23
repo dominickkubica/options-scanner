@@ -179,6 +179,15 @@ class Settings(BaseSettings):
     # A symbol stops being polled this long after its last subscriber disconnects.
     live_idle_timeout_seconds: float = Field(default=60.0, gt=0.0)
 
+    # Last trades pushed to open browsers, so the candle being watched moves. Separate
+    # from live_enabled, which polls and solves option chains against a request budget:
+    # this opens two sockets, only while a tab is watching an open market, and costs no
+    # requests at all.
+    tick_stream_enabled: bool = True
+
+    # Symbols followed at once. Thirty is Alpaca's free plan ceiling for its socket.
+    tick_max_symbols: int = Field(default=30, gt=0)
+
     # API server
     api_host: str = "127.0.0.1"
     api_port: int = 8000
