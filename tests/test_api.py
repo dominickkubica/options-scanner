@@ -320,9 +320,10 @@ def test_scan_ranks_candidates_and_breaks_the_score_down(api_settings: Settings)
         "iv_rank",
         "liquidity",
         "probability",
+        "value",
         "event_risk",
     }
-    assert body["disclaimer"].startswith("Scores rank candidates")
+    assert body["disclaimer"].startswith("Scores sort a list")
 
 
 def test_opportunity_ids_are_stable_across_identical_scans(api_settings: Settings) -> None:

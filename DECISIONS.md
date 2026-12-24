@@ -3919,6 +3919,82 @@ starts, about 20 s of work and never while the market is open (solving then fetc
 whole chain), and the page fetches a ticker's other tabs once it is drawn.
 Measured in the browser with everything preloaded, clicks draw in 5 to 85 ms.
 
+### 2026-12-23: the settlement bug behind the score's good record, and what was tried for an edge
+
+**Condors settled on the wrong side.** An iron condor's loss was taken from its tested wing
+at entry, not from the wing the price went through, so a condor breached on the other side
+was booked as a win. `outcomes.breached_wing` now picks the side from the settlement price.
+6,593 of 112,798 settled candidates were corrected with `optscan resolve --recheck`, which
+redoes the arithmetic at the recorded price and notes each row; the database was backed up
+first. The settled record is now +1% per dollar risked (95% range -1% to +3%), and the four
+score quartiles are -1%, -2%, +2% and +2% with overlapping ranges. The earlier reading, that
+the score separates outcomes, came from this bug.
+
+**Plays rank on expected value, not annualised return.** Dividing by days to expiry put an
+eight day spread first for being short. `expected_profit` prices both ends at the short leg's
+own implied volatility and takes off half the spread per leg and commission. Weights: value
+0.30, liquidity 0.25, IV rank 0.20, probability 0.15, event risk 0.10, premium 0. Capped risk
+cards show the chance of profit beside the win rate needed to break even. This ranks odds as
+the market prices them. It is not evidence of an edge: at real quotes the same gap did not
+sort outcomes (`quote_study.py`, H4).
+
+**Adjusted prices are restated together.** Alpaca's daily bars are split and dividend
+adjusted, so every split or dividend moves the whole history. The importer never overwrote,
+which left SOXX (3 for 1 in November 2026) flipping between two scales. When a sync sees older
+bars restated it now rewrites the symbol, volume too when the ratio is the size of a split.
+Downloaded files still overwrite nothing. The adjusted price is not a sweep feature, because a
+later split makes a name look cheap years before it happens.
+
+**`optscan sweep`** scores about 20,000 entry rules on every symbol at once. A Fourier
+transform gives each rule's average return at every calendar shift, so the null is all shifts
+rather than a sample. A rule needs 12 separate episodes: the first run was led by "VIX above
+25, hold 126 days", which was two or three crashes. Rules are ranked before 2022, and the best
+400 are followed after it with costs. `tests/test_mass.py` checks the engine against loops.
+Result: 20,946 rules on 294 symbols, rank correlation between the halves +0.60, none past the
+luck of the whole search and still working, 21 of the 394 followed ahead of owning every
+name (17.8% a year, itself flattered: the names were picked in 2026).
+
+**One pattern held up with the market taken out.** With `--relative`, 30 rules pass both
+halves, and all but a few are one trade: buy the names that fell most over one to three days
+when VIX is above 25 or the market is under its 200 day average, hold three to five sessions,
+about +1.0% a trade over the average name since 2022. Survivorship flatters exactly this, so
+`reversal_study.py` asked Kenneth French's portfolios, which keep failed companies: past losers
+beat the average by 22.7 bp a day in fear against 5.2 in calm before 2016 (p < 0.001), and 12.7
+against -1.0 since (p 0.07). It missed its gate on the second half, so it is a lead. As an
+account the rule earned less than owning everything, because it is idle most of the time.
+
+**`optscan leads` trades every lead on paper.** Four rules, frozen on this date, opened at the
+quoted ask and closed at the bid from 2026-12-24, judged by week, with a verdict after 12 weeks
+and 30 trades. Missed days are caught up from the captures one day at a time, because doing
+them together let a second run open trades the first had been unable to. Replayed over the 16
+captured weeks it returned +13.8% per dollar at risk on short call spreads near a high (72%
+won, 69 trades) and -2.4% on the oversold call spread (147 trades), close to the studies.
+
+**Yahoo's history.** One bar with an open a cent outside its range used to refuse the whole
+symbol, so PSX and EOG could never settle. The range is now widened to include it. BRK.B is
+asked for as BRK-B.
+
+**Studies, none of which confirmed an edge.** Each fixed its hypotheses and gates first.
+
+| study | best result on later data | verdict |
+|---|---|---|
+| options on real quotes, 5,082 structures, 16 weeks | short call spreads near a 1 year high, 11 to 20 days: +18.9% per dollar at risk, 3 of 4 weeks up | lead, one falling market |
+| oversold bounce as a call debit spread | +10.9% net on 115 trades after 2026-10-21, -2.9% over the whole panel | lead, fill decides it |
+| crypto, 19,264 rules | bitcoin above its 200 day average 23.8% a year, worst -33%, p 0.084 | lead |
+| crypto funding carry | 8.6% a year since July 2023, 2.5% in 2026, below T-bills | faded |
+| machine learning on 294 stocks | 16.0% a year at 21 days against 24.3% for holding them all | no edge after costs |
+| football and soccer betting | NFL unders in wind of 15 mph or more: +9.1% a bet, p 0.08 | lead, no legal book in California |
+| Polymarket, 88 tests with sport | nothing | no edge |
+| locked-in gaps, about 170,000 live Kalshi and Polymarket US markets, two scans | one left after fees, a cent on $18.81 | no edge at a glance; gaps of seconds not seen |
+| corporate events, 29 tests | spin-offs held a year +40.7% a trade since 2022, 33 trades, but +8.1% before (p 0.22) | lead, some failed companies missing |
+| calendar cycles, about 101,000 cells | after a down Monday, buy SPY to Tuesday: 5.6% a year in the market 9% of the time, p 0.001 | real, but less than holding |
+| short volatility while VIX is under VIX3M | 22.9% a year since 2015, worst -50%, 11.2% if a day late | lead, crash risk |
+| index and bitcoin leverage, 1 to 3 times | 3x QQQ 39% a year since 2013, but -99.98% from 2000 | more risk, not an edge |
+
+**A false pass worth remembering.** Polymarket underdogs looked worth +26% and +47% on *both*
+sides of every market, which cannot be. The sample was the most traded markets, and upsets
+attract trading. Drawn without ranking by volume, it vanished.
+
 ## Archived from CLAUDE.md, 2026-10-22
 
 Moved verbatim when CLAUDE.md was trimmed for token cost. CLAUDE.md keeps every rule as a

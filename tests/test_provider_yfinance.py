@@ -248,6 +248,21 @@ class TestHistory:
         assert bars[1].volume == 55_000_000
         assert bars[0].source == "yfinance"
 
+    def test_an_open_just_outside_the_range_does_not_lose_the_history(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        frame = self._frame()
+        frame.loc[frame.index[0], "Open"] = 741.02
+        provider = YFinanceProvider()
+        monkeypatch.setattr(
+            provider, "_ticker", lambda symbol: SimpleNamespace(history=lambda **kw: frame)
+        )
+        bars = provider.get_history("SPY", 5)
+        assert (len(bars), bars[0].high) == (2, 741.02)
+
+    def test_a_share_class_is_spelled_the_way_yahoo_does(self) -> None:
+        assert YFinanceProvider()._ticker("brk.b").ticker == "BRK-B"
+
     def test_empty_history_raises(self, monkeypatch: pytest.MonkeyPatch) -> None:
         provider = YFinanceProvider()
         monkeypatch.setattr(

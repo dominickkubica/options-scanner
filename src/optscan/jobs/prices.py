@@ -83,6 +83,8 @@ class SyncReport:
     duplicate: int = 0
     #: Stored before their session had finished, and replaced with the finished bar.
     corrected: int = 0
+    #: Symbols whose whole history the vendor had re-adjusted, for a split or a dividend.
+    restated: dict[str, int] = field(default_factory=dict)
 
     @property
     def resolved(self) -> int:
@@ -93,6 +95,7 @@ class SyncReport:
             f"{self.resolved} of {len(self.requested)} symbols, "
             f"{self.inserted} new sessions, {self.duplicate} already held"
             + (f", {self.corrected} unfinished ones corrected" if self.corrected else "")
+            + (f", {len(self.restated)} symbols re-adjusted" if self.restated else "")
         )
 
     def warning(self) -> str | None:
@@ -194,11 +197,13 @@ def sync_daily_history(
                 if not bars:
                     report.missing.append(symbol)
                     continue
-                result = import_daily_bars(conn, bars, file_name=f"{source}:bulk")
+                result = import_daily_bars(conn, bars, file_name=f"{source}:bulk", restated=True)
                 report.stored[symbol] = len(bars)
                 report.inserted += result.rows_inserted
                 report.duplicate += result.rows_duplicate
                 report.corrected += result.rows_corrected
+                if result.rows_restated:
+                    report.restated[symbol] = result.rows_restated
 
             log.info(
                 "price batch stored",

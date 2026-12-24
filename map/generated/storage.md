@@ -19,14 +19,15 @@ Every table the migrations create, with the modules whose SQL writes it and read
 | `meta` | `storage/db.py`, `storage/journal_book.py` | `storage/jobs.py`, `storage/journal_book.py` |
 | `opportunity_log` | `storage/validation.py` | `jobs/validate.py`, `storage/validation.py` |
 | `opportunity_outcome` | `storage/validation.py` | `jobs/validate.py`, `storage/validation.py` |
+| `paper_trade` | `storage/paper.py` | `storage/paper.py` |
 | `position` | `storage/positions.py` | `storage/positions.py` |
 | `position_leg` | `storage/positions.py` | `storage/positions.py` |
 | `scan_run` | `storage/validation.py` | `storage/validation.py` |
 | `signal_sent` | `storage/signals.py` | `storage/signals.py` |
 | `snapshot_run` | `storage/db.py` | `storage/db.py` |
-| `vendor_daily` | `storage/vendor.py` | `api/routers/catalogue.py`, `catalogue.py`, `cli.py`, `jobs/backtest.py`, `jobs/ideas.py`, `jobs/signals.py`, `storage/vendor.py` |
+| `vendor_daily` | `storage/vendor.py` | `api/routers/catalogue.py`, `catalogue.py`, `cli.py`, `jobs/backtest.py`, `jobs/ideas.py`, `jobs/signals.py`, `jobs/sweep.py`, `storage/vendor.py` |
 | `vendor_import` | `storage/vendor.py` | `storage/vendor.py` |
-| `vol_index` | `storage/vol_index.py` | `storage/vol_index.py` |
+| `vol_index` | `storage/vol_index.py` | `jobs/sweep.py`, `storage/vol_index.py` |
 | `watchlist` | `storage/db.py` | `api/routers/signals.py`, `storage/db.py` |
 
 ## SQL the scanner could not resolve

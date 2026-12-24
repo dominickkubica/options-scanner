@@ -138,6 +138,7 @@ def scan(
             )
         ],
         max_dte=config.filters.dte.max_dte,
+        weights=config.weights.as_dict(),
         symbols_scanned=combined.symbols_scanned,
         symbols_failed=combined.symbols_failed,
         stale=combined.stale_symbols,

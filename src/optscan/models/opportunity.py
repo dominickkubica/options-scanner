@@ -103,6 +103,9 @@ class ScoreComponents(Record):
     """
 
     premium: float = Field(ge=0.0, le=1.0)
+    #: What the quoted odds say the position is worth, after paying the spread. None
+    #: without a vol or a full set of quotes.
+    value: float | None = Field(default=None, ge=0.0, le=1.0)
     iv_rank: float | None = Field(default=None, ge=0.0, le=1.0)
     liquidity: float = Field(ge=0.0, le=1.0)
     probability: float = Field(ge=0.0, le=1.0)
@@ -111,6 +114,7 @@ class ScoreComponents(Record):
     def as_dict(self) -> dict[str, float | None]:
         return {
             "premium": self.premium,
+            "value": self.value,
             "iv_rank": self.iv_rank,
             "liquidity": self.liquidity,
             "probability": self.probability,
@@ -141,6 +145,9 @@ class Opportunity(Record):
     # Probability. See analytics.probability for what these assume.
     probability_of_profit: float | None = Field(default=None, ge=0.0, le=1.0)
     probability_of_touch: float | None = Field(default=None, ge=0.0, le=1.0)
+    #: Average profit at expiry if the short option's own implied vol is right, after half
+    #: the spread on every leg and commission. Dollars a contract. See `expected_profit`.
+    expected_value: float | None = None
     short_delta: float | None = None
     net_delta: float | None = None
     #: Strike distance for a defined risk structure. Max loss is width minus credit, so
@@ -170,6 +177,25 @@ class Opportunity(Record):
         if not any(leg.is_short for leg in self.legs):
             raise ValueError("this tool only builds short premium positions")
         return self
+
+    @property
+    def breakeven_win_rate(self) -> float | None:
+        """How often a position that wins or loses in full has to win to break even.
+
+        Only for a position whose loss is capped by a long leg. A cash secured put's
+        maximum loss is the stock going to zero, and a win rate worked out from that
+        describes no loss anybody takes.
+        """
+        if not self.strategy.defined_risk or not self.max_loss or self.max_loss <= 0:
+            return None
+        return self.max_loss / (self.max_loss + max(self.max_profit, 0.0))
+
+    @property
+    def expected_return(self) -> float | None:
+        """`expected_value` per dollar put up."""
+        if self.expected_value is None or not self.capital or self.capital <= 0:
+            return None
+        return self.expected_value / self.capital
 
     @property
     def short_legs(self) -> tuple[Leg, ...]:

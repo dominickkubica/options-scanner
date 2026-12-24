@@ -38,6 +38,7 @@ Every module under `src/optscan`, with its docstring's first line.
 | `analytics/ledger.py` | Turning a broker ledger into holdings and round trips. |
 | `analytics/levels.py` | Price levels from daily bars: where the underlying has actually spent time. |
 | `analytics/liquidity.py` | Liquidity scoring. |
+| `analytics/mass.py` | Ten thousand strategies at once, each against every shift of its own calendar. |
 | `analytics/montecarlo.py` | Monte Carlo path simulation. |
 | `analytics/moves.py` | Expected move. |
 | `analytics/outcomes.py` | Settling a short premium position from the underlying's closing price. |
@@ -103,6 +104,7 @@ Every module under `src/optscan`, with its docstring's first line.
 | `jobs/health.py` | Whether the recurring jobs are actually running. |
 | `jobs/ideas.py` | Trade ideas: strategies that survived validation, and what is triggering them today. |
 | `jobs/launcher.py` | Opening the dashboard without a terminal. |
+| `jobs/leads.py` | Trade every lead on paper, by itself, and say when one has passed or failed. |
 | `jobs/load.py` | Loading stored snapshots back into models. |
 | `jobs/manage.py` | The management run: mark every held position, evaluate it, and alert once. |
 | `jobs/option_tape.py` | Fetch and cache intraday option trades for the short premium study. |
@@ -114,6 +116,7 @@ Every module under `src/optscan`, with its docstring's first line.
 | `jobs/search.py` | Searching a space of strategies without fooling yourself about the winner. |
 | `jobs/signals.py` | The signal scan: evaluate every symbol with enough history, and alert once each. |
 | `jobs/snapshot.py` | The daily chain snapshot job. |
+| `jobs/sweep.py` | Sweep every strategy the feature set can express over stored history. |
 | `jobs/validate.py` | Recording candidates, settling them at expiry, and reporting the result. |
 | `jobs/vol_indices.py` | Cboe volatility indices as a free, always current IV history for four ETFs. |
 
@@ -184,6 +187,7 @@ Every module under `src/optscan`, with its docstring's first line.
 | `storage/journal_book.py` | What the trader adds to the journal: tags, notes, screenshots, fill times, VIX, balance. |
 | `storage/ledger.py` | Reading and writing the broker ledger. |
 | `storage/option_tape.py` | A local cache of intraday option trades, for the short premium study. |
+| `storage/paper.py` | Paper trades: what each lead would have done since its rules were fixed. |
 | `storage/positions.py` | Reading and writing held positions. |
 | `storage/signals.py` | Persisting which market signals have fired, so each one notifies once. |
 | `storage/snapshots.py` | Parquet snapshot storage. |

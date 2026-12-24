@@ -1,0 +1,3667 @@
+{
+ "polymarket": {
+  "tests": [
+   {
+    "label": "buy first side at 5%-10%, 30d before end",
+    "early": {
+     "bets": 191,
+     "units": 63,
+     "roi": -0.1632,
+     "low": -0.6002,
+     "high": 0.2739,
+     "win": 0.073,
+     "p": 0.76781
+    },
+    "late": {
+     "bets": 110,
+     "units": 36,
+     "roi": 1.7798,
+     "low": 0.7679,
+     "high": 2.7916,
+     "win": 0.227,
+     "p": 0.00028
+    },
+    "paid": 0.075,
+    "won": 0.13,
+    "free_roi": 0.7708,
+    "late_stress_roi": 1.3972,
+    "days_held": 29.7,
+    "q": 0.0123,
+    "passes": false,
+    "unranked": {
+     "bets": 33,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy first side at 5%-10%, 1d before end",
+    "early": {
+     "bets": 286,
+     "units": 95,
+     "roi": 0.5424,
+     "low": 0.0189,
+     "high": 1.0659,
+     "win": 0.133,
+     "p": 0.02115
+    },
+    "late": {
+     "bets": 124,
+     "units": 48,
+     "roi": 0.8021,
+     "low": -0.1848,
+     "high": 1.7889,
+     "win": 0.145,
+     "p": 0.05558
+    },
+    "paid": 0.073,
+    "won": 0.137,
+    "free_roi": 0.8586,
+    "late_stress_roi": 0.5621,
+    "days_held": 7.2,
+    "q": 0.2346,
+    "passes": false,
+    "unranked": {
+     "bets": 197,
+     "units": 28,
+     "roi": 0.3552,
+     "low": -0.1492,
+     "high": 0.8595,
+     "win": 0.122,
+     "p": 0.08374
+    }
+   },
+   {
+    "label": "buy first side at 1%-5%, 1d before end",
+    "early": {
+     "bets": 654,
+     "units": 120,
+     "roi": -0.3956,
+     "low": -0.8013,
+     "high": 0.01,
+     "win": 0.02,
+     "p": 0.97204
+    },
+    "late": {
+     "bets": 189,
+     "units": 53,
+     "roi": 0.7745,
+     "low": -0.2186,
+     "high": 1.7677,
+     "win": 0.069,
+     "p": 0.06319
+    },
+    "paid": 0.024,
+    "won": 0.031,
+    "free_roi": 0.2904,
+    "late_stress_roi": 0.3586,
+    "days_held": 5.1,
+    "q": 0.2346,
+    "passes": false,
+    "unranked": {
+     "bets": 358,
+     "units": 30,
+     "roi": 0.2236,
+     "low": -0.3769,
+     "high": 0.8241,
+     "win": 0.053,
+     "p": 0.23272
+    }
+   },
+   {
+    "label": "buy first side at 5%-10%, 7d before end",
+    "early": {
+     "bets": 244,
+     "units": 79,
+     "roi": -0.2693,
+     "low": -0.657,
+     "high": 0.1185,
+     "win": 0.061,
+     "p": 0.91326
+    },
+    "late": {
+     "bets": 143,
+     "units": 51,
+     "roi": 0.5193,
+     "low": -0.1062,
+     "high": 1.1448,
+     "win": 0.126,
+     "p": 0.05184
+    },
+    "paid": 0.072,
+    "won": 0.085,
+    "free_roi": 0.168,
+    "late_stress_roi": 0.3115,
+    "days_held": 11.4,
+    "q": 0.2346,
+    "passes": false,
+    "unranked": {
+     "bets": 83,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy other side at 10%-20%, 1d before end",
+    "early": {
+     "bets": 135,
+     "units": 65,
+     "roi": 0.4313,
+     "low": -0.0753,
+     "high": 0.9379,
+     "win": 0.23,
+     "p": 0.04761
+    },
+    "late": {
+     "bets": 153,
+     "units": 55,
+     "roi": 0.4929,
+     "low": 0.0346,
+     "high": 0.9513,
+     "win": 0.242,
+     "p": 0.01752
+    },
+    "paid": 0.152,
+    "won": 0.236,
+    "free_roi": 0.5831,
+    "late_stress_roi": 0.378,
+    "days_held": 3.7,
+    "q": 0.1285,
+    "passes": false,
+    "unranked": {
+     "bets": 97,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy first side at 10%-20%, 1d before end",
+    "early": {
+     "bets": 241,
+     "units": 90,
+     "roi": 0.1546,
+     "low": -0.1465,
+     "high": 0.4557,
+     "win": 0.187,
+     "p": 0.15709
+    },
+    "late": {
+     "bets": 233,
+     "units": 61,
+     "roi": 0.4704,
+     "low": 0.115,
+     "high": 0.8257,
+     "win": 0.236,
+     "p": 0.00474
+    },
+    "paid": 0.15,
+    "won": 0.211,
+    "free_roi": 0.4111,
+    "late_stress_roi": 0.3492,
+    "days_held": 3.7,
+    "q": 0.0703,
+    "passes": false,
+    "unranked": {
+     "bets": 350,
+     "units": 27,
+     "roi": 0.1465,
+     "low": -0.1104,
+     "high": 0.4034,
+     "win": 0.194,
+     "p": 0.13192
+    }
+   },
+   {
+    "label": "buy first side at 10%-20%, 7d before end",
+    "early": {
+     "bets": 301,
+     "units": 94,
+     "roi": 0.1459,
+     "low": -0.1352,
+     "high": 0.427,
+     "win": 0.186,
+     "p": 0.15453
+    },
+    "late": {
+     "bets": 189,
+     "units": 55,
+     "roi": 0.4277,
+     "low": 0.0666,
+     "high": 0.7889,
+     "win": 0.243,
+     "p": 0.01014
+    },
+    "paid": 0.153,
+    "won": 0.208,
+    "free_roi": 0.3452,
+    "late_stress_roi": 0.3122,
+    "days_held": 8.6,
+    "q": 0.1089,
+    "passes": false,
+    "unranked": {
+     "bets": 177,
+     "units": 29,
+     "roi": -0.1363,
+     "low": -0.4543,
+     "high": 0.1817,
+     "win": 0.147,
+     "p": 0.79964
+    }
+   },
+   {
+    "label": "buy first side at 20%-35%, 7d before end",
+    "early": {
+     "bets": 470,
+     "units": 96,
+     "roi": 0.139,
+     "low": -0.0083,
+     "high": 0.2864,
+     "win": 0.334,
+     "p": 0.03219
+    },
+    "late": {
+     "bets": 362,
+     "units": 62,
+     "roi": 0.2634,
+     "low": 0.0641,
+     "high": 0.4628,
+     "win": 0.376,
+     "p": 0.00479
+    },
+    "paid": 0.281,
+    "won": 0.352,
+    "free_roi": 0.2467,
+    "late_stress_roi": 0.2021,
+    "days_held": 6.8,
+    "q": 0.0703,
+    "passes": false,
+    "unranked": {
+     "bets": 418,
+     "units": 28,
+     "roi": -0.1019,
+     "low": -0.2725,
+     "high": 0.0687,
+     "win": 0.258,
+     "p": 0.87913
+    }
+   },
+   {
+    "label": "buy first side at 1%-5%, 30d before end",
+    "early": {
+     "bets": 452,
+     "units": 77,
+     "roi": -0.62,
+     "low": -0.928,
+     "high": -0.3121,
+     "win": 0.013,
+     "p": 0.99996
+    },
+    "late": {
+     "bets": 204,
+     "units": 40,
+     "roi": 0.2528,
+     "low": -0.6983,
+     "high": 1.2039,
+     "win": 0.039,
+     "p": 0.30119
+    },
+    "paid": 0.025,
+    "won": 0.021,
+    "free_roi": 0.0146,
+    "late_stress_roi": -0.0908,
+    "days_held": 31.1,
+    "q": 0.7796,
+    "passes": false,
+    "unranked": {
+     "bets": 63,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy first side at 20%-35%, 1d before end",
+    "early": {
+     "bets": 372,
+     "units": 97,
+     "roi": 0.0566,
+     "low": -0.1189,
+     "high": 0.2321,
+     "win": 0.304,
+     "p": 0.26372
+    },
+    "late": {
+     "bets": 522,
+     "units": 64,
+     "roi": 0.2052,
+     "low": 0.026,
+     "high": 0.3843,
+     "win": 0.358,
+     "p": 0.01238
+    },
+    "paid": 0.279,
+    "won": 0.336,
+    "free_roi": 0.1945,
+    "late_stress_roi": 0.1418,
+    "days_held": 1.9,
+    "q": 0.1089,
+    "passes": false,
+    "unranked": {
+     "bets": 706,
+     "units": 27,
+     "roi": 0.0136,
+     "low": -0.1025,
+     "high": 0.1298,
+     "win": 0.29,
+     "p": 0.40896
+    }
+   },
+   {
+    "label": "buy first side at 20%-35%, 30d before end",
+    "early": {
+     "bets": 177,
+     "units": 65,
+     "roi": -0.0353,
+     "low": -0.3475,
+     "high": 0.2769,
+     "win": 0.271,
+     "p": 0.58771
+    },
+    "late": {
+     "bets": 157,
+     "units": 42,
+     "roi": 0.2051,
+     "low": -0.0667,
+     "high": 0.4769,
+     "win": 0.344,
+     "p": 0.06957
+    },
+    "paid": 0.272,
+    "won": 0.305,
+    "free_roi": 0.124,
+    "late_stress_roi": 0.1363,
+    "days_held": 31.7,
+    "q": 0.2355,
+    "passes": false,
+    "unranked": {
+     "bets": 58,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy other side at 10%-20%, 7d before end",
+    "early": {
+     "bets": 85,
+     "roi": null,
+     "p": null
+    },
+    "late": {
+     "bets": 103,
+     "units": 46,
+     "roi": 0.1893,
+     "low": -0.2967,
+     "high": 0.6754,
+     "win": 0.194,
+     "p": 0.22261
+    },
+    "paid": 0.155,
+    "won": 0.186,
+    "free_roi": 0.2296,
+    "late_stress_roi": 0.1009,
+    "days_held": 9.1,
+    "q": 0.6704,
+    "passes": false,
+    "unranked": {
+     "bets": 66,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy first side at 1%-5%, 7d before end",
+    "early": {
+     "bets": 663,
+     "units": 99,
+     "roi": -0.36,
+     "low": -0.6783,
+     "high": -0.0416,
+     "win": 0.026,
+     "p": 0.98667
+    },
+    "late": {
+     "bets": 217,
+     "units": 49,
+     "roi": 0.1333,
+     "low": -0.6266,
+     "high": 0.8931,
+     "win": 0.041,
+     "p": 0.36551
+    },
+    "paid": 0.025,
+    "won": 0.03,
+    "free_roi": 0.1036,
+    "late_stress_roi": -0.1494,
+    "days_held": 9.7,
+    "q": 0.8935,
+    "passes": false,
+    "unranked": {
+     "bets": 106,
+     "units": 23,
+     "roi": -0.8428,
+     "low": -1.1525,
+     "high": -0.5331,
+     "win": 0.009,
+     "p": 1.0
+    }
+   },
+   {
+    "label": "buy other side at 20%-35%, 1d before end",
+    "early": {
+     "bets": 301,
+     "units": 93,
+     "roi": 0.085,
+     "low": -0.0998,
+     "high": 0.2698,
+     "win": 0.312,
+     "p": 0.18373
+    },
+    "late": {
+     "bets": 471,
+     "units": 64,
+     "roi": 0.1324,
+     "low": -0.0222,
+     "high": 0.287,
+     "win": 0.342,
+     "p": 0.04665
+    },
+    "paid": 0.281,
+    "won": 0.33,
+    "free_roi": 0.166,
+    "late_stress_roi": 0.0761,
+    "days_held": 2.2,
+    "q": 0.2346,
+    "passes": false,
+    "unranked": {
+     "bets": 252,
+     "units": 29,
+     "roi": 0.2163,
+     "low": 0.0058,
+     "high": 0.4267,
+     "win": 0.357,
+     "p": 0.022
+    }
+   },
+   {
+    "label": "buy first side at 10%-20%, 30d before end",
+    "early": {
+     "bets": 214,
+     "units": 63,
+     "roi": 0.1289,
+     "low": -0.2082,
+     "high": 0.466,
+     "win": 0.173,
+     "p": 0.22678
+    },
+    "late": {
+     "bets": 117,
+     "units": 37,
+     "roi": 0.1234,
+     "low": -0.2963,
+     "high": 0.5432,
+     "win": 0.179,
+     "p": 0.28217
+    },
+    "paid": 0.15,
+    "won": 0.175,
+    "free_roi": 0.2148,
+    "late_stress_roi": 0.0315,
+    "days_held": 28.7,
+    "q": 0.776,
+    "passes": false,
+    "unranked": {
+     "bets": 47,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy other side at 35%-50%, 7d before end",
+    "early": {
+     "bets": 564,
+     "units": 93,
+     "roi": 0.0817,
+     "low": -0.0283,
+     "high": 0.1917,
+     "win": 0.484,
+     "p": 0.07274
+    },
+    "late": {
+     "bets": 656,
+     "units": 64,
+     "roi": 0.0788,
+     "low": -0.0227,
+     "high": 0.1803,
+     "win": 0.491,
+     "p": 0.06398
+    },
+    "paid": 0.439,
+    "won": 0.488,
+    "free_roi": 0.113,
+    "late_stress_roi": 0.0414,
+    "days_held": 6.5,
+    "q": 0.2346,
+    "passes": false,
+    "unranked": {
+     "bets": 694,
+     "units": 29,
+     "roi": -0.043,
+     "low": -0.124,
+     "high": 0.038,
+     "win": 0.461,
+     "p": 0.85099
+    }
+   },
+   {
+    "label": "buy other side at 20%-35%, 7d before end",
+    "early": {
+     "bets": 257,
+     "units": 84,
+     "roi": -0.0017,
+     "low": -0.2354,
+     "high": 0.2321,
+     "win": 0.288,
+     "p": 0.50553
+    },
+    "late": {
+     "bets": 332,
+     "units": 61,
+     "roi": 0.066,
+     "low": -0.108,
+     "high": 0.2401,
+     "win": 0.316,
+     "p": 0.22853
+    },
+    "paid": 0.285,
+    "won": 0.304,
+    "free_roi": 0.086,
+    "late_stress_roi": 0.0147,
+    "days_held": 7.9,
+    "q": 0.6704,
+    "passes": false,
+    "unranked": {
+     "bets": 167,
+     "units": 25,
+     "roi": 0.0357,
+     "low": -0.2074,
+     "high": 0.2787,
+     "win": 0.317,
+     "p": 0.38675
+    }
+   },
+   {
+    "label": "buy first side at 35%-50%, 1d before end",
+    "early": {
+     "bets": 427,
+     "units": 96,
+     "roi": 0.0262,
+     "low": -0.0749,
+     "high": 0.1273,
+     "win": 0.464,
+     "p": 0.30554
+    },
+    "late": {
+     "bets": 1066,
+     "units": 64,
+     "roi": 0.0655,
+     "low": -0.0018,
+     "high": 0.1328,
+     "win": 0.487,
+     "p": 0.02822
+    },
+    "paid": 0.441,
+    "won": 0.48,
+    "free_roi": 0.0892,
+    "late_stress_roi": 0.0289,
+    "days_held": 1.6,
+    "q": 0.1774,
+    "passes": false,
+    "unranked": {
+     "bets": 1317,
+     "units": 31,
+     "roi": 0.0065,
+     "low": -0.0501,
+     "high": 0.0631,
+     "win": 0.484,
+     "p": 0.41038
+    }
+   },
+   {
+    "label": "buy other side at 50%-65%, 30d before end",
+    "early": {
+     "bets": 117,
+     "units": 48,
+     "roi": 0.0474,
+     "low": -0.1034,
+     "high": 0.1983,
+     "win": 0.615,
+     "p": 0.26883
+    },
+    "late": {
+     "bets": 113,
+     "units": 33,
+     "roi": 0.0162,
+     "low": -0.136,
+     "high": 0.1684,
+     "win": 0.602,
+     "p": 0.41744
+    },
+    "paid": 0.58,
+    "won": 0.609,
+    "free_roi": 0.0536,
+    "late_stress_roi": -0.0141,
+    "days_held": 29.4,
+    "q": 0.9599,
+    "passes": false,
+    "unranked": {
+     "bets": 69,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy first side at 35%-50%, 7d before end",
+    "early": {
+     "bets": 685,
+     "units": 93,
+     "roi": 0.0225,
+     "low": -0.0611,
+     "high": 0.1061,
+     "win": 0.453,
+     "p": 0.2988
+    },
+    "late": {
+     "bets": 717,
+     "units": 64,
+     "roi": 0.0072,
+     "low": -0.081,
+     "high": 0.0955,
+     "win": 0.456,
+     "p": 0.43632
+    },
+    "paid": 0.435,
+    "won": 0.454,
+    "free_roi": 0.0463,
+    "late_stress_roi": -0.0263,
+    "days_held": 5.8,
+    "q": 0.9599,
+    "passes": false,
+    "unranked": {
+     "bets": 828,
+     "units": 31,
+     "roi": -0.1069,
+     "low": -0.1862,
+     "high": -0.0276,
+     "win": 0.421,
+     "p": 0.99589
+    }
+   },
+   {
+    "label": "buy first side at 50%-65%, 30d before end",
+    "early": {
+     "bets": 102,
+     "units": 53,
+     "roi": -0.1394,
+     "low": -0.3033,
+     "high": 0.0246,
+     "win": 0.51,
+     "p": 0.95216
+    },
+    "late": {
+     "bets": 110,
+     "units": 35,
+     "roi": -0.0085,
+     "low": -0.1941,
+     "high": 0.1771,
+     "win": 0.582,
+     "p": 0.5359
+    },
+    "paid": 0.578,
+    "won": 0.547,
+    "free_roi": -0.0516,
+    "late_stress_roi": -0.0383,
+    "days_held": 33.5,
+    "q": 1.0,
+    "passes": false,
+    "unranked": {
+     "bets": 29,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy other side at 95%-99%, 7d before end",
+    "early": {
+     "bets": 657,
+     "units": 98,
+     "roi": -0.012,
+     "low": -0.0243,
+     "high": 0.0002,
+     "win": 0.944,
+     "p": 0.97259
+    },
+    "late": {
+     "bets": 217,
+     "units": 49,
+     "roi": -0.0267,
+     "low": -0.053,
+     "high": -0.0004,
+     "win": 0.931,
+     "p": 0.97685
+    },
+    "paid": 0.976,
+    "won": 0.97,
+    "free_roi": -0.0056,
+    "late_stress_roi": -0.0375,
+    "days_held": 9.7,
+    "q": 1.0,
+    "passes": false,
+    "unranked": {
+     "bets": 91,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy other side at 95%-99%, 30d before end",
+    "early": {
+     "bets": 440,
+     "units": 77,
+     "roi": 0.0012,
+     "low": -0.0101,
+     "high": 0.0125,
+     "win": 0.961,
+     "p": 0.416
+    },
+    "late": {
+     "bets": 202,
+     "units": 40,
+     "roi": -0.0267,
+     "low": -0.054,
+     "high": 0.0007,
+     "win": 0.946,
+     "p": 0.97188
+    },
+    "paid": 0.976,
+    "won": 0.978,
+    "free_roi": 0.0027,
+    "late_stress_roi": -0.0373,
+    "days_held": 31.1,
+    "q": 1.0,
+    "passes": false,
+    "unranked": {
+     "bets": 62,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy other side at 35%-50%, 1d before end",
+    "early": {
+     "bets": 548,
+     "units": 94,
+     "roi": 0.0137,
+     "low": -0.0778,
+     "high": 0.1052,
+     "win": 0.467,
+     "p": 0.3845
+    },
+    "late": {
+     "bets": 1042,
+     "units": 65,
+     "roi": -0.0319,
+     "low": -0.1048,
+     "high": 0.0409,
+     "win": 0.443,
+     "p": 0.80467
+    },
+    "paid": 0.446,
+    "won": 0.452,
+    "free_roi": 0.0147,
+    "late_stress_roi": -0.0656,
+    "days_held": 2.1,
+    "q": 1.0,
+    "passes": false,
+    "unranked": {
+     "bets": 1284,
+     "units": 31,
+     "roi": -0.0578,
+     "low": -0.1153,
+     "high": -0.0003,
+     "win": 0.457,
+     "p": 0.97563
+    }
+   },
+   {
+    "label": "buy first side at 50%-65%, 1d before end",
+    "early": {
+     "bets": 472,
+     "units": 93,
+     "roi": -0.07,
+     "low": -0.1498,
+     "high": 0.0099,
+     "win": 0.523,
+     "p": 0.95708
+    },
+    "late": {
+     "bets": 1024,
+     "units": 65,
+     "roi": -0.0375,
+     "low": -0.094,
+     "high": 0.019,
+     "win": 0.556,
+     "p": 0.90345
+    },
+    "paid": 0.559,
+    "won": 0.545,
+    "free_roi": -0.0229,
+    "late_stress_roi": -0.0632,
+    "days_held": 2.1,
+    "q": 1.0,
+    "passes": false,
+    "unranked": {
+     "bets": 967,
+     "units": 29,
+     "roi": -0.0408,
+     "low": -0.0991,
+     "high": 0.0176,
+     "win": 0.534,
+     "p": 0.91443
+    }
+   },
+   {
+    "label": "buy other side at 35%-50%, 30d before end",
+    "early": {
+     "bets": 110,
+     "units": 55,
+     "roi": 0.2216,
+     "low": 0.0059,
+     "high": 0.4372,
+     "win": 0.536,
+     "p": 0.02202
+    },
+    "late": {
+     "bets": 109,
+     "units": 34,
+     "roi": -0.0504,
+     "low": -0.3259,
+     "high": 0.225,
+     "win": 0.431,
+     "p": 0.64014
+    },
+    "paid": 0.431,
+    "won": 0.484,
+    "free_roi": 0.1151,
+    "late_stress_roi": -0.0886,
+    "days_held": 33.5,
+    "q": 1.0,
+    "passes": false,
+    "unranked": {
+     "bets": 33,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy other side at 95%-99%, 1d before end",
+    "early": {
+     "bets": 640,
+     "units": 119,
+     "roi": -0.0067,
+     "low": -0.0189,
+     "high": 0.0055,
+     "win": 0.936,
+     "p": 0.85806
+    },
+    "late": {
+     "bets": 188,
+     "units": 53,
+     "roi": -0.0561,
+     "low": -0.0947,
+     "high": -0.0176,
+     "win": 0.926,
+     "p": 0.99784
+    },
+    "paid": 0.976,
+    "won": 0.969,
+    "free_roi": -0.0077,
+    "late_stress_roi": -0.0664,
+    "days_held": 4.8,
+    "q": 1.0,
+    "passes": false,
+    "unranked": {
+     "bets": 344,
+     "units": 30,
+     "roi": -0.0296,
+     "low": -0.0517,
+     "high": -0.0076,
+     "win": 0.924,
+     "p": 0.99579
+    }
+   },
+   {
+    "label": "buy other side at 80%-90%, 30d before end",
+    "early": {
+     "bets": 211,
+     "units": 62,
+     "roi": -0.0275,
+     "low": -0.0853,
+     "high": 0.0303,
+     "win": 0.839,
+     "p": 0.82435
+    },
+    "late": {
+     "bets": 114,
+     "units": 38,
+     "roi": -0.0567,
+     "low": -0.1347,
+     "high": 0.0213,
+     "win": 0.816,
+     "p": 0.92305
+    },
+    "paid": 0.854,
+    "won": 0.831,
+    "free_roi": -0.0258,
+    "late_stress_roi": -0.0725,
+    "days_held": 28.8,
+    "q": 1.0,
+    "passes": false,
+    "unranked": {
+     "bets": 44,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy first side at 65%-80%, 7d before end",
+    "early": {
+     "bets": 265,
+     "units": 86,
+     "roi": -0.016,
+     "low": -0.1048,
+     "high": 0.0727,
+     "win": 0.717,
+     "p": 0.63839
+    },
+    "late": {
+     "bets": 325,
+     "units": 61,
+     "roi": -0.0624,
+     "low": -0.1337,
+     "high": 0.0089,
+     "win": 0.686,
+     "p": 0.95689
+    },
+    "paid": 0.719,
+    "won": 0.7,
+    "free_roi": -0.0245,
+    "late_stress_roi": -0.0813,
+    "days_held": 7.9,
+    "q": 1.0,
+    "passes": false,
+    "unranked": {
+     "bets": 164,
+     "units": 25,
+     "roi": -0.0731,
+     "low": -0.176,
+     "high": 0.0297,
+     "win": 0.683,
+     "p": 0.91827
+    }
+   },
+   {
+    "label": "buy other side at 90%-95%, 7d before end",
+    "early": {
+     "bets": 242,
+     "units": 81,
+     "roi": -0.0025,
+     "low": -0.0369,
+     "high": 0.0319,
+     "win": 0.938,
+     "p": 0.55569
+    },
+    "late": {
+     "bets": 137,
+     "units": 49,
+     "roi": -0.0664,
+     "low": -0.1235,
+     "high": -0.0093,
+     "win": 0.876,
+     "p": 0.98866
+    },
+    "paid": 0.929,
+    "won": 0.916,
+    "free_roi": -0.0149,
+    "late_stress_roi": -0.0789,
+    "days_held": 11.6,
+    "q": 1.0,
+    "passes": false,
+    "unranked": {
+     "bets": 94,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy other side at 50%-65%, 7d before end",
+    "early": {
+     "bets": 634,
+     "units": 91,
+     "roi": -0.054,
+     "low": -0.1195,
+     "high": 0.0114,
+     "win": 0.554,
+     "p": 0.94714
+    },
+    "late": {
+     "bets": 677,
+     "units": 64,
+     "roi": -0.0699,
+     "low": -0.1402,
+     "high": 0.0005,
+     "win": 0.544,
+     "p": 0.97424
+    },
+    "paid": 0.572,
+    "won": 0.548,
+    "free_roi": -0.0401,
+    "late_stress_roi": -0.0943,
+    "days_held": 5.8,
+    "q": 1.0,
+    "passes": false,
+    "unranked": {
+     "bets": 682,
+     "units": 30,
+     "roi": 0.0191,
+     "low": -0.0467,
+     "high": 0.085,
+     "win": 0.589,
+     "p": 0.28449
+    }
+   },
+   {
+    "label": "buy first side at 80%-90%, 7d before end",
+    "early": {
+     "bets": 78,
+     "roi": null,
+     "p": null
+    },
+    "late": {
+     "bets": 102,
+     "units": 47,
+     "roi": -0.0701,
+     "low": -0.1611,
+     "high": 0.021,
+     "win": 0.804,
+     "p": 0.9343
+    },
+    "paid": 0.85,
+    "won": 0.817,
+    "free_roi": -0.0395,
+    "late_stress_roi": -0.0838,
+    "days_held": 9.0,
+    "q": 1.0,
+    "passes": false,
+    "unranked": {
+     "bets": 65,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy other side at 90%-95%, 1d before end",
+    "early": {
+     "bets": 291,
+     "units": 93,
+     "roi": -0.0639,
+     "low": -0.1073,
+     "high": -0.0205,
+     "win": 0.88,
+     "p": 0.99805
+    },
+    "late": {
+     "bets": 124,
+     "units": 48,
+     "roi": -0.0892,
+     "low": -0.1737,
+     "high": -0.0046,
+     "win": 0.855,
+     "p": 0.98065
+    },
+    "paid": 0.929,
+    "won": 0.872,
+    "free_roi": -0.0611,
+    "late_stress_roi": -0.1009,
+    "days_held": 7.7,
+    "q": 1.0,
+    "passes": false,
+    "unranked": {
+     "bets": 199,
+     "units": 28,
+     "roi": -0.0842,
+     "low": -0.135,
+     "high": -0.0335,
+     "win": 0.859,
+     "p": 0.99943
+    }
+   },
+   {
+    "label": "buy first side at 65%-80%, 1d before end",
+    "early": {
+     "bets": 306,
+     "units": 94,
+     "roi": -0.0533,
+     "low": -0.125,
+     "high": 0.0184,
+     "win": 0.696,
+     "p": 0.92728
+    },
+    "late": {
+     "bets": 468,
+     "units": 64,
+     "roi": -0.1039,
+     "low": -0.1702,
+     "high": -0.0377,
+     "win": 0.66,
+     "p": 0.99895
+    },
+    "paid": 0.722,
+    "won": 0.674,
+    "free_roi": -0.0674,
+    "late_stress_roi": -0.122,
+    "days_held": 2.2,
+    "q": 1.0,
+    "passes": false,
+    "unranked": {
+     "bets": 251,
+     "units": 29,
+     "roi": -0.1191,
+     "low": -0.2024,
+     "high": -0.0357,
+     "win": 0.649,
+     "p": 0.99744
+    }
+   },
+   {
+    "label": "buy other side at 50%-65%, 1d before end",
+    "early": {
+     "bets": 361,
+     "units": 94,
+     "roi": -0.0406,
+     "low": -0.1285,
+     "high": 0.0473,
+     "win": 0.56,
+     "p": 0.81754
+    },
+    "late": {
+     "bets": 1052,
+     "units": 64,
+     "roi": -0.1054,
+     "low": -0.1593,
+     "high": -0.0515,
+     "win": 0.517,
+     "p": 0.99994
+    },
+    "paid": 0.565,
+    "won": 0.528,
+    "free_roi": -0.0646,
+    "late_stress_roi": -0.1291,
+    "days_held": 1.6,
+    "q": 1.0,
+    "passes": false,
+    "unranked": {
+     "bets": 1003,
+     "units": 30,
+     "roi": -0.0345,
+     "low": -0.0896,
+     "high": 0.0207,
+     "win": 0.547,
+     "p": 0.88973
+    }
+   },
+   {
+    "label": "buy other side at 65%-80%, 30d before end",
+    "early": {
+     "bets": 187,
+     "units": 67,
+     "roi": -0.0264,
+     "low": -0.1398,
+     "high": 0.087,
+     "win": 0.722,
+     "p": 0.67589
+    },
+    "late": {
+     "bets": 158,
+     "units": 42,
+     "roi": -0.1074,
+     "low": -0.2138,
+     "high": -0.0011,
+     "win": 0.665,
+     "p": 0.97615
+    },
+    "paid": 0.732,
+    "won": 0.696,
+    "free_roi": -0.0492,
+    "late_stress_roi": -0.1276,
+    "days_held": 31.7,
+    "q": 1.0,
+    "passes": false,
+    "unranked": {
+     "bets": 63,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy other side at 80%-90%, 1d before end",
+    "early": {
+     "bets": 246,
+     "units": 93,
+     "roi": -0.0674,
+     "low": -0.1233,
+     "high": -0.0115,
+     "win": 0.805,
+     "p": 0.99098
+    },
+    "late": {
+     "bets": 234,
+     "units": 61,
+     "roi": -0.1126,
+     "low": -0.1788,
+     "high": -0.0465,
+     "win": 0.765,
+     "p": 0.99958
+    },
+    "paid": 0.851,
+    "won": 0.785,
+    "free_roi": -0.0776,
+    "late_stress_roi": -0.127,
+    "days_held": 3.7,
+    "q": 1.0,
+    "passes": false,
+    "unranked": {
+     "bets": 353,
+     "units": 27,
+     "roi": -0.0479,
+     "low": -0.0969,
+     "high": 0.0011,
+     "win": 0.822,
+     "p": 0.97244
+    }
+   },
+   {
+    "label": "buy first side at 50%-65%, 7d before end",
+    "early": {
+     "bets": 502,
+     "units": 90,
+     "roi": -0.108,
+     "low": -0.2028,
+     "high": -0.0132,
+     "win": 0.518,
+     "p": 0.98719
+    },
+    "late": {
+     "bets": 616,
+     "units": 64,
+     "roi": -0.1138,
+     "low": -0.1908,
+     "high": -0.0368,
+     "win": 0.518,
+     "p": 0.99811
+    },
+    "paid": 0.569,
+    "won": 0.518,
+    "free_roi": -0.09,
+    "late_stress_roi": -0.1373,
+    "days_held": 6.4,
+    "q": 1.0,
+    "passes": false,
+    "unranked": {
+     "bets": 543,
+     "units": 28,
+     "roi": -0.0181,
+     "low": -0.0939,
+     "high": 0.0577,
+     "win": 0.56,
+     "p": 0.6803
+    }
+   },
+   {
+    "label": "buy first side at 80%-90%, 1d before end",
+    "early": {
+     "bets": 138,
+     "units": 66,
+     "roi": -0.1012,
+     "low": -0.1901,
+     "high": -0.0124,
+     "win": 0.775,
+     "p": 0.98722
+    },
+    "late": {
+     "bets": 149,
+     "units": 55,
+     "roi": -0.1143,
+     "low": -0.2014,
+     "high": -0.0271,
+     "win": 0.765,
+     "p": 0.99492
+    },
+    "paid": 0.852,
+    "won": 0.77,
+    "free_roi": -0.0959,
+    "late_stress_roi": -0.1277,
+    "days_held": 3.7,
+    "q": 1.0,
+    "passes": false,
+    "unranked": {
+     "bets": 94,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy other side at 80%-90%, 7d before end",
+    "early": {
+     "bets": 296,
+     "units": 91,
+     "roi": -0.0458,
+     "low": -0.0976,
+     "high": 0.0061,
+     "win": 0.821,
+     "p": 0.95816
+    },
+    "late": {
+     "bets": 190,
+     "units": 55,
+     "roi": -0.1185,
+     "low": -0.1888,
+     "high": -0.0483,
+     "win": 0.763,
+     "p": 0.99953
+    },
+    "paid": 0.851,
+    "won": 0.798,
+    "free_roi": -0.0626,
+    "late_stress_roi": -0.1329,
+    "days_held": 8.5,
+    "q": 1.0,
+    "passes": false,
+    "unranked": {
+     "bets": 171,
+     "units": 29,
+     "roi": 0.0135,
+     "low": -0.0452,
+     "high": 0.0723,
+     "win": 0.871,
+     "p": 0.32578
+    }
+   },
+   {
+    "label": "buy other side at 65%-80%, 1d before end",
+    "early": {
+     "bets": 361,
+     "units": 97,
+     "roi": -0.0472,
+     "low": -0.1185,
+     "high": 0.0241,
+     "win": 0.706,
+     "p": 0.9029
+    },
+    "late": {
+     "bets": 511,
+     "units": 64,
+     "roi": -0.1304,
+     "low": -0.2008,
+     "high": -0.0599,
+     "win": 0.64,
+     "p": 0.99986
+    },
+    "paid": 0.724,
+    "won": 0.667,
+    "free_roi": -0.0804,
+    "late_stress_roi": -0.1485,
+    "days_held": 1.9,
+    "q": 1.0,
+    "passes": false,
+    "unranked": {
+     "bets": 705,
+     "units": 27,
+     "roi": -0.0487,
+     "low": -0.0937,
+     "high": -0.0036,
+     "win": 0.705,
+     "p": 0.98289
+    }
+   },
+   {
+    "label": "buy first side at 35%-50%, 30d before end",
+    "early": {
+     "bets": 128,
+     "units": 52,
+     "roi": -0.1502,
+     "low": -0.3536,
+     "high": 0.0532,
+     "win": 0.359,
+     "p": 0.92606
+    },
+    "late": {
+     "bets": 113,
+     "units": 32,
+     "roi": -0.1308,
+     "low": -0.336,
+     "high": 0.0744,
+     "win": 0.381,
+     "p": 0.89431
+    },
+    "paid": 0.426,
+    "won": 0.369,
+    "free_roi": -0.1169,
+    "late_stress_roi": -0.1665,
+    "days_held": 29.4,
+    "q": 1.0,
+    "passes": false,
+    "unranked": {
+     "bets": 72,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy other side at 65%-80%, 7d before end",
+    "early": {
+     "bets": 470,
+     "units": 101,
+     "roi": -0.0882,
+     "low": -0.1451,
+     "high": -0.0312,
+     "win": 0.67,
+     "p": 0.99879
+    },
+    "late": {
+     "bets": 357,
+     "units": 62,
+     "roi": -0.1587,
+     "low": -0.2385,
+     "high": -0.079,
+     "win": 0.625,
+     "p": 0.99995
+    },
+    "paid": 0.723,
+    "won": 0.651,
+    "free_roi": -0.1037,
+    "late_stress_roi": -0.1748,
+    "days_held": 6.8,
+    "q": 1.0,
+    "passes": false,
+    "unranked": {
+     "bets": 419,
+     "units": 28,
+     "roi": 0.0023,
+     "low": -0.0622,
+     "high": 0.0669,
+     "win": 0.742,
+     "p": 0.47155
+    }
+   },
+   {
+    "label": "buy other side at 90%-95%, 30d before end",
+    "early": {
+     "bets": 195,
+     "units": 62,
+     "roi": -0.0039,
+     "low": -0.0423,
+     "high": 0.0344,
+     "win": 0.933,
+     "p": 0.57965
+    },
+    "late": {
+     "bets": 110,
+     "units": 36,
+     "roi": -0.1667,
+     "low": -0.2522,
+     "high": -0.0812,
+     "win": 0.782,
+     "p": 0.99993
+    },
+    "paid": 0.927,
+    "won": 0.879,
+    "free_roi": -0.0523,
+    "late_stress_roi": -0.1778,
+    "days_held": 29.7,
+    "q": 1.0,
+    "passes": false,
+    "unranked": {
+     "bets": 31,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy first side at 90%-95%, 1d before end",
+    "early": {
+     "bets": 93,
+     "roi": null,
+     "p": null
+    },
+    "late": {
+     "bets": 40,
+     "roi": null,
+     "p": null
+    },
+    "paid": 0.926,
+    "won": 0.917,
+    "free_roi": -0.0091,
+    "late_stress_roi": -0.1789,
+    "days_held": 4.7,
+    "q": null,
+    "passes": false,
+    "unranked": {
+     "bets": 46,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy first side at 95%-99%, 1d before end",
+    "early": {
+     "bets": 142,
+     "units": 70,
+     "roi": 0.0024,
+     "low": -0.0175,
+     "high": 0.0222,
+     "win": 0.937,
+     "p": 0.40767
+    },
+    "late": {
+     "bets": 47,
+     "roi": null,
+     "p": null
+    },
+    "paid": 0.974,
+    "won": 0.968,
+    "free_roi": -0.0063,
+    "late_stress_roi": -0.0834,
+    "days_held": 5.3,
+    "q": null,
+    "passes": false,
+    "unranked": {
+     "bets": 61,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy other side at 1%-5%, 1d before end",
+    "early": {
+     "bets": 142,
+     "units": 70,
+     "roi": -0.6319,
+     "low": -1.1433,
+     "high": -0.1206,
+     "win": 0.014,
+     "p": 0.99228
+    },
+    "late": {
+     "bets": 47,
+     "roi": null,
+     "p": null
+    },
+    "paid": 0.026,
+    "won": 0.032,
+    "free_roi": 0.2363,
+    "late_stress_roi": 0.7357,
+    "days_held": 5.3,
+    "q": null,
+    "passes": false,
+    "unranked": {
+     "bets": 61,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy other side at 5%-10%, 1d before end",
+    "early": {
+     "bets": 106,
+     "units": 62,
+     "roi": -0.5536,
+     "low": -0.9382,
+     "high": -0.1689,
+     "win": 0.047,
+     "p": 0.9976
+    },
+    "late": {
+     "bets": 40,
+     "roi": null,
+     "p": null
+    },
+    "paid": 0.077,
+    "won": 0.096,
+    "free_roi": 0.2122,
+    "late_stress_roi": 1.3292,
+    "days_held": 4.7,
+    "q": null,
+    "passes": false,
+    "unranked": {
+     "bets": 49,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy first side at 90%-95%, 7d before end",
+    "early": {
+     "bets": 64,
+     "roi": null,
+     "p": null
+    },
+    "late": {
+     "bets": 26,
+     "roi": null,
+     "p": null
+    },
+    "paid": 0.926,
+    "won": 0.911,
+    "free_roi": -0.0172,
+    "late_stress_roi": -0.1073,
+    "days_held": 7.6,
+    "q": null,
+    "passes": false,
+    "unranked": {
+     "bets": 22,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy first side at 95%-99%, 7d before end",
+    "early": {
+     "bets": 106,
+     "units": 58,
+     "roi": 0.017,
+     "low": 0.0146,
+     "high": 0.0193,
+     "win": 0.972,
+     "p": 0.0
+    },
+    "late": {
+     "bets": 26,
+     "roi": null,
+     "p": null
+    },
+    "paid": 0.973,
+    "won": 0.977,
+    "free_roi": 0.0042,
+    "late_stress_roi": -0.1099,
+    "days_held": 6.2,
+    "q": null,
+    "passes": false,
+    "unranked": {
+     "bets": 18,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy other side at 1%-5%, 7d before end",
+    "early": {
+     "bets": 106,
+     "units": 58,
+     "roi": -1.0,
+     "low": -1.0,
+     "high": -1.0,
+     "win": 0.0,
+     "p": NaN
+    },
+    "late": {
+     "bets": 26,
+     "roi": null,
+     "p": null
+    },
+    "paid": 0.027,
+    "won": 0.023,
+    "free_roi": -0.2815,
+    "late_stress_roi": 1.1272,
+    "days_held": 6.2,
+    "q": null,
+    "passes": false,
+    "unranked": {
+     "bets": 18,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy other side at 5%-10%, 7d before end",
+    "early": {
+     "bets": 67,
+     "roi": null,
+     "p": null
+    },
+    "late": {
+     "bets": 28,
+     "roi": null,
+     "p": null
+    },
+    "paid": 0.075,
+    "won": 0.084,
+    "free_roi": 0.0227,
+    "late_stress_roi": 0.2261,
+    "days_held": 7.4,
+    "q": null,
+    "passes": false,
+    "unranked": {
+     "bets": 22,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy first side at 65%-80%, 30d before end",
+    "early": {
+     "bets": 68,
+     "roi": null,
+     "p": null
+    },
+    "late": {
+     "bets": 76,
+     "roi": null,
+     "p": null
+    },
+    "paid": 0.721,
+    "won": 0.708,
+    "free_roi": -0.0154,
+    "late_stress_roi": -0.0249,
+    "days_held": 32.3,
+    "q": null,
+    "passes": false,
+    "unranked": {
+     "bets": 13,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy first side at 80%-90%, 30d before end",
+    "early": {
+     "bets": 44,
+     "roi": null,
+     "p": null
+    },
+    "late": {
+     "bets": 38,
+     "roi": null,
+     "p": null
+    },
+    "paid": 0.851,
+    "won": 0.805,
+    "free_roi": -0.0519,
+    "late_stress_roi": -0.2508,
+    "days_held": 33.0,
+    "q": null,
+    "passes": false,
+    "unranked": {
+     "bets": 10,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy first side at 90%-95%, 30d before end",
+    "early": {
+     "bets": 41,
+     "roi": null,
+     "p": null
+    },
+    "late": {
+     "bets": 16,
+     "roi": null,
+     "p": null
+    },
+    "paid": 0.926,
+    "won": 0.842,
+    "free_roi": -0.0911,
+    "late_stress_roi": -0.209,
+    "days_held": 29.5,
+    "q": null,
+    "passes": false,
+    "unranked": {
+     "bets": 6,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy first side at 95%-99%, 30d before end",
+    "early": {
+     "bets": 49,
+     "roi": null,
+     "p": null
+    },
+    "late": {
+     "bets": 9,
+     "roi": null,
+     "p": null
+    },
+    "paid": 0.973,
+    "won": 0.983,
+    "free_roi": 0.0099,
+    "late_stress_roi": 0.0032,
+    "days_held": 21.9,
+    "q": null,
+    "passes": false,
+    "unranked": {
+     "bets": 2,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy other side at 1%-5%, 30d before end",
+    "early": {
+     "bets": 49,
+     "roi": null,
+     "p": null
+    },
+    "late": {
+     "bets": 9,
+     "roi": null,
+     "p": null
+    },
+    "paid": 0.027,
+    "won": 0.017,
+    "free_roi": -0.6169,
+    "late_stress_roi": -1.0,
+    "days_held": 21.9,
+    "q": null,
+    "passes": false,
+    "unranked": {
+     "bets": 2,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy other side at 5%-10%, 30d before end",
+    "early": {
+     "bets": 41,
+     "roi": null,
+     "p": null
+    },
+    "late": {
+     "bets": 17,
+     "roi": null,
+     "p": null
+    },
+    "paid": 0.075,
+    "won": 0.172,
+    "free_roi": 1.1837,
+    "late_stress_roi": 1.6759,
+    "days_held": 29.6,
+    "q": null,
+    "passes": false,
+    "unranked": {
+     "bets": 6,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy other side at 10%-20%, 30d before end",
+    "early": {
+     "bets": 46,
+     "roi": null,
+     "p": null
+    },
+    "late": {
+     "bets": 39,
+     "roi": null,
+     "p": null
+    },
+    "paid": 0.152,
+    "won": 0.176,
+    "free_roi": 0.2168,
+    "late_stress_roi": 0.8601,
+    "days_held": 32.9,
+    "q": null,
+    "passes": false,
+    "unranked": {
+     "bets": 10,
+     "roi": null,
+     "p": null
+    }
+   },
+   {
+    "label": "buy other side at 20%-35%, 30d before end",
+    "early": {
+     "bets": 70,
+     "roi": null,
+     "p": null
+    },
+    "late": {
+     "bets": 79,
+     "roi": null,
+     "p": null
+    },
+    "paid": 0.285,
+    "won": 0.315,
+    "free_roi": 0.1198,
+    "late_stress_roi": -0.063,
+    "days_held": 32.2,
+    "q": null,
+    "passes": false,
+    "unranked": {
+     "bets": 13,
+     "roi": null,
+     "p": null
+    }
+   }
+  ],
+  "facts": {
+   "markets_priced": 12228,
+   "events": 8073,
+   "yes_resolved_share": 0.279,
+   "ungated": [
+    {
+     "label": "buy No, Yes at or under 20%, crypto, 1d",
+     "early": {
+      "bets": 206,
+      "units": 74,
+      "roi": -0.0576,
+      "low": -0.1166,
+      "high": 0.0013,
+      "win": 0.888,
+      "p": 0.97237
+     },
+     "late": {
+      "bets": 39,
+      "roi": null,
+      "p": null
+     },
+     "paid": 0.936,
+     "won": 0.886,
+     "free_roi": -0.0559,
+     "late_stress_roi": -0.1211,
+     "days_held": 1.3
+    },
+    {
+     "label": "buy No, Yes at or under 20%, crypto, 7d",
+     "early": {
+      "bets": 183,
+      "units": 31,
+      "roi": -0.0017,
+      "low": -0.044,
+      "high": 0.0407,
+      "win": 0.945,
+      "p": 0.531
+     },
+     "late": {
+      "bets": 71,
+      "roi": null,
+      "p": null
+     },
+     "paid": 0.945,
+     "won": 0.957,
+     "free_roi": 0.0123,
+     "late_stress_roi": -0.0024,
+     "days_held": 7.3
+    },
+    {
+     "label": "buy No, Yes at or under 20%, crypto, 30d",
+     "early": {
+      "bets": 95,
+      "roi": null,
+      "p": null
+     },
+     "late": {
+      "bets": 51,
+      "roi": null,
+      "p": null
+     },
+     "paid": 0.929,
+     "won": 0.925,
+     "free_roi": -0.0067,
+     "late_stress_roi": -0.0179,
+     "days_held": 28.7
+    },
+    {
+     "label": "buy No, Yes at or under 20%, other, 1d",
+     "early": {
+      "bets": 630,
+      "units": 117,
+      "roi": -0.0307,
+      "low": -0.0546,
+      "high": -0.0068,
+      "win": 0.892,
+      "p": 0.99403
+     },
+     "late": {
+      "bets": 168,
+      "units": 44,
+      "roi": -0.0863,
+      "low": -0.159,
+      "high": -0.0135,
+      "win": 0.857,
+      "p": 0.98994
+     },
+     "paid": 0.94,
+     "won": 0.911,
+     "free_roi": -0.0322,
+     "late_stress_roi": -0.0986,
+     "days_held": 5.1
+    },
+    {
+     "label": "buy No, Yes at or under 20%, other, 7d",
+     "early": {
+      "bets": 576,
+      "units": 97,
+      "roi": -0.0197,
+      "low": -0.0411,
+      "high": 0.0016,
+      "win": 0.915,
+      "p": 0.96479
+     },
+     "late": {
+      "bets": 259,
+      "units": 52,
+      "roi": -0.0692,
+      "low": -0.1125,
+      "high": -0.0258,
+      "win": 0.865,
+      "p": 0.99912
+     },
+     "paid": 0.942,
+     "won": 0.92,
+     "free_roi": -0.0247,
+     "late_stress_roi": -0.0816,
+     "days_held": 9.2
+    },
+    {
+     "label": "buy No, Yes at or under 20%, other, 30d",
+     "early": {
+      "bets": 408,
+      "units": 68,
+      "roi": -0.013,
+      "low": -0.0397,
+      "high": 0.0138,
+      "win": 0.922,
+      "p": 0.82859
+     },
+     "late": {
+      "bets": 169,
+      "units": 27,
+      "roi": -0.0954,
+      "low": -0.1518,
+      "high": -0.0389,
+      "win": 0.852,
+      "p": 0.99953
+     },
+     "paid": 0.934,
+     "won": 0.91,
+     "free_roi": -0.0267,
+     "late_stress_roi": -0.1074,
+     "days_held": 29.2
+    },
+    {
+     "label": "buy No, Yes at or under 20%, politics, 1d",
+     "early": {
+      "bets": 283,
+      "units": 76,
+      "roi": -0.01,
+      "low": -0.041,
+      "high": 0.0209,
+      "win": 0.926,
+      "p": 0.73743
+     },
+     "late": {
+      "bets": 55,
+      "roi": null,
+      "p": null
+     },
+     "paid": 0.938,
+     "won": 0.932,
+     "free_roi": -0.0073,
+     "late_stress_roi": -0.0706,
+     "days_held": 20.7
+    },
+    {
+     "label": "buy No, Yes at or under 20%, politics, 7d",
+     "early": {
+      "bets": 268,
+      "units": 76,
+      "roi": 0.0014,
+      "low": -0.0329,
+      "high": 0.0357,
+      "win": 0.929,
+      "p": 0.46786
+     },
+     "late": {
+      "bets": 63,
+      "roi": null,
+      "p": null
+     },
+     "paid": 0.932,
+     "won": 0.924,
+     "free_roi": -0.0091,
+     "late_stress_roi": -0.1224,
+     "days_held": 18.0
+    },
+    {
+     "label": "buy No, Yes at or under 20%, politics, 30d",
+     "early": {
+      "bets": 230,
+      "units": 54,
+      "roi": -0.0023,
+      "low": -0.0312,
+      "high": 0.0267,
+      "win": 0.926,
+      "p": 0.56079
+     },
+     "late": {
+      "bets": 69,
+      "roi": null,
+      "p": null
+     },
+     "paid": 0.939,
+     "won": 0.926,
+     "free_roi": -0.0139,
+     "late_stress_roi": -0.1098,
+     "days_held": 41.4
+    },
+    {
+     "label": "buy No, Yes at or under 20%, sports, 1d",
+     "early": {
+      "bets": 42,
+      "roi": null,
+      "p": null
+     },
+     "late": {
+      "bets": 151,
+      "units": 33,
+      "roi": -0.0538,
+      "low": -0.1093,
+      "high": 0.0017,
+      "win": 0.874,
+      "p": 0.97124
+     },
+     "paid": 0.917,
+     "won": 0.87,
+     "free_roi": -0.0538,
+     "late_stress_roi": -0.0654,
+     "days_held": 3.3
+    },
+    {
+     "label": "buy No, Yes at or under 20%, sports, 7d",
+     "early": {
+      "bets": 67,
+      "roi": null,
+      "p": null
+     },
+     "late": {
+      "bets": 100,
+      "units": 31,
+      "roi": -0.0862,
+      "low": -0.1656,
+      "high": -0.0068,
+      "win": 0.84,
+      "p": 0.98336
+     },
+     "paid": 0.913,
+     "won": 0.88,
+     "free_roi": -0.0378,
+     "late_stress_roi": -0.098,
+     "days_held": 10.9
+    },
+    {
+     "label": "buy No, Yes at or under 20%, sports, 30d",
+     "early": {
+      "bets": 124,
+      "units": 28,
+      "roi": -0.0023,
+      "low": -0.0408,
+      "high": 0.0363,
+      "win": 0.911,
+      "p": 0.5461
+     },
+     "late": {
+      "bets": 138,
+      "units": 24,
+      "roi": -0.0574,
+      "low": -0.1091,
+      "high": -0.0058,
+      "win": 0.877,
+      "p": 0.98538
+     },
+     "paid": 0.919,
+     "won": 0.901,
+     "free_roi": -0.0198,
+     "late_stress_roi": -0.0694,
+     "days_held": 26.1
+    },
+    {
+     "label": "buy either side at 95-99c, 1d",
+     "early": {
+      "bets": 803,
+      "units": 122,
+      "roi": -0.0038,
+      "low": -0.0147,
+      "high": 0.0071,
+      "win": 0.938,
+      "p": 0.75376
+     },
+     "late": {
+      "bets": 237,
+      "units": 56,
+      "roi": -0.0631,
+      "low": -0.1025,
+      "high": -0.0237,
+      "win": 0.911,
+      "p": 0.99915
+     },
+     "paid": 0.975,
+     "won": 0.968,
+     "free_roi": -0.0071,
+     "late_stress_roi": -0.0733,
+     "days_held": 5.2
+    },
+    {
+     "label": "buy either side at 95-99c, 7d",
+     "early": {
+      "bets": 770,
+      "units": 108,
+      "roi": -0.0076,
+      "low": -0.0181,
+      "high": 0.003,
+      "win": 0.948,
+      "p": 0.92021
+     },
+     "late": {
+      "bets": 243,
+      "units": 52,
+      "roi": -0.0345,
+      "low": -0.064,
+      "high": -0.005,
+      "win": 0.926,
+      "p": 0.98915
+     },
+     "paid": 0.975,
+     "won": 0.971,
+     "free_roi": -0.0039,
+     "late_stress_roi": -0.0453,
+     "days_held": 9.4
+    },
+    {
+     "label": "buy either side at 95-99c, 30d",
+     "early": {
+      "bets": 504,
+      "units": 81,
+      "roi": 0.002,
+      "low": -0.0088,
+      "high": 0.0128,
+      "win": 0.96,
+      "p": 0.35843
+     },
+     "late": {
+      "bets": 213,
+      "units": 40,
+      "roi": -0.0243,
+      "low": -0.0505,
+      "high": 0.002,
+      "win": 0.948,
+      "p": 0.96513
+     },
+     "paid": 0.975,
+     "won": 0.979,
+     "free_roi": 0.0045,
+     "late_stress_roi": -0.035,
+     "days_held": 30.7
+    },
+    {
+     "label": "buy Yes on everything, 1d",
+     "early": {
+      "bets": 2579,
+      "units": 139,
+      "roi": -0.0366,
+      "low": -0.1667,
+      "high": 0.0936,
+      "win": 0.349,
+      "p": 0.70909
+     },
+     "late": {
+      "bets": 1356,
+      "units": 64,
+      "roi": 0.203,
+      "low": 0.0189,
+      "high": 0.3872,
+      "win": 0.435,
+      "p": 0.01534
+     },
+     "paid": 0.371,
+     "won": 0.381,
+     "free_roi": 0.183,
+     "late_stress_roi": 0.0952,
+     "days_held": 4.6
+    },
+    {
+     "label": "buy Yes on everything, 7d",
+     "early": {
+      "bets": 1958,
+      "units": 133,
+      "roi": -0.1406,
+      "low": -0.2673,
+      "high": -0.0138,
+      "win": 0.291,
+      "p": 0.98514
+     },
+     "late": {
+      "bets": 1361,
+      "units": 65,
+      "roi": 0.1354,
+      "low": -0.0116,
+      "high": 0.2825,
+      "win": 0.405,
+      "p": 0.03554
+     },
+     "paid": 0.323,
+     "won": 0.338,
+     "free_roi": 0.1031,
+     "late_stress_roi": 0.0355,
+     "days_held": 9.9
+    },
+    {
+     "label": "buy Yes on everything, 30d",
+     "early": {
+      "bets": 1448,
+      "units": 110,
+      "roi": -0.2168,
+      "low": -0.3372,
+      "high": -0.0964,
+      "win": 0.255,
+      "p": 0.99979
+     },
+     "late": {
+      "bets": 824,
+      "units": 58,
+      "roi": 0.3133,
+      "low": 0.053,
+      "high": 0.5736,
+      "win": 0.311,
+      "p": 0.00915
+     },
+     "paid": 0.273,
+     "won": 0.276,
+     "free_roi": 0.1339,
+     "late_stress_roi": 0.1457,
+     "days_held": 31.0
+    },
+    {
+     "label": "buy No on everything, 1d",
+     "early": {
+      "bets": 2579,
+      "units": 139,
+      "roi": -0.0379,
+      "low": -0.083,
+      "high": 0.0072,
+      "win": 0.638,
+      "p": 0.95024
+     },
+     "late": {
+      "bets": 1356,
+      "units": 64,
+      "roi": 0.03,
+      "low": -0.0761,
+      "high": 0.1361,
+      "win": 0.563,
+      "p": 0.28972
+     },
+     "paid": 0.629,
+     "won": 0.619,
+     "free_roi": 0.0307,
+     "late_stress_roi": -0.0257,
+     "days_held": 4.6
+    },
+    {
+     "label": "buy No on everything, 7d",
+     "early": {
+      "bets": 1958,
+      "units": 133,
+      "roi": -0.0811,
+      "low": -0.1195,
+      "high": -0.0428,
+      "win": 0.698,
+      "p": 0.99998
+     },
+     "late": {
+      "bets": 1361,
+      "units": 65,
+      "roi": -0.0527,
+      "low": -0.1152,
+      "high": 0.0097,
+      "win": 0.591,
+      "p": 0.95106
+     },
+     "paid": 0.677,
+     "won": 0.662,
+     "free_roi": -0.0459,
+     "late_stress_roi": -0.0852,
+     "days_held": 9.9
+    },
+    {
+     "label": "buy No on everything, 30d",
+     "early": {
+      "bets": 1448,
+      "units": 110,
+      "roi": -0.013,
+      "low": -0.0727,
+      "high": 0.0467,
+      "win": 0.736,
+      "p": 0.66522
+     },
+     "late": {
+      "bets": 824,
+      "units": 58,
+      "roi": 0.0221,
+      "low": -0.055,
+      "high": 0.0992,
+      "win": 0.686,
+      "p": 0.28709
+     },
+     "paid": 0.727,
+     "won": 0.724,
+     "free_roi": 0.0257,
+     "late_stress_roi": -0.0135,
+     "days_held": 31.0
+    }
+   ],
+   "unranked_sample": {
+    "markets_priced": 5370,
+    "events": 4112,
+    "yes_resolved_share": 0.277,
+    "ungated": [
+     {
+      "label": "buy No, Yes at or under 20%, crypto, 1d",
+      "early": {
+       "bets": 0,
+       "roi": null,
+       "p": null
+      },
+      "late": {
+       "bets": 73,
+       "roi": null,
+       "p": null
+      },
+      "paid": 0.952,
+      "won": 0.945,
+      "free_roi": -0.0059,
+      "late_stress_roi": -0.0288,
+      "days_held": 1.3
+     },
+     {
+      "label": "buy No, Yes at or under 20%, crypto, 7d",
+      "early": {
+       "bets": 0,
+       "roi": null,
+       "p": null
+      },
+      "late": {
+       "bets": 7,
+       "roi": null,
+       "p": null
+      },
+      "paid": 0.891,
+      "won": 1.0,
+      "free_roi": 0.1289,
+      "late_stress_roi": 0.0977,
+      "days_held": 7.4
+     },
+     {
+      "label": "buy No, Yes at or under 20%, other, 1d",
+      "early": {
+       "bets": 0,
+       "roi": null,
+       "p": null
+      },
+      "late": {
+       "bets": 327,
+       "units": 28,
+       "roi": -0.0471,
+       "low": -0.0836,
+       "high": -0.0107,
+       "win": 0.875,
+       "p": 0.99438
+      },
+      "paid": 0.925,
+      "won": 0.893,
+      "free_roi": -0.0364,
+      "late_stress_roi": -0.0602,
+      "days_held": 2.3
+     },
+     {
+      "label": "buy No, Yes at or under 20%, other, 7d",
+      "early": {
+       "bets": 0,
+       "roi": null,
+       "p": null
+      },
+      "late": {
+       "bets": 91,
+       "roi": null,
+       "p": null
+      },
+      "paid": 0.926,
+      "won": 0.934,
+      "free_roi": 0.007,
+      "late_stress_roi": -0.0178,
+      "days_held": 8.4
+     },
+     {
+      "label": "buy No, Yes at or under 20%, other, 30d",
+      "early": {
+       "bets": 0,
+       "roi": null,
+       "p": null
+      },
+      "late": {
+       "bets": 36,
+       "roi": null,
+       "p": null
+      },
+      "paid": 0.92,
+      "won": 0.944,
+      "free_roi": 0.0287,
+      "late_stress_roi": 0.0027,
+      "days_held": 28.1
+     },
+     {
+      "label": "buy No, Yes at or under 20%, politics, 1d",
+      "early": {
+       "bets": 0,
+       "roi": null,
+       "p": null
+      },
+      "late": {
+       "bets": 62,
+       "roi": null,
+       "p": null
+      },
+      "paid": 0.93,
+      "won": 0.839,
+      "free_roi": -0.1058,
+      "late_stress_roi": -0.1272,
+      "days_held": 8.1
+     },
+     {
+      "label": "buy No, Yes at or under 20%, politics, 7d",
+      "early": {
+       "bets": 0,
+       "roi": null,
+       "p": null
+      },
+      "late": {
+       "bets": 58,
+       "roi": null,
+       "p": null
+      },
+      "paid": 0.913,
+      "won": 0.914,
+      "free_roi": 0.0013,
+      "late_stress_roi": -0.0245,
+      "days_held": 13.9
+     },
+     {
+      "label": "buy No, Yes at or under 20%, politics, 30d",
+      "early": {
+       "bets": 0,
+       "roi": null,
+       "p": null
+      },
+      "late": {
+       "bets": 35,
+       "roi": null,
+       "p": null
+      },
+      "paid": 0.915,
+      "won": 0.943,
+      "free_roi": 0.0322,
+      "late_stress_roi": 0.0057,
+      "days_held": 34.9
+     },
+     {
+      "label": "buy No, Yes at or under 20%, sports, 1d",
+      "early": {
+       "bets": 0,
+       "roi": null,
+       "p": null
+      },
+      "late": {
+       "bets": 263,
+       "units": 24,
+       "roi": -0.0267,
+       "low": -0.0684,
+       "high": 0.0151,
+       "win": 0.882,
+       "p": 0.89465
+      },
+      "paid": 0.905,
+      "won": 0.894,
+      "free_roi": -0.012,
+      "late_stress_roi": -0.038,
+      "days_held": 1.9
+     },
+     {
+      "label": "buy No, Yes at or under 20%, sports, 7d",
+      "early": {
+       "bets": 0,
+       "roi": null,
+       "p": null
+      },
+      "late": {
+       "bets": 125,
+       "units": 24,
+       "roi": -0.0028,
+       "low": -0.061,
+       "high": 0.0554,
+       "win": 0.904,
+       "p": 0.53817
+      },
+      "paid": 0.895,
+      "won": 0.904,
+      "free_roi": 0.0126,
+      "late_stress_roi": -0.0149,
+      "days_held": 7.7
+     },
+     {
+      "label": "buy No, Yes at or under 20%, sports, 30d",
+      "early": {
+       "bets": 0,
+       "roi": null,
+       "p": null
+      },
+      "late": {
+       "bets": 72,
+       "roi": null,
+       "p": null
+      },
+      "paid": 0.925,
+      "won": 0.972,
+      "free_roi": 0.0534,
+      "late_stress_roi": 0.0271,
+      "days_held": 21.0
+     },
+     {
+      "label": "buy either side at 95-99c, 1d",
+      "early": {
+       "bets": 0,
+       "roi": null,
+       "p": null
+      },
+      "late": {
+       "bets": 421,
+       "units": 30,
+       "roi": -0.0351,
+       "low": -0.0603,
+       "high": -0.0099,
+       "win": 0.919,
+       "p": 0.99686
+      },
+      "paid": 0.974,
+      "won": 0.95,
+      "free_roi": -0.0248,
+      "late_stress_roi": -0.0456,
+      "days_held": 2.3
+     },
+     {
+      "label": "buy either side at 95-99c, 7d",
+      "early": {
+       "bets": 0,
+       "roi": null,
+       "p": null
+      },
+      "late": {
+       "bets": 125,
+       "units": 23,
+       "roi": 0.003,
+       "low": -0.0197,
+       "high": 0.0257,
+       "win": 0.976,
+       "p": 0.39696
+      },
+      "paid": 0.97,
+      "won": 0.984,
+      "free_roi": 0.0139,
+      "late_stress_roi": -0.008,
+      "days_held": 8.9
+     },
+     {
+      "label": "buy either side at 95-99c, 30d",
+      "early": {
+       "bets": 0,
+       "roi": null,
+       "p": null
+      },
+      "late": {
+       "bets": 66,
+       "roi": null,
+       "p": null
+      },
+      "paid": 0.973,
+      "won": 1.0,
+      "free_roi": 0.028,
+      "late_stress_roi": 0.0059,
+      "days_held": 27.1
+     },
+     {
+      "label": "buy Yes on everything, 1d",
+      "early": {
+       "bets": 0,
+       "roi": null,
+       "p": null
+      },
+      "late": {
+       "bets": 1822,
+       "units": 30,
+       "roi": 0.0293,
+       "low": -0.1053,
+       "high": 0.1639,
+       "win": 0.315,
+       "p": 0.33487
+      },
+      "paid": 0.305,
+      "won": 0.316,
+      "free_roi": 0.1609,
+      "late_stress_roi": -0.0597,
+      "days_held": 2.3
+     },
+     {
+      "label": "buy Yes on everything, 7d",
+      "early": {
+       "bets": 0,
+       "roi": null,
+       "p": null
+      },
+      "late": {
+       "bets": 1166,
+       "units": 30,
+       "roi": -0.1728,
+       "low": -0.2619,
+       "high": -0.0838,
+       "win": 0.337,
+       "p": 0.99993
+      },
+      "paid": 0.364,
+      "won": 0.337,
+      "free_roi": -0.124,
+      "late_stress_roi": -0.2123,
+      "days_held": 8.2
+     },
+     {
+      "label": "buy Yes on everything, 30d",
+      "early": {
+       "bets": 0,
+       "roi": null,
+       "p": null
+      },
+      "late": {
+       "bets": 317,
+       "units": 23,
+       "roi": -0.2993,
+       "low": -0.4702,
+       "high": -0.1285,
+       "win": 0.284,
+       "p": 0.9997
+      },
+      "paid": 0.292,
+      "won": 0.284,
+      "free_roi": -0.2646,
+      "late_stress_roi": -0.336,
+      "days_held": 27.1
+     },
+     {
+      "label": "buy No on everything, 1d",
+      "early": {
+       "bets": 0,
+       "roi": null,
+       "p": null
+      },
+      "late": {
+       "bets": 1822,
+       "units": 30,
+       "roi": -0.0488,
+       "low": -0.0908,
+       "high": -0.0067,
+       "win": 0.678,
+       "p": 0.98847
+      },
+      "paid": 0.695,
+      "won": 0.684,
+      "free_roi": -0.0246,
+      "late_stress_roi": -0.0721,
+      "days_held": 2.3
+     },
+     {
+      "label": "buy No on everything, 7d",
+      "early": {
+       "bets": 0,
+       "roi": null,
+       "p": null
+      },
+      "late": {
+       "bets": 1166,
+       "units": 30,
+       "roi": 0.0057,
+       "low": -0.051,
+       "high": 0.0623,
+       "win": 0.662,
+       "p": 0.42194
+      },
+      "paid": 0.636,
+      "won": 0.663,
+      "free_roi": 0.0366,
+      "late_stress_roi": -0.0204,
+      "days_held": 8.2
+     },
+     {
+      "label": "buy No on everything, 30d",
+      "early": {
+       "bets": 0,
+       "roi": null,
+       "p": null
+      },
+      "late": {
+       "bets": 317,
+       "units": 23,
+       "roi": -0.0529,
+       "low": -0.1382,
+       "high": 0.0324,
+       "win": 0.713,
+       "p": 0.88809
+      },
+      "paid": 0.708,
+      "won": 0.716,
+      "free_roi": -0.0348,
+      "late_stress_roi": -0.0745,
+      "days_held": 27.1
+     }
+    ]
+   }
+  }
+ },
+ "soccer": {
+  "tests": [
+   {
+    "label": "best price beats fair by 10%, closing",
+    "early": {
+     "bets": 0,
+     "roi": null,
+     "p": null
+    },
+    "late": {
+     "bets": 2639,
+     "units": 271,
+     "roi": 0.0204,
+     "low": -0.0939,
+     "high": 0.1347,
+     "win": 0.168,
+     "p": 0.36342
+    },
+    "odds": 10.3,
+    "q": 1.0,
+    "passes": false
+   },
+   {
+    "label": "strong favourite, 70%+ at best price",
+    "early": {
+     "bets": 3313,
+     "units": 282,
+     "roi": 0.0366,
+     "low": 0.0191,
+     "high": 0.054,
+     "win": 0.809,
+     "p": 2e-05
+    },
+    "late": {
+     "bets": 3214,
+     "units": 263,
+     "roi": 0.0128,
+     "low": -0.0064,
+     "high": 0.032,
+     "win": 0.796,
+     "p": 0.09549
+    },
+    "odds": 1.28,
+    "q": 1.0,
+    "passes": false
+   },
+   {
+    "label": "best price beats fair by 5%, closing",
+    "early": {
+     "bets": 0,
+     "roi": null,
+     "p": null
+    },
+    "late": {
+     "bets": 8845,
+     "units": 282,
+     "roi": 0.0105,
+     "low": -0.0413,
+     "high": 0.0623,
+     "win": 0.22,
+     "p": 0.34537
+    },
+    "odds": 7.09,
+    "q": 1.0,
+    "passes": false
+   },
+   {
+    "label": "best price beats fair by 2%, closing",
+    "early": {
+     "bets": 0,
+     "roi": null,
+     "p": null
+    },
+    "late": {
+     "bets": 21059,
+     "units": 291,
+     "roi": 0.0056,
+     "low": -0.0216,
+     "high": 0.0329,
+     "win": 0.265,
+     "p": 0.34295
+    },
+    "odds": 5.47,
+    "q": 1.0,
+    "passes": false
+   },
+   {
+    "label": "every favourite at best price",
+    "early": {
+     "bets": 31481,
+     "units": 309,
+     "roi": 0.006,
+     "low": -0.0053,
+     "high": 0.0173,
+     "win": 0.519,
+     "p": 0.14853
+    },
+    "late": {
+     "bets": 29354,
+     "units": 293,
+     "roi": 0.0009,
+     "low": -0.0106,
+     "high": 0.0123,
+     "win": 0.526,
+     "p": 0.4408
+    },
+    "odds": 2.03,
+    "q": 1.0,
+    "passes": false
+   },
+   {
+    "label": "best price beats fair by 0%, closing",
+    "early": {
+     "bets": 0,
+     "roi": null,
+     "p": null
+    },
+    "late": {
+     "bets": 38661,
+     "units": 292,
+     "roi": -0.0032,
+     "low": -0.0203,
+     "high": 0.0139,
+     "win": 0.297,
+     "p": 0.64283
+    },
+    "odds": 4.66,
+    "q": 1.0,
+    "passes": false
+   },
+   {
+    "label": "every draw at best price",
+    "early": {
+     "bets": 31388,
+     "units": 309,
+     "roi": -0.0218,
+     "low": -0.0409,
+     "high": -0.0026,
+     "win": 0.255,
+     "p": 0.98689
+    },
+    "late": {
+     "bets": 29318,
+     "units": 293,
+     "roi": -0.0092,
+     "low": -0.0294,
+     "high": 0.0111,
+     "win": 0.252,
+     "p": 0.81263
+    },
+    "odds": 4.14,
+    "q": 1.0,
+    "passes": false
+   },
+   {
+    "label": "strong favourite, 70%+ at average price",
+    "early": {
+     "bets": 3313,
+     "units": 282,
+     "roi": 0.0026,
+     "low": -0.0142,
+     "high": 0.0194,
+     "win": 0.809,
+     "p": 0.38086
+    },
+    "late": {
+     "bets": 3214,
+     "units": 263,
+     "roi": -0.0126,
+     "low": -0.0314,
+     "high": 0.0061,
+     "win": 0.796,
+     "p": 0.90626
+    },
+    "odds": 1.28,
+    "q": 1.0,
+    "passes": false
+   },
+   {
+    "label": "best price beats fair by 0%, early odds",
+    "early": {
+     "bets": 34472,
+     "units": 309,
+     "roi": 0.0013,
+     "low": -0.017,
+     "high": 0.0196,
+     "win": 0.326,
+     "p": 0.44542
+    },
+    "late": {
+     "bets": 26804,
+     "units": 292,
+     "roi": -0.0203,
+     "low": -0.0423,
+     "high": 0.0017,
+     "win": 0.272,
+     "p": 0.96454
+    },
+    "odds": 4.82,
+    "q": 1.0,
+    "passes": false
+   },
+   {
+    "label": "every favourite at average price",
+    "early": {
+     "bets": 31481,
+     "units": 309,
+     "roi": -0.0372,
+     "low": -0.0479,
+     "high": -0.0264,
+     "win": 0.519,
+     "p": 1.0
+    },
+    "late": {
+     "bets": 29354,
+     "units": 293,
+     "roi": -0.0325,
+     "low": -0.0435,
+     "high": -0.0214,
+     "win": 0.526,
+     "p": 1.0
+    },
+    "odds": 2.03,
+    "q": 1.0,
+    "passes": false
+   },
+   {
+    "label": "best price beats fair by 2%, early odds",
+    "early": {
+     "bets": 15073,
+     "units": 309,
+     "roi": 0.0153,
+     "low": -0.0191,
+     "high": 0.0497,
+     "win": 0.272,
+     "p": 0.19195
+    },
+    "late": {
+     "bets": 11574,
+     "units": 284,
+     "roi": -0.0336,
+     "low": -0.0763,
+     "high": 0.0091,
+     "win": 0.214,
+     "p": 0.93836
+    },
+    "odds": 6.41,
+    "q": 1.0,
+    "passes": false
+   },
+   {
+    "label": "best price beats fair by 10%, early odds",
+    "early": {
+     "bets": 1591,
+     "units": 272,
+     "roi": 0.0048,
+     "low": -0.1755,
+     "high": 0.185,
+     "win": 0.113,
+     "p": 0.47926
+    },
+    "late": {
+     "bets": 1406,
+     "units": 255,
+     "roi": -0.0355,
+     "low": -0.2416,
+     "high": 0.1705,
+     "win": 0.09,
+     "p": 0.63229
+    },
+    "odds": 15.13,
+    "q": 1.0,
+    "passes": false
+   },
+   {
+    "label": "best price beats fair by 5%, early odds",
+    "early": {
+     "bets": 5290,
+     "units": 294,
+     "roi": 0.0246,
+     "low": -0.0521,
+     "high": 0.1012,
+     "win": 0.197,
+     "p": 0.26503
+    },
+    "late": {
+     "bets": 4150,
+     "units": 273,
+     "roi": -0.0604,
+     "low": -0.1506,
+     "high": 0.0299,
+     "win": 0.142,
+     "p": 0.90502
+    },
+    "odds": 9.66,
+    "q": 1.0,
+    "passes": false
+   },
+   {
+    "label": "every draw at average price",
+    "early": {
+     "bets": 31388,
+     "units": 309,
+     "roi": -0.0853,
+     "low": -0.1031,
+     "high": -0.0675,
+     "win": 0.255,
+     "p": 1.0
+    },
+    "late": {
+     "bets": 29318,
+     "units": 293,
+     "roi": -0.0612,
+     "low": -0.0802,
+     "high": -0.0421,
+     "win": 0.252,
+     "p": 1.0
+    },
+    "odds": 4.14,
+    "q": 1.0,
+    "passes": false
+   },
+   {
+    "label": "longshot, under 15% at best price",
+    "early": {
+     "bets": 7732,
+     "units": 291,
+     "roi": -0.0639,
+     "low": -0.132,
+     "high": 0.0041,
+     "win": 0.098,
+     "p": 0.9673
+    },
+    "late": {
+     "bets": 7152,
+     "units": 273,
+     "roi": -0.1419,
+     "low": -0.2105,
+     "high": -0.0733,
+     "win": 0.089,
+     "p": 0.99997
+    },
+    "odds": 11.34,
+    "q": 1.0,
+    "passes": false
+   },
+   {
+    "label": "longshot, under 15% at average price",
+    "early": {
+     "bets": 7732,
+     "units": 291,
+     "roi": -0.205,
+     "low": -0.2615,
+     "high": -0.1485,
+     "win": 0.098,
+     "p": 1.0
+    },
+    "late": {
+     "bets": 7152,
+     "units": 273,
+     "roi": -0.244,
+     "low": -0.3033,
+     "high": -0.1846,
+     "win": 0.089,
+     "p": 1.0
+    },
+    "odds": 11.34,
+    "q": 1.0,
+    "passes": false
+   }
+  ],
+  "facts": {
+   "games": 60709,
+   "closing_games": 29307,
+   "value5_by_season": {
+    "12": [
+     579,
+     0.145
+    ],
+    "13": [
+     802,
+     0.104
+    ],
+    "14": [
+     983,
+     0.03
+    ],
+    "15": [
+     586,
+     0.002
+    ],
+    "16": [
+     675,
+     -0.068
+    ],
+    "17": [
+     794,
+     0.014
+    ],
+    "18": [
+     871,
+     -0.038
+    ],
+    "19": [
+     712,
+     0.131
+    ],
+    "20": [
+     598,
+     0.047
+    ],
+    "21": [
+     695,
+     -0.06
+    ],
+    "22": [
+     598,
+     -0.074
+    ],
+    "23": [
+     635,
+     -0.233
+    ],
+    "24": [
+     699,
+     -0.066
+    ],
+    "25": [
+     213,
+     -0.43
+    ]
+   },
+   "value5_by_league": {
+    "B1": [
+     451,
+     0.071
+    ],
+    "D1": [
+     837,
+     0.053
+    ],
+    "E0": [
+     1045,
+     0.033
+    ],
+    "E1": [
+     386,
+     0.042
+    ],
+    "E2": [
+     601,
+     -0.041
+    ],
+    "F1": [
+     816,
+     -0.024
+    ],
+    "G1": [
+     576,
+     -0.167
+    ],
+    "I1": [
+     961,
+     0.015
+    ],
+    "N1": [
+     966,
+     -0.014
+    ],
+    "P1": [
+     639,
+     -0.142
+    ],
+    "SC0": [
+     507,
+     -0.071
+    ],
+    "SP1": [
+     1039,
+     0.06
+    ],
+    "T1": [
+     616,
+     -0.072
+    ]
+   },
+   "value5_at_average_price": -0.1497
+  }
+ },
+ "nfl": {
+  "tests": [
+   {
+    "label": "under in 15 mph wind",
+    "early": {
+     "bets": 456,
+     "units": 211,
+     "roi": 0.1052,
+     "low": 0.0162,
+     "high": 0.1942,
+     "win": 0.564,
+     "p": 0.01026
+    },
+    "late": {
+     "bets": 228,
+     "units": 122,
+     "roi": 0.091,
+     "low": -0.0351,
+     "high": 0.2171,
+     "win": 0.557,
+     "p": 0.07857
+    },
+    "q": 0.8643,
+    "passes": false
+   },
+   {
+    "label": "road underdog, spread",
+    "early": {
+     "bets": 2844,
+     "units": 328,
+     "roi": -0.0026,
+     "low": -0.0374,
+     "high": 0.0321,
+     "win": 0.501,
+     "p": 0.55919
+    },
+    "late": {
+     "bets": 2021,
+     "units": 243,
+     "roi": 0.0073,
+     "low": -0.0321,
+     "high": 0.0466,
+     "win": 0.506,
+     "p": 0.35864
+    },
+    "q": 0.9957,
+    "passes": false
+   },
+   {
+    "label": "three more days of rest, spread",
+    "early": {
+     "bets": 747,
+     "units": 229,
+     "roi": -0.0327,
+     "low": -0.1068,
+     "high": 0.0415,
+     "win": 0.487,
+     "p": 0.80592
+    },
+    "late": {
+     "bets": 732,
+     "units": 200,
+     "roi": 0.0043,
+     "low": -0.0717,
+     "high": 0.0803,
+     "win": 0.507,
+     "p": 0.45554
+    },
+    "q": 0.9957,
+    "passes": false
+   },
+   {
+    "label": "under when the total is 48 or more",
+    "early": {
+     "bets": 542,
+     "units": 250,
+     "roi": 0.0124,
+     "low": -0.0681,
+     "high": 0.0928,
+     "win": 0.511,
+     "p": 0.38168
+    },
+    "late": {
+     "bets": 881,
+     "units": 242,
+     "roi": -0.0119,
+     "low": -0.0741,
+     "high": 0.0504,
+     "win": 0.504,
+     "p": 0.64572
+    },
+    "q": 0.9957,
+    "passes": false
+   },
+   {
+    "label": "under in division games",
+    "early": {
+     "bets": 1661,
+     "units": 288,
+     "roi": 0.0068,
+     "low": -0.04,
+     "high": 0.0535,
+     "win": 0.51,
+     "p": 0.38815
+    },
+    "late": {
+     "bets": 1143,
+     "units": 217,
+     "roi": -0.0146,
+     "low": -0.0745,
+     "high": 0.0453,
+     "win": 0.504,
+     "p": 0.68383
+    },
+    "q": 0.9957,
+    "passes": false
+   },
+   {
+    "label": "home underdog, spread",
+    "early": {
+     "bets": 1377,
+     "units": 296,
+     "roi": -0.0276,
+     "low": -0.078,
+     "high": 0.0227,
+     "win": 0.486,
+     "p": 0.85909
+    },
+    "late": {
+     "bets": 1227,
+     "units": 227,
+     "roi": -0.0245,
+     "low": -0.0767,
+     "high": 0.0278,
+     "win": 0.493,
+     "p": 0.8205
+    },
+    "q": 0.9957,
+    "passes": false
+   },
+   {
+    "label": "off a bye against a team that is not, spread",
+    "early": {
+     "bets": 505,
+     "units": 163,
+     "roi": -0.0286,
+     "low": -0.1108,
+     "high": 0.0536,
+     "win": 0.491,
+     "p": 0.75244
+    },
+    "late": {
+     "bets": 356,
+     "units": 114,
+     "roi": -0.0258,
+     "low": -0.1225,
+     "high": 0.071,
+     "win": 0.492,
+     "p": 0.69918
+    },
+    "q": 0.9957,
+    "passes": false
+   },
+   {
+    "label": "home underdog in division, spread",
+    "early": {
+     "bets": 572,
+     "units": 247,
+     "roi": -0.0482,
+     "low": -0.127,
+     "high": 0.0306,
+     "win": 0.472,
+     "p": 0.88459
+    },
+    "late": {
+     "bets": 444,
+     "units": 177,
+     "roi": -0.033,
+     "low": -0.1233,
+     "high": 0.0572,
+     "win": 0.491,
+     "p": 0.76338
+    },
+    "q": 0.9957,
+    "passes": false
+   },
+   {
+    "label": "every favourite, moneyline",
+    "early": {
+     "bets": 2267,
+     "units": 182,
+     "roi": -0.0362,
+     "low": -0.0659,
+     "high": -0.0066,
+     "win": 0.666,
+     "p": 0.99179
+    },
+    "late": {
+     "bets": 3247,
+     "units": 251,
+     "roi": -0.0335,
+     "low": -0.0585,
+     "high": -0.0085,
+     "win": 0.659,
+     "p": 0.9957
+    },
+    "q": 0.9957,
+    "passes": false
+   },
+   {
+    "label": "every underdog, moneyline",
+    "early": {
+     "bets": 2267,
+     "units": 182,
+     "roi": -0.0121,
+     "low": -0.0756,
+     "high": 0.0513,
+     "win": 0.332,
+     "p": 0.64604
+    },
+    "late": {
+     "bets": 3247,
+     "units": 251,
+     "roi": -0.0424,
+     "low": -0.0943,
+     "high": 0.0096,
+     "win": 0.337,
+     "p": 0.94492
+    },
+    "q": 0.9957,
+    "passes": false
+   },
+   {
+    "label": "underdog at +300 or longer, moneyline",
+    "early": {
+     "bets": 546,
+     "units": 161,
+     "roi": -0.1154,
+     "low": -0.2757,
+     "high": 0.0448,
+     "win": 0.168,
+     "p": 0.92101
+    },
+    "late": {
+     "bets": 619,
+     "units": 213,
+     "roi": -0.082,
+     "low": -0.2452,
+     "high": 0.0811,
+     "win": 0.183,
+     "p": 0.83775
+    },
+    "q": 0.9957,
+    "passes": false
+   },
+   {
+    "label": "under outdoors at 25F or colder",
+    "early": {
+     "bets": 101,
+     "units": 56,
+     "roi": -0.2168,
+     "low": -0.4026,
+     "high": -0.0309,
+     "win": 0.386,
+     "p": 0.98887
+    },
+    "late": {
+     "bets": 67,
+     "roi": null,
+     "p": null
+    },
+    "q": null,
+    "passes": false
+   }
+  ],
+  "facts": {
+   "games": 7500,
+   "last_season": 2026
+  }
+ }
+}

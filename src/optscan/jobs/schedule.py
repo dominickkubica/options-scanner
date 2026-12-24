@@ -93,6 +93,9 @@ SIGNALS_DELAY_MINUTES = PRICES_DELAY_MINUTES + 15
 #: close reads the same numbers; this slot keeps its chain fetches off the 15:45 capture.
 CONDITIONS_DELAY_MINUTES = 10
 
+#: The paper trades need the day's universe capture and price sync, and go in the backup.
+LEADS_DELAY_MINUTES = 40
+
 MINUTES_PER_HOUR = 60
 MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR
 
@@ -269,6 +272,19 @@ def jobs(settings: Settings) -> tuple[ScheduledJob, ...]:
             ),
             # Off by default: one chain fetch per expiry per symbol from a vendor that
             # throttles silently. Worth it, but a decision rather than a default.
+            default_install=False,
+        ),
+        ScheduledJob(
+            key="leads",
+            task_name="OptscanDailyLeads",
+            arguments="-m optscan leads --weekly-sweep",
+            at=shift(settings.record_time, LEADS_DELAY_MINUTES),
+            summary=(
+                "Trade every lead on paper with the day's stored quotes, close what is due, "
+                "and rerun the strategy sweep once a week. Places no orders. A missed day "
+                "is caught up from the stored captures."
+            ),
+            # Off by default: it reads the universe capture and prices, which are too.
             default_install=False,
         ),
         ScheduledJob(

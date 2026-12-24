@@ -156,11 +156,17 @@ class Filters(StrictModel):
 class ScoringWeights(StrictModel):
     """Weights for the composite score. Normalized at use, so they need not sum to 1.
 
-    Premium and liquidity lead deliberately. Premium is the reason to do the trade at
-    all, and liquidity is what decides whether the premium is real or a screenshot.
+    Value and liquidity lead deliberately. Value asks whether the credit pays for the
+    odds, and liquidity decides whether the credit is real or a screenshot.
+
+    `premium`, the annualized return, carried the largest weight until 2026-12-23. It
+    rewards a short expiry for being short: 29% over eight days read as 1,315% a year,
+    and put a trade at the top whose own odds were a point short of breaking even. It is
+    still computed and shown, at no weight.
     """
 
-    premium: float = Field(default=0.30, ge=0.0)
+    value: float = Field(default=0.30, ge=0.0)
+    premium: float = Field(default=0.0, ge=0.0)
     iv_rank: float = Field(default=0.20, ge=0.0)
     liquidity: float = Field(default=0.25, ge=0.0)
     probability: float = Field(default=0.15, ge=0.0)
@@ -174,10 +180,11 @@ class ScoringWeights(StrictModel):
 
     @property
     def total(self) -> float:
-        return self.premium + self.iv_rank + self.liquidity + self.probability + self.event_risk
+        return sum(self.as_dict().values())
 
     def as_dict(self) -> dict[str, float]:
         return {
+            "value": self.value,
             "premium": self.premium,
             "iv_rank": self.iv_rank,
             "liquidity": self.liquidity,
@@ -212,6 +219,9 @@ class ScoringNormalization(StrictModel):
     #: middle of the distribution actually spreads out.
     annualized_return_floor: float = Field(default=0.10, gt=0.0)
     annualized_return_ceiling: float = Field(default=20.0, gt=0.0)
+    #: Expected profit per dollar put up, after the spread. Zero scores half marks.
+    expected_return_floor: float = Field(default=-0.10)
+    expected_return_ceiling: float = Field(default=0.10)
     probability_floor: float = Field(default=0.50, ge=0.0, le=1.0)
     probability_ceiling: float = Field(default=0.90, ge=0.0, le=1.0)
 
@@ -219,6 +229,8 @@ class ScoringNormalization(StrictModel):
     def _ordered(self) -> Self:
         if self.annualized_return_floor >= self.annualized_return_ceiling:
             raise ValueError("annualized_return_floor must be below its ceiling")
+        if self.expected_return_floor >= self.expected_return_ceiling:
+            raise ValueError("expected_return_floor must be below its ceiling")
         if self.probability_floor >= self.probability_ceiling:
             raise ValueError("probability_floor must be below its ceiling")
         return self

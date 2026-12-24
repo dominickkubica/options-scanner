@@ -105,7 +105,11 @@ costs:
 # be computed, so a missing IV rank shifts its weight onto the others rather than
 # dragging every score down.
 weights:
-  premium: 0.30
+  # Expected profit per dollar put up, on the option market's own odds and after paying
+  # the spread. Replaced the annualized return below on 2026-12-23, which scored a trade
+  # for expiring soon.
+  value: 0.30
+  premium: 0.0
   iv_rank: 0.20
   liquidity: 0.25
   probability: 0.15
@@ -127,6 +131,8 @@ weights:
 # and the middle of the distribution actually separates. Still not validated against
 # outcomes: it ranks honestly, it does not rank correctly.
 normalization:
+  expected_return_floor: -0.10
+  expected_return_ceiling: 0.10
   annualized_return_floor: 0.10
   annualized_return_ceiling: 20.0
   probability_floor: 0.50

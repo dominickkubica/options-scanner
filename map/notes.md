@@ -22,17 +22,19 @@ fact: 35d7f6475606
 The manifest of every chain capture: one row per symbol per run, with its outcome.
 
 ### table:vendor_daily
-fact: 04560d0980a2
+fact: 81d101dd81a3
 Daily OHLCV per symbol per source. Market Chameleon rows also carry `iv30` and call/put
 open interest totals; Alpaca rows do not, which is why IV is never read through the
-price source (see trap:iv-history-source).
+price source (see trap:iv-history-source). Alpaca's bars are split and dividend adjusted, so
+a sync that finds them restated rewrites the whole symbol; Market Chameleon's are never
+overwritten. Being adjusted, they are the wrong price to settle an option against.
 
 ### table:vendor_import
 fact: 3cc9db912bb1
 One row per imported vendor file, so a re-import of the same file is recognised.
 
 ### table:vol_index
-fact: 08aa322bd21a
+fact: 5b9a5a4ded2c
 Closes of Cboe's VIX, VXN and GVZ: an always-current IV rank for SPY, QQQ and GLD.
 
 ### table:scan_run
@@ -110,7 +112,18 @@ Per-symbol daily gamma regime and indicators, recorded forward by `optscan condi
 No vendor sells historical per-strike open interest, so this record is the only gamma
 history there will ever be. Written by the `conditions` job once the user installs it.
 
+### table:paper_trade
+fact: 2714d054a58c
+Every lead traded on paper since its rules were fixed, at the quotes stored that day.
+Written only by `optscan leads`; a row opens once and closes once.
+
 ## Scheduled jobs
+
+### job:leads
+fact: 0586ea355cfa
+Opens and closes the paper trades and, once a week, reruns the strategy sweep. Off by
+default because it reads the universe capture and the price sync. Runs at 16:55, after
+both, and catches up on up to 15 missed sessions.
 
 ### job:snapshot
 fact: b9ea98179c67

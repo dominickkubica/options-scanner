@@ -597,6 +597,26 @@ MIGRATIONS: tuple[str | Callable[[sqlite3.Connection], None], ...] = (
     ALTER TABLE position ADD COLUMN exit_on TEXT;
     ALTER TABLE position ADD COLUMN plan TEXT;
     """,
+    # 16: every lead traded on paper from the day its rules were fixed. The prices are the
+    # ones quoted when the rule fired, which cannot be looked up later, so a row is
+    # written at the time and completed once. `legs` is empty for shares.
+    """
+    CREATE TABLE paper_trade (
+        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+        lead        TEXT NOT NULL,
+        symbol      TEXT NOT NULL,
+        opened_on   TEXT NOT NULL,
+        due_on      TEXT,
+        paid        REAL NOT NULL,
+        risk        REAL NOT NULL,
+        legs        TEXT NOT NULL DEFAULT '[]',
+        closed_on   TEXT,
+        value       REAL,
+        result      REAL,
+        benchmark   REAL,
+        UNIQUE (lead, symbol, opened_on)
+    );
+    """,
 )
 
 

@@ -1,0 +1,1895 @@
+{
+ "days": [
+  "2016-01-02",
+  "2026-12-22"
+ ],
+ "sweep_dev_starts": "2019-08-07",
+ "sweep": {
+  "strategies": 19264,
+  "scored": 9570,
+  "family_bar": 4.88,
+  "best_dev_z": 10.18,
+  "above_bar": 9,
+  "carry": 0.228,
+  "carry_by_horizon": {
+   "1": 0.263,
+   "2": 0.26,
+   "3": 0.274,
+   "5": 0.194,
+   "10": 0.186,
+   "21": 0.288,
+   "63": 0.344,
+   "126": 0.035
+  },
+  "basket": {
+   "dev": {
+    "annual": 1.0873,
+    "sharpe": 1.27,
+    "drawdown": -0.641,
+    "invested": 1.0,
+    "names": 19.2
+   },
+   "hold": {
+    "annual": -0.2191,
+    "sharpe": 0.04,
+    "drawdown": -0.817,
+    "invested": 1.0,
+    "names": 37.8
+   }
+  },
+  "finalists": [
+   {
+    "entry": "RSI 14: lowest 20% + distance from 1y high: highest 20%",
+    "side": "long",
+    "days": 63,
+    "dev_z": 10.18,
+    "hold_z": 0.78,
+    "hold_p": 0.19819277108433736,
+    "hold_q": 0.6038876377859429,
+    "trades": [
+     308,
+     1218
+    ],
+    "hold_mean_over_null": 0.0589,
+    "passes": false,
+    "dev net 0.2%": {
+     "annual": 0.5904,
+     "sharpe": 0.98,
+     "drawdown": -0.723,
+     "invested": 0.91,
+     "names": 2.5
+    },
+    "dev net 0.5%": {
+     "annual": 0.5567,
+     "sharpe": 0.96,
+     "drawdown": -0.724,
+     "invested": 0.91,
+     "names": 2.5
+    },
+    "hold net 0.2%": {
+     "annual": -0.1576,
+     "sharpe": 0.15,
+     "drawdown": -0.822,
+     "invested": 1.0,
+     "names": 5.2
+    },
+    "hold net 0.5%": {
+     "annual": -0.1759,
+     "sharpe": 0.12,
+     "drawdown": -0.824,
+     "invested": 1.0,
+     "names": 5.2
+    }
+   },
+   {
+    "entry": "RSI 14: lowest 20% + volatility 20d: highest 20%",
+    "side": "long",
+    "days": 126,
+    "dev_z": 8.72,
+    "hold_z": 0.44,
+    "hold_p": 0.288135593220339,
+    "hold_q": 0.6038876377859429,
+    "trades": [
+     309,
+     1428
+    ],
+    "hold_mean_over_null": 0.04,
+    "passes": false,
+    "dev net 0.2%": {
+     "annual": 1.1614,
+     "sharpe": 1.25,
+     "drawdown": -0.68,
+     "invested": 0.97,
+     "names": 5.2
+    },
+    "dev net 0.5%": {
+     "annual": 1.1358,
+     "sharpe": 1.24,
+     "drawdown": -0.68,
+     "invested": 0.97,
+     "names": 5.2
+    },
+    "hold net 0.2%": {
+     "annual": -0.2629,
+     "sharpe": 0.1,
+     "drawdown": -0.828,
+     "invested": 1.0,
+     "names": 12.1
+    },
+    "hold net 0.5%": {
+     "annual": -0.2724,
+     "sharpe": 0.08,
+     "drawdown": -0.831,
+     "invested": 1.0,
+     "names": 12.1
+    }
+   },
+   {
+    "entry": "momentum 12-1: lowest 20% + overnight 20d: highest 20%",
+    "side": "long",
+    "days": 126,
+    "dev_z": 8.52,
+    "hold_z": -0.77,
+    "hold_p": 0.7988917861799217,
+    "hold_q": 0.7988917861799217,
+    "trades": [
+     275,
+     3009
+    ],
+    "hold_mean_over_null": -0.1088,
+    "passes": false,
+    "dev net 0.2%": {
+     "annual": 1.2937,
+     "sharpe": 1.33,
+     "drawdown": -0.709,
+     "invested": 0.69,
+     "names": 5.3
+    },
+    "dev net 0.5%": {
+     "annual": 1.2788,
+     "sharpe": 1.32,
+     "drawdown": -0.709,
+     "invested": 0.69,
+     "names": 5.3
+    },
+    "hold net 0.2%": {
+     "annual": -0.3735,
+     "sharpe": -0.13,
+     "drawdown": -0.926,
+     "invested": 1.0,
+     "names": 12.4
+    },
+    "hold net 0.5%": {
+     "annual": -0.3796,
+     "sharpe": -0.14,
+     "drawdown": -0.927,
+     "invested": 1.0,
+     "names": 12.4
+    }
+   },
+   {
+    "entry": "price: lowest 10%",
+    "side": "long",
+    "days": 63,
+    "dev_z": 6.29,
+    "hold_z": 2.58,
+    "hold_p": 0.00030120481927710846,
+    "hold_q": 0.006024096385542169,
+    "trades": [
+     1472,
+     6631
+    ],
+    "hold_mean_over_null": 0.0657,
+    "passes": false,
+    "dev net 0.2%": {
+     "annual": 1.9627,
+     "sharpe": 1.5,
+     "drawdown": -0.619,
+     "invested": 1.0,
+     "names": 2.6
+    },
+    "dev net 0.5%": {
+     "annual": 1.9502,
+     "sharpe": 1.49,
+     "drawdown": -0.619,
+     "invested": 1.0,
+     "names": 2.6
+    },
+    "hold net 0.2%": {
+     "annual": 0.0131,
+     "sharpe": 0.41,
+     "drawdown": -0.831,
+     "invested": 1.0,
+     "names": 4.9
+    },
+    "hold net 0.5%": {
+     "annual": 0.0098,
+     "sharpe": 0.4,
+     "drawdown": -0.833,
+     "invested": 1.0,
+     "names": 4.9
+    }
+   },
+   {
+    "entry": "distance from 1y high: highest 5%, market below its 200d",
+    "side": "long",
+    "days": 126,
+    "dev_z": 6.06,
+    "hold_z": -0.11,
+    "hold_p": 0.5524771838331161,
+    "hold_q": 0.7732145444009851,
+    "trades": [
+     251,
+     1610
+    ],
+    "hold_mean_over_null": -0.0186,
+    "passes": false,
+    "dev net 0.2%": {
+     "annual": 1.3902,
+     "sharpe": 1.43,
+     "drawdown": -0.661,
+     "invested": 0.65,
+     "names": 4.5
+    },
+    "dev net 0.5%": {
+     "annual": 1.3651,
+     "sharpe": 1.42,
+     "drawdown": -0.665,
+     "invested": 0.65,
+     "names": 4.5
+    },
+    "hold net 0.2%": {
+     "annual": 0.0176,
+     "sharpe": 0.36,
+     "drawdown": -0.779,
+     "invested": 0.83,
+     "names": 5.0
+    },
+    "hold net 0.5%": {
+     "annual": 0.0073,
+     "sharpe": 0.34,
+     "drawdown": -0.781,
+     "invested": 0.83,
+     "names": 5.0
+    }
+   },
+   {
+    "entry": "distance from 1y high: highest 10%, market below its 200d",
+    "side": "long",
+    "days": 126,
+    "dev_z": 5.7,
+    "hold_z": 0.6,
+    "hold_p": 0.30345501955671444,
+    "hold_q": 0.6038876377859429,
+    "trades": [
+     419,
+     2958
+    ],
+    "hold_mean_over_null": 0.0781,
+    "passes": false,
+    "dev net 0.2%": {
+     "annual": 1.1265,
+     "sharpe": 1.32,
+     "drawdown": -0.641,
+     "invested": 0.65,
+     "names": 6.0
+    },
+    "dev net 0.5%": {
+     "annual": 1.1073,
+     "sharpe": 1.31,
+     "drawdown": -0.641,
+     "invested": 0.65,
+     "names": 6.0
+    },
+    "hold net 0.2%": {
+     "annual": 0.0884,
+     "sharpe": 0.45,
+     "drawdown": -0.775,
+     "invested": 0.83,
+     "names": 8.8
+    },
+    "hold net 0.5%": {
+     "annual": 0.0793,
+     "sharpe": 0.44,
+     "drawdown": -0.776,
+     "invested": 0.83,
+     "names": 8.8
+    }
+   },
+   {
+    "entry": "momentum 12-1: lowest 20% + illiquidity: highest 20%",
+    "side": "long",
+    "days": 126,
+    "dev_z": 5.67,
+    "hold_z": -0.6,
+    "hold_p": 0.688722294654498,
+    "hold_q": 0.7732145444009851,
+    "trades": [
+     253,
+     3520
+    ],
+    "hold_mean_over_null": -0.1114,
+    "passes": false,
+    "dev net 0.2%": {
+     "annual": 2.6042,
+     "sharpe": 1.62,
+     "drawdown": -0.731,
+     "invested": 0.7,
+     "names": 3.0
+    },
+    "dev net 0.5%": {
+     "annual": 2.5817,
+     "sharpe": 1.61,
+     "drawdown": -0.731,
+     "invested": 0.7,
+     "names": 3.0
+    },
+    "hold net 0.2%": {
+     "annual": -0.3744,
+     "sharpe": -0.07,
+     "drawdown": -0.935,
+     "invested": 1.0,
+     "names": 6.3
+    },
+    "hold net 0.5%": {
+     "annual": -0.379,
+     "sharpe": -0.07,
+     "drawdown": -0.937,
+     "invested": 1.0,
+     "names": 6.3
+    }
+   },
+   {
+    "entry": "momentum 12-1: lowest 20% + volume over average: lowest 20%",
+    "side": "long",
+    "days": 126,
+    "dev_z": 5.37,
+    "hold_z": -0.65,
+    "hold_p": 0.75,
+    "hold_q": 0.7894736842105263,
+    "trades": [
+     258,
+     2339
+    ],
+    "hold_mean_over_null": -0.0835,
+    "passes": false,
+    "dev net 0.2%": {
+     "annual": 1.2456,
+     "sharpe": 1.31,
+     "drawdown": -0.702,
+     "invested": 0.71,
+     "names": 6.6
+    },
+    "dev net 0.5%": {
+     "annual": 1.226,
+     "sharpe": 1.3,
+     "drawdown": -0.702,
+     "invested": 0.71,
+     "names": 6.6
+    },
+    "hold net 0.2%": {
+     "annual": -0.3695,
+     "sharpe": -0.13,
+     "drawdown": -0.917,
+     "invested": 1.0,
+     "names": 14.0
+    },
+    "hold net 0.5%": {
+     "annual": -0.3766,
+     "sharpe": -0.14,
+     "drawdown": -0.921,
+     "invested": 1.0,
+     "names": 14.0
+    }
+   },
+   {
+    "entry": "return 21d: lowest 20% + volatility 20d: highest 20%",
+    "side": "long",
+    "days": 126,
+    "dev_z": 4.8,
+    "hold_z": 0.55,
+    "hold_p": 0.279986962190352,
+    "hold_q": 0.6038876377859429,
+    "trades": [
+     358,
+     2277
+    ],
+    "hold_mean_over_null": 0.0638,
+    "passes": false,
+    "dev net 0.2%": {
+     "annual": 0.7153,
+     "sharpe": 1.07,
+     "drawdown": -0.691,
+     "invested": 0.97,
+     "names": 6.7
+    },
+    "dev net 0.5%": {
+     "annual": 0.6928,
+     "sharpe": 1.06,
+     "drawdown": -0.691,
+     "invested": 0.97,
+     "names": 6.7
+    },
+    "hold net 0.2%": {
+     "annual": -0.2368,
+     "sharpe": 0.14,
+     "drawdown": -0.838,
+     "invested": 1.0,
+     "names": 14.0
+    },
+    "hold net 0.5%": {
+     "annual": -0.2462,
+     "sharpe": 0.13,
+     "drawdown": -0.84,
+     "invested": 1.0,
+     "names": 14.0
+    }
+   },
+   {
+    "entry": "distance from 1y low: lowest 20%, market below its 200d",
+    "side": "long",
+    "days": 63,
+    "dev_z": 3.69,
+    "hold_z": 0.4,
+    "hold_p": 0.31355421686746987,
+    "hold_q": 0.6038876377859429,
+    "trades": [
+     963,
+     5637
+    ],
+    "hold_mean_over_null": 0.0297,
+    "passes": false,
+    "dev net 0.2%": {
+     "annual": 0.5549,
+     "sharpe": 0.98,
+     "drawdown": -0.674,
+     "invested": 0.56,
+     "names": 8.1
+    },
+    "dev net 0.5%": {
+     "annual": 0.5373,
+     "sharpe": 0.96,
+     "drawdown": -0.678,
+     "invested": 0.56,
+     "names": 8.1
+    },
+    "hold net 0.2%": {
+     "annual": 0.0015,
+     "sharpe": 0.32,
+     "drawdown": -0.742,
+     "invested": 0.68,
+     "names": 20.2
+    },
+    "hold net 0.5%": {
+     "annual": -0.0139,
+     "sharpe": 0.29,
+     "drawdown": -0.744,
+     "invested": 0.68,
+     "names": 20.2
+    }
+   },
+   {
+    "entry": "price: lowest 10%, market above its 200d",
+    "side": "long",
+    "days": 63,
+    "dev_z": 3.68,
+    "hold_z": 0.74,
+    "hold_p": 0.2183734939759036,
+    "hold_q": 0.6038876377859429,
+    "trades": [
+     1011,
+     3662
+    ],
+    "hold_mean_over_null": 0.056,
+    "passes": false,
+    "dev net 0.2%": {
+     "annual": 1.2899,
+     "sharpe": 1.28,
+     "drawdown": -0.69,
+     "invested": 0.96,
+     "names": 2.5
+    },
+    "dev net 0.5%": {
+     "annual": 1.2751,
+     "sharpe": 1.27,
+     "drawdown": -0.691,
+     "invested": 0.96,
+     "names": 2.5
+    },
+    "hold net 0.2%": {
+     "annual": 0.2917,
+     "sharpe": 0.71,
+     "drawdown": -0.699,
+     "invested": 0.68,
+     "names": 4.9
+    },
+    "hold net 0.5%": {
+     "annual": 0.2877,
+     "sharpe": 0.71,
+     "drawdown": -0.701,
+     "invested": 0.68,
+     "names": 4.9
+    }
+   },
+   {
+    "entry": "RSI 14: highest 20% + close within range: highest 20%",
+    "side": "long",
+    "days": 1,
+    "dev_z": 3.68,
+    "hold_z": 0.41,
+    "hold_p": 0.289237668161435,
+    "hold_q": 0.6038876377859429,
+    "trades": [
+     1079,
+     4013
+    ],
+    "hold_mean_over_null": 0.0004,
+    "passes": false,
+    "dev net 0.2%": {
+     "annual": 4.3634,
+     "sharpe": 1.92,
+     "drawdown": -0.654,
+     "invested": 0.74,
+     "names": 1.7
+    },
+    "dev net 0.5%": {
+     "annual": 1.7744,
+     "sharpe": 1.41,
+     "drawdown": -0.696,
+     "invested": 0.74,
+     "names": 1.7
+    },
+    "hold net 0.2%": {
+     "annual": -0.6243,
+     "sharpe": -0.56,
+     "drawdown": -0.994,
+     "invested": 0.91,
+     "names": 2.5
+    },
+    "hold net 0.5%": {
+     "annual": -0.8406,
+     "sharpe": -1.46,
+     "drawdown": -1.0,
+     "invested": 0.91,
+     "names": 2.5
+    }
+   },
+   {
+    "entry": "distance from 1y low: lowest 10%, market above its 200d",
+    "side": "long",
+    "days": 126,
+    "dev_z": 3.65,
+    "hold_z": -0.49,
+    "hold_p": 0.6883963494132985,
+    "hold_q": 0.7732145444009851,
+    "trades": [
+     889,
+     3332
+    ],
+    "hold_mean_over_null": -0.062,
+    "passes": false,
+    "dev net 0.2%": {
+     "annual": 1.5527,
+     "sharpe": 1.43,
+     "drawdown": -0.675,
+     "invested": 1.0,
+     "names": 6.8
+    },
+    "dev net 0.5%": {
+     "annual": 1.5189,
+     "sharpe": 1.42,
+     "drawdown": -0.676,
+     "invested": 1.0,
+     "names": 6.8
+    },
+    "hold net 0.2%": {
+     "annual": -0.0436,
+     "sharpe": 0.23,
+     "drawdown": -0.8,
+     "invested": 0.71,
+     "names": 15.6
+    },
+    "hold net 0.5%": {
+     "annual": -0.0514,
+     "sharpe": 0.22,
+     "drawdown": -0.804,
+     "invested": 0.71,
+     "names": 15.6
+    }
+   },
+   {
+    "entry": "return 21d: highest 20% + close within range: highest 20%",
+    "side": "long",
+    "days": 1,
+    "dev_z": 3.54,
+    "hold_z": 0.31,
+    "hold_p": 0.32567264573991034,
+    "hold_q": 0.6038876377859429,
+    "trades": [
+     885,
+     3417
+    ],
+    "hold_mean_over_null": 0.0004,
+    "passes": false,
+    "dev net 0.2%": {
+     "annual": 6.6338,
+     "sharpe": 2.15,
+     "drawdown": -0.585,
+     "invested": 0.66,
+     "names": 1.5
+    },
+    "dev net 0.5%": {
+     "annual": 3.2304,
+     "sharpe": 1.71,
+     "drawdown": -0.627,
+     "invested": 0.66,
+     "names": 1.5
+    },
+    "hold net 0.2%": {
+     "annual": -0.4773,
+     "sharpe": -0.18,
+     "drawdown": -0.964,
+     "invested": 0.88,
+     "names": 2.2
+    },
+    "hold net 0.5%": {
+     "annual": -0.7703,
+     "sharpe": -1.01,
+     "drawdown": -0.999,
+     "invested": 0.88,
+     "names": 2.2
+    }
+   },
+   {
+    "entry": "distance from 1y high: highest 5%",
+    "side": "long",
+    "days": 126,
+    "dev_z": 3.52,
+    "hold_z": -0.38,
+    "hold_p": 0.597457627118644,
+    "hold_q": 0.7732145444009851,
+    "trades": [
+     750,
+     3318
+    ],
+    "hold_mean_over_null": -0.0415,
+    "passes": false,
+    "dev net 0.2%": {
+     "annual": 1.9699,
+     "sharpe": 1.62,
+     "drawdown": -0.66,
+     "invested": 1.0,
+     "names": 9.2
+    },
+    "dev net 0.5%": {
+     "annual": 1.9402,
+     "sharpe": 1.61,
+     "drawdown": -0.663,
+     "invested": 1.0,
+     "names": 9.2
+    },
+    "hold net 0.2%": {
+     "annual": -0.1133,
+     "sharpe": 0.17,
+     "drawdown": -0.779,
+     "invested": 1.0,
+     "names": 10.7
+    },
+    "hold net 0.5%": {
+     "annual": -0.1194,
+     "sharpe": 0.16,
+     "drawdown": -0.781,
+     "invested": 1.0,
+     "names": 10.7
+    }
+   },
+   {
+    "entry": "momentum 12-1: lowest 20% + gap: lowest 20%",
+    "side": "long",
+    "days": 126,
+    "dev_z": 3.52,
+    "hold_z": -0.45,
+    "hold_p": 0.6958930899608866,
+    "hold_q": 0.7732145444009851,
+    "trades": [
+     273,
+     2738
+    ],
+    "hold_mean_over_null": -0.0564,
+    "passes": false,
+    "dev net 0.2%": {
+     "annual": 1.3373,
+     "sharpe": 1.36,
+     "drawdown": -0.703,
+     "invested": 0.71,
+     "names": 7.0
+    },
+    "dev net 0.5%": {
+     "annual": 1.3143,
+     "sharpe": 1.35,
+     "drawdown": -0.704,
+     "invested": 0.71,
+     "names": 7.0
+    },
+    "hold net 0.2%": {
+     "annual": -0.332,
+     "sharpe": -0.07,
+     "drawdown": -0.904,
+     "invested": 1.0,
+     "names": 15.0
+    },
+    "hold net 0.5%": {
+     "annual": -0.3393,
+     "sharpe": -0.08,
+     "drawdown": -0.906,
+     "invested": 1.0,
+     "names": 15.0
+    }
+   },
+   {
+    "entry": "distance from 200d average: lowest 20% + volatility 20d: highest 20%",
+    "side": "long",
+    "days": 126,
+    "dev_z": 3.51,
+    "hold_z": -0.45,
+    "hold_p": 0.683181225554107,
+    "hold_q": 0.7732145444009851,
+    "trades": [
+     116,
+     2016
+    ],
+    "hold_mean_over_null": -0.0635,
+    "passes": false,
+    "dev net 0.2%": {
+     "annual": 2.5257,
+     "sharpe": 1.66,
+     "drawdown": -0.749,
+     "invested": 0.75,
+     "names": 2.4
+    },
+    "dev net 0.5%": {
+     "annual": 2.4906,
+     "sharpe": 1.65,
+     "drawdown": -0.752,
+     "invested": 0.75,
+     "names": 2.4
+    },
+    "hold net 0.2%": {
+     "annual": -0.4138,
+     "sharpe": -0.14,
+     "drawdown": -0.949,
+     "invested": 1.0,
+     "names": 7.7
+    },
+    "hold net 0.5%": {
+     "annual": -0.4209,
+     "sharpe": -0.16,
+     "drawdown": -0.951,
+     "invested": 1.0,
+     "names": 7.7
+    }
+   },
+   {
+    "entry": "distance from 1y low: lowest 5%, market above its 200d",
+    "side": "long",
+    "days": 126,
+    "dev_z": 3.46,
+    "hold_z": -0.28,
+    "hold_p": 0.6421121251629727,
+    "hold_q": 0.7732145444009851,
+    "trades": [
+     500,
+     1632
+    ],
+    "hold_mean_over_null": -0.0404,
+    "passes": false,
+    "dev net 0.2%": {
+     "annual": 1.907,
+     "sharpe": 1.53,
+     "drawdown": -0.675,
+     "invested": 1.0,
+     "names": 5.5
+    },
+    "dev net 0.5%": {
+     "annual": 1.8647,
+     "sharpe": 1.52,
+     "drawdown": -0.676,
+     "invested": 1.0,
+     "names": 5.5
+    },
+    "hold net 0.2%": {
+     "annual": -0.0835,
+     "sharpe": 0.16,
+     "drawdown": -0.827,
+     "invested": 0.71,
+     "names": 12.0
+    },
+    "hold net 0.5%": {
+     "annual": -0.0921,
+     "sharpe": 0.14,
+     "drawdown": -0.832,
+     "invested": 0.71,
+     "names": 12.0
+    }
+   },
+   {
+    "entry": "price: lowest 20%",
+    "side": "long",
+    "days": 63,
+    "dev_z": 3.44,
+    "hold_z": 1.16,
+    "hold_p": 0.1496987951807229,
+    "hold_q": 0.6038876377859429,
+    "trades": [
+     2898,
+     12743
+    ],
+    "hold_mean_over_null": 0.019,
+    "passes": false,
+    "dev net 0.2%": {
+     "annual": 1.6645,
+     "sharpe": 1.45,
+     "drawdown": -0.615,
+     "invested": 1.0,
+     "names": 4.5
+    },
+    "dev net 0.5%": {
+     "annual": 1.6528,
+     "sharpe": 1.44,
+     "drawdown": -0.615,
+     "invested": 1.0,
+     "names": 4.5
+    },
+    "hold net 0.2%": {
+     "annual": -0.2281,
+     "sharpe": 0.04,
+     "drawdown": -0.858,
+     "invested": 1.0,
+     "names": 8.1
+    },
+    "hold net 0.5%": {
+     "annual": -0.2292,
+     "sharpe": 0.04,
+     "drawdown": -0.859,
+     "invested": 1.0,
+     "names": 8.1
+    }
+   },
+   {
+    "entry": "RSI 5: highest 20%, market down 2% in 5d",
+    "side": "short",
+    "days": 126,
+    "dev_z": -3.42,
+    "hold_z": -0.51,
+    "hold_p": 0.3321382007822686,
+    "hold_q": 0.6038876377859429,
+    "trades": [
+     808,
+     3635
+    ],
+    "hold_mean_over_null": -0.0241,
+    "passes": false,
+    "dev net 0.2%": {
+     "annual": -0.8337,
+     "sharpe": -1.29,
+     "drawdown": -0.993,
+     "invested": 1.0,
+     "names": 17.2
+    },
+    "dev net 0.5%": {
+     "annual": -0.8359,
+     "sharpe": -1.3,
+     "drawdown": -0.993,
+     "invested": 1.0,
+     "names": 17.2
+    },
+    "hold net 0.2%": {
+     "annual": -0.2755,
+     "sharpe": -0.07,
+     "drawdown": -0.948,
+     "invested": 1.0,
+     "names": 35.1
+    },
+    "hold net 0.5%": {
+     "annual": -0.2846,
+     "sharpe": -0.09,
+     "drawdown": -0.95,
+     "invested": 1.0,
+     "names": 35.1
+    }
+   }
+  ],
+  "richest_on_dev": [
+   [
+    8.129,
+    -0.2686,
+    "return 21d: highest 20% + RSI 14: highest 20%",
+    1
+   ],
+   [
+    8.0333,
+    -0.2174,
+    "return 21d: highest 20% + distance from 1y high: highest 20%",
+    1
+   ],
+   [
+    7.9322,
+    -0.5032,
+    "return 5d: highest 20% + distance from 1y high: highest 20%",
+    1
+   ],
+   [
+    6.0637,
+    -0.0952,
+    "return 21d: highest 20% + distance from 1y high: highest 20%",
+    3
+   ],
+   [
+    5.847,
+    -0.5961,
+    "return 5d: highest 20% + volatility 20d: highest 20%",
+    1
+   ],
+   [
+    5.5816,
+    -0.1294,
+    "return 21d: highest 20% + distance from 1y high: highest 20%",
+    2
+   ],
+   [
+    5.5284,
+    -0.297,
+    "return 5d: highest 20% + distance from 1y high: highest 20%",
+    3
+   ],
+   [
+    5.5033,
+    -0.3727,
+    "return 5d: highest 20% + distance from 1y high: highest 20%",
+    2
+   ],
+   [
+    5.0519,
+    -0.4084,
+    "return 5d: highest 20% + RSI 14: highest 20%",
+    1
+   ],
+   [
+    4.7949,
+    -0.7061,
+    "return 21d: highest 20% + gap: lowest 20%",
+    2
+   ]
+  ],
+  "top400_holdout_annual": {
+   "median": -0.3144,
+   "share_above_zero": 0.07
+  }
+ },
+ "classics": {
+  "buy_and_hold": {
+   "BTC": {
+    "dev": {
+     "annual": 1.1751,
+     "sharpe": 1.3966,
+     "drawdown": -0.838
+    },
+    "hold": {
+     "annual": 0.046,
+     "sharpe": 0.3447,
+     "drawdown": -0.6679
+    }
+   },
+   "ETH": {
+    "dev": {
+     "annual": 1.5202,
+     "sharpe": 1.4045,
+     "drawdown": -0.9401
+    },
+    "hold": {
+     "annual": -0.1071,
+     "sharpe": 0.1752,
+     "drawdown": -0.7251
+    }
+   }
+  },
+  "rules": [
+   {
+    "rule": "BTC above 50d average",
+    "dev": {
+     "p": 0.020202020202020204,
+     "invested": 0.6,
+     "switches": 88,
+     "net 0.2%": {
+      "annual": 1.4223,
+      "sharpe": 1.8532,
+      "drawdown": -0.5753
+     },
+     "net 0.5%": {
+      "annual": 1.3695,
+      "sharpe": 1.8137,
+      "drawdown": -0.5872
+     }
+    },
+    "hold": {
+     "p": 0.06598984771573604,
+     "invested": 0.51,
+     "switches": 106,
+     "net 0.2%": {
+      "annual": 0.2019,
+      "sharpe": 0.7207,
+      "drawdown": -0.5145
+     },
+     "net 0.5%": {
+      "annual": 0.1634,
+      "sharpe": 0.622,
+      "drawdown": -0.5317
+     }
+    },
+    "dev_q": 0.17355371900826447,
+    "verdict": "lead"
+   },
+   {
+    "rule": "BTC above 100d average",
+    "dev": {
+     "p": 0.045454545454545456,
+     "invested": 0.63,
+     "switches": 70,
+     "net 0.2%": {
+      "annual": 1.2135,
+      "sharpe": 1.6106,
+      "drawdown": -0.6552
+     },
+     "net 0.5%": {
+      "annual": 1.175,
+      "sharpe": 1.5814,
+      "drawdown": -0.6655
+     }
+    },
+    "hold": {
+     "p": 0.08178228990411732,
+     "invested": 0.5,
+     "switches": 66,
+     "net 0.2%": {
+      "annual": 0.2042,
+      "sharpe": 0.7347,
+      "drawdown": -0.3604
+     },
+     "net 0.5%": {
+      "annual": 0.1801,
+      "sharpe": 0.6721,
+      "drawdown": -0.3765
+     }
+    },
+    "dev_q": 0.17355371900826447,
+    "verdict": "lead"
+   },
+   {
+    "rule": "BTC above 200d average",
+    "dev": {
+     "p": 0.26584022038567495,
+     "invested": 0.61,
+     "switches": 38,
+     "net 0.2%": {
+      "annual": 0.7458,
+      "sharpe": 1.2112,
+      "drawdown": -0.7075
+     },
+     "net 0.5%": {
+      "annual": 0.7292,
+      "sharpe": 1.1956,
+      "drawdown": -0.711
+     }
+    },
+    "hold": {
+     "p": 0.08403835307388607,
+     "invested": 0.53,
+     "switches": 34,
+     "net 0.2%": {
+      "annual": 0.2511,
+      "sharpe": 0.834,
+      "drawdown": -0.3184
+     },
+     "net 0.5%": {
+      "annual": 0.2382,
+      "sharpe": 0.803,
+      "drawdown": -0.3276
+     }
+    },
+    "dev_q": 0.42163783621637835,
+    "verdict": "lead"
+   },
+   {
+    "rule": "BTC 28d return above zero",
+    "dev": {
+     "p": 0.03168044077134986,
+     "invested": 0.6,
+     "switches": 146,
+     "net 0.2%": {
+      "annual": 1.1752,
+      "sharpe": 1.6482,
+      "drawdown": -0.7415
+     },
+     "net 0.5%": {
+      "annual": 1.0971,
+      "sharpe": 1.5835,
+      "drawdown": -0.7573
+     }
+    },
+    "hold": {
+     "p": 0.07388606880992668,
+     "invested": 0.53,
+     "switches": 156,
+     "net 0.2%": {
+      "annual": 0.1849,
+      "sharpe": 0.6712,
+      "drawdown": -0.4033
+     },
+     "net 0.5%": {
+      "annual": 0.1296,
+      "sharpe": 0.5294,
+      "drawdown": -0.432
+     }
+    },
+    "dev_q": 0.17355371900826447,
+    "verdict": "lead"
+   },
+   {
+    "rule": "BTC 84d return above zero",
+    "dev": {
+     "p": 0.05325987144168962,
+     "invested": 0.65,
+     "switches": 58,
+     "net 0.2%": {
+      "annual": 1.1454,
+      "sharpe": 1.5078,
+      "drawdown": -0.6669
+     },
+     "net 0.5%": {
+      "annual": 1.1145,
+      "sharpe": 1.4851,
+      "drawdown": -0.6739
+     }
+    },
+    "hold": {
+     "p": 0.15115623237450648,
+     "invested": 0.51,
+     "switches": 64,
+     "net 0.2%": {
+      "annual": 0.1437,
+      "sharpe": 0.5746,
+      "drawdown": -0.3123
+     },
+     "net 0.5%": {
+      "annual": 0.1215,
+      "sharpe": 0.5144,
+      "drawdown": -0.3256
+     }
+    },
+    "dev_q": 0.17355371900826447,
+    "verdict": "no edge"
+   },
+   {
+    "rule": "ETH above 50d average",
+    "dev": {
+     "p": 0.029843893480257115,
+     "invested": 0.51,
+     "switches": 108,
+     "net 0.2%": {
+      "annual": 1.6246,
+      "sharpe": 1.6236,
+      "drawdown": -0.6221
+     },
+     "net 0.5%": {
+      "annual": 1.5542,
+      "sharpe": 1.5882,
+      "drawdown": -0.6301
+     }
+    },
+    "hold": {
+     "p": 0.046813310772701636,
+     "invested": 0.47,
+     "switches": 84,
+     "net 0.2%": {
+      "annual": 0.2441,
+      "sharpe": 0.7201,
+      "drawdown": -0.4163
+     },
+     "net 0.5%": {
+      "annual": 0.2125,
+      "sharpe": 0.6602,
+      "drawdown": -0.4298
+     }
+    },
+    "dev_q": 0.17355371900826447,
+    "verdict": "lead"
+   },
+   {
+    "rule": "ETH above 100d average",
+    "dev": {
+     "p": 0.10422405876951331,
+     "invested": 0.55,
+     "switches": 74,
+     "net 0.2%": {
+      "annual": 1.3604,
+      "sharpe": 1.4526,
+      "drawdown": -0.6379
+     },
+     "net 0.5%": {
+      "annual": 1.3172,
+      "sharpe": 1.4301,
+      "drawdown": -0.6411
+     }
+    },
+    "hold": {
+     "p": 0.25888324873096447,
+     "invested": 0.48,
+     "switches": 84,
+     "net 0.2%": {
+      "annual": 0.0306,
+      "sharpe": 0.2829,
+      "drawdown": -0.5226
+     },
+     "net 0.5%": {
+      "annual": 0.0043,
+      "sharpe": 0.2223,
+      "drawdown": -0.5333
+     }
+    },
+    "dev_q": 0.18425657434256573,
+    "verdict": "no edge"
+   },
+   {
+    "rule": "ETH above 200d average",
+    "dev": {
+     "p": 0.0711662075298439,
+     "invested": 0.56,
+     "switches": 31,
+     "net 0.2%": {
+      "annual": 1.6798,
+      "sharpe": 1.5721,
+      "drawdown": -0.8058
+     },
+     "net 0.5%": {
+      "annual": 1.6591,
+      "sharpe": 1.563,
+      "drawdown": -0.8118
+     }
+    },
+    "hold": {
+     "p": 0.1212633953750705,
+     "invested": 0.44,
+     "switches": 28,
+     "net 0.2%": {
+      "annual": 0.1484,
+      "sharpe": 0.546,
+      "drawdown": -0.4185
+     },
+     "net 0.5%": {
+      "annual": 0.1387,
+      "sharpe": 0.5244,
+      "drawdown": -0.4264
+     }
+    },
+    "dev_q": 0.17355371900826447,
+    "verdict": "no edge"
+   },
+   {
+    "rule": "ETH 28d return above zero",
+    "dev": {
+     "p": 0.04499540863177227,
+     "invested": 0.53,
+     "switches": 162,
+     "net 0.2%": {
+      "annual": 1.351,
+      "sharpe": 1.4533,
+      "drawdown": -0.6598
+     },
+     "net 0.5%": {
+      "annual": 1.2572,
+      "sharpe": 1.4029,
+      "drawdown": -0.6901
+     }
+    },
+    "hold": {
+     "p": 0.11731528482797518,
+     "invested": 0.48,
+     "switches": 154,
+     "net 0.2%": {
+      "annual": 0.1294,
+      "sharpe": 0.4941,
+      "drawdown": -0.4565
+     },
+     "net 0.5%": {
+      "annual": 0.0772,
+      "sharpe": 0.3866,
+      "drawdown": -0.4751
+     }
+    },
+    "dev_q": 0.17355371900826447,
+    "verdict": "no edge"
+   },
+   {
+    "rule": "ETH 84d return above zero",
+    "dev": {
+     "p": 0.10192837465564739,
+     "invested": 0.54,
+     "switches": 85,
+     "net 0.2%": {
+      "annual": 1.2354,
+      "sharpe": 1.3727,
+      "drawdown": -0.8098
+     },
+     "net 0.5%": {
+      "annual": 1.188,
+      "sharpe": 1.3472,
+      "drawdown": -0.8216
+     }
+    },
+    "hold": {
+     "p": 0.42921601804850534,
+     "invested": 0.48,
+     "switches": 78,
+     "net 0.2%": {
+      "annual": -0.0314,
+      "sharpe": 0.1282,
+      "drawdown": -0.4575
+     },
+     "net 0.5%": {
+      "annual": -0.0544,
+      "sharpe": 0.0701,
+      "drawdown": -0.4736
+     }
+    },
+    "dev_q": 0.18425657434256573,
+    "verdict": "no edge"
+   },
+   {
+    "rule": "BTC Mon only",
+    "dev": {
+     "p": 0.2860422405876951,
+     "invested": 0.14,
+     "switches": 626,
+     "net 0.2%": {
+      "annual": 0.1085,
+      "sharpe": 0.4849,
+      "drawdown": -0.4752
+     },
+     "net 0.5%": {
+      "annual": -0.052,
+      "sharpe": -0.019,
+      "drawdown": -0.5522
+     }
+    },
+    "hold": {
+     "p": 0.08065425831923294,
+     "invested": 0.14,
+     "switches": 510,
+     "net 0.2%": {
+      "annual": 0.0241,
+      "sharpe": 0.2188,
+      "drawdown": -0.3895
+     },
+     "net 0.5%": {
+      "annual": -0.1242,
+      "sharpe": -0.4441,
+      "drawdown": -0.5524
+     }
+    },
+    "dev_q": 0.42163783621637835,
+    "verdict": "no edge"
+   },
+   {
+    "rule": "BTC Tue only",
+    "dev": {
+     "p": 0.857208448117539,
+     "invested": 0.14,
+     "switches": 626,
+     "net 0.2%": {
+      "annual": -0.0762,
+      "sharpe": -0.1467,
+      "drawdown": -0.5415
+     },
+     "net 0.5%": {
+      "annual": -0.2102,
+      "sharpe": -0.7096,
+      "drawdown": -0.7701
+     }
+    },
+    "hold": {
+     "p": 0.6576424139875916,
+     "invested": 0.14,
+     "switches": 510,
+     "net 0.2%": {
+      "annual": -0.1185,
+      "sharpe": -0.5729,
+      "drawdown": -0.5778
+     },
+     "net 0.5%": {
+      "annual": -0.2461,
+      "sharpe": -1.3919,
+      "drawdown": -0.7918
+     }
+    },
+    "dev_q": 0.9000688705234159,
+    "verdict": "no edge"
+   },
+   {
+    "rule": "BTC Wed only",
+    "dev": {
+     "p": 0.4288337924701561,
+     "invested": 0.14,
+     "switches": 626,
+     "net 0.2%": {
+      "annual": 0.0845,
+      "sharpe": 0.4165,
+      "drawdown": -0.5699
+     },
+     "net 0.5%": {
+      "annual": -0.0726,
+      "sharpe": -0.0929,
+      "drawdown": -0.6312
+     }
+    },
+    "hold": {
+     "p": 0.07332205301748448,
+     "invested": 0.14,
+     "switches": 509,
+     "net 0.2%": {
+      "annual": 0.0327,
+      "sharpe": 0.256,
+      "drawdown": -0.3301
+     },
+     "net 0.5%": {
+      "annual": -0.1169,
+      "sharpe": -0.4633,
+      "drawdown": -0.4911
+     }
+    },
+    "dev_q": 0.5628443526170799,
+    "verdict": "no edge"
+   },
+   {
+    "rule": "BTC Thu only",
+    "dev": {
+     "p": 0.7144168962350781,
+     "invested": 0.14,
+     "switches": 626,
+     "net 0.2%": {
+      "annual": -0.1049,
+      "sharpe": -0.1059,
+      "drawdown": -0.8011
+     },
+     "net 0.5%": {
+      "annual": -0.2348,
+      "sharpe": -0.5289,
+      "drawdown": -0.8798
+     }
+    },
+    "hold": {
+     "p": 0.9853355893965031,
+     "invested": 0.14,
+     "switches": 510,
+     "net 0.2%": {
+      "annual": -0.2692,
+      "sharpe": -1.3822,
+      "drawdown": -0.79
+     },
+     "net 0.5%": {
+      "annual": -0.3754,
+      "sharpe": -2.106,
+      "drawdown": -0.9021
+     }
+    },
+    "dev_q": 0.789618674786139,
+    "verdict": "no edge"
+   },
+   {
+    "rule": "BTC Fri only",
+    "dev": {
+     "p": 0.571625344352617,
+     "invested": 0.14,
+     "switches": 626,
+     "net 0.2%": {
+      "annual": 0.0308,
+      "sharpe": 0.2489,
+      "drawdown": -0.4218
+     },
+     "net 0.5%": {
+      "annual": -0.1184,
+      "sharpe": -0.2894,
+      "drawdown": -0.619
+     }
+    },
+    "hold": {
+     "p": 0.6745628877608573,
+     "invested": 0.14,
+     "switches": 510,
+     "net 0.2%": {
+      "annual": -0.1265,
+      "sharpe": -0.5139,
+      "drawdown": -0.5452
+     },
+     "net 0.5%": {
+      "annual": -0.2532,
+      "sharpe": -1.2285,
+      "drawdown": -0.7878
+     }
+    },
+    "dev_q": 0.7061254253767623,
+    "verdict": "no edge"
+   },
+   {
+    "rule": "BTC Sat only",
+    "dev": {
+     "p": 0.0743801652892562,
+     "invested": 0.14,
+     "switches": 625,
+     "net 0.2%": {
+      "annual": 0.1363,
+      "sharpe": 0.6517,
+      "drawdown": -0.331
+     },
+     "net 0.5%": {
+      "annual": -0.0277,
+      "sharpe": 0.0019,
+      "drawdown": -0.5366
+     }
+    },
+    "hold": {
+     "p": 0.7033276931754089,
+     "invested": 0.14,
+     "switches": 510,
+     "net 0.2%": {
+      "annual": -0.1149,
+      "sharpe": -1.1949,
+      "drawdown": -0.4712
+     },
+     "net 0.5%": {
+      "annual": -0.2432,
+      "sharpe": -2.731,
+      "drawdown": -0.7527
+     }
+    },
+    "dev_q": 0.17355371900826447,
+    "verdict": "no edge"
+   },
+   {
+    "rule": "BTC Sun only",
+    "dev": {
+     "p": 1.0,
+     "invested": 0.14,
+     "switches": 625,
+     "net 0.2%": {
+      "annual": -0.0992,
+      "sharpe": -0.3408,
+      "drawdown": -0.6692
+     },
+     "net 0.5%": {
+      "annual": -0.2299,
+      "sharpe": -1.0211,
+      "drawdown": -0.8476
+     }
+    },
+    "hold": {
+     "p": 0.32205301748448956,
+     "invested": 0.14,
+     "switches": 510,
+     "net 0.2%": {
+      "annual": -0.0439,
+      "sharpe": -0.2137,
+      "drawdown": -0.3351
+     },
+     "net 0.5%": {
+      "annual": -0.1825,
+      "sharpe": -1.218,
+      "drawdown": -0.6622
+     }
+    },
+    "dev_q": 1.0,
+    "verdict": "no edge"
+   },
+   {
+    "rule": "BTC weekend only",
+    "dev": {
+     "p": 0.6212121212121212,
+     "invested": 0.29,
+     "switches": 626,
+     "net 0.2%": {
+      "annual": 0.1358,
+      "sharpe": 0.55,
+      "drawdown": -0.5398
+     },
+     "net 0.5%": {
+      "annual": -0.0286,
+      "sharpe": 0.0782,
+      "drawdown": -0.6952
+     }
+    },
+    "hold": {
+     "p": 0.5250987027636774,
+     "invested": 0.29,
+     "switches": 510,
+     "net 0.2%": {
+      "annual": -0.0608,
+      "sharpe": -0.2507,
+      "drawdown": -0.3858
+     },
+     "net 0.5%": {
+      "annual": -0.197,
+      "sharpe": -1.0955,
+      "drawdown": -0.6933
+     }
+    },
+    "dev_q": 0.7247474747474747,
+    "verdict": "no edge"
+   },
+   {
+    "rule": "weekly top fifth by 7d return",
+    "dev": {
+     "p": 0.06669333066693331,
+     "weeks": 125,
+     "over_basket_per_week": 0.0101,
+     "net 0.2%": {
+      "annual": 1.9288,
+      "sharpe": 1.5015,
+      "drawdown": -0.6314
+     },
+     "net 0.5%": {
+      "annual": 1.6125,
+      "sharpe": 1.3993,
+      "drawdown": -0.642
+     }
+    },
+    "hold": {
+     "p": 0.18668133186681332,
+     "weeks": 254,
+     "over_basket_per_week": 0.0023,
+     "net 0.2%": {
+      "annual": -0.2219,
+      "sharpe": 0.0654,
+      "drawdown": -0.7766
+     },
+     "net 0.5%": {
+      "annual": -0.3095,
+      "sharpe": -0.0854,
+      "drawdown": -0.8398
+     }
+    },
+    "dev_q": 0.17355371900826447,
+    "verdict": "no edge"
+   },
+   {
+    "rule": "weekly top fifth by 28d return",
+    "dev": {
+     "p": 0.10528947105289471,
+     "weeks": 122,
+     "over_basket_per_week": 0.0086,
+     "net 0.2%": {
+      "annual": 2.2708,
+      "sharpe": 1.6072,
+      "drawdown": -0.6008
+     },
+     "net 0.5%": {
+      "annual": 2.1039,
+      "sharpe": 1.5602,
+      "drawdown": -0.6064
+     }
+    },
+    "hold": {
+     "p": 0.19888011198880112,
+     "weeks": 254,
+     "over_basket_per_week": 0.0022,
+     "net 0.2%": {
+      "annual": -0.2092,
+      "sharpe": 0.1117,
+      "drawdown": -0.8444
+     },
+     "net 0.5%": {
+      "annual": -0.254,
+      "sharpe": 0.0409,
+      "drawdown": -0.8624
+     }
+    },
+    "dev_q": 0.18425657434256573,
+    "verdict": "no edge"
+   },
+   {
+    "rule": "weekly top fifth by 84d return",
+    "dev": {
+     "p": 0.30116988301169884,
+     "weeks": 114,
+     "over_basket_per_week": 0.0047,
+     "net 0.2%": {
+      "annual": 1.4116,
+      "sharpe": 1.2888,
+      "drawdown": -0.6534
+     },
+     "net 0.5%": {
+      "annual": 1.3346,
+      "sharpe": 1.262,
+      "drawdown": -0.6558
+     }
+    },
+    "hold": {
+     "p": 0.2502749725027497,
+     "weeks": 254,
+     "over_basket_per_week": 0.0017,
+     "net 0.2%": {
+      "annual": -0.1953,
+      "sharpe": 0.0946,
+      "drawdown": -0.802
+     },
+     "net 0.5%": {
+      "annual": -0.2211,
+      "sharpe": 0.0522,
+      "drawdown": -0.8073
+     }
+    },
+    "dev_q": 0.42163783621637835,
+    "verdict": "no edge"
+   }
+  ]
+ },
+ "carry": {
+  "t_bill": {
+   "2022": 0.02,
+   "2023": 0.0505,
+   "2024": 0.0495,
+   "2025": 0.0405,
+   "2026": 0.0377
+  },
+  "coins": {
+   "BTC": {
+    "since": "2023-07-22",
+    "always": {
+     "annual_on_capital": 0.0899,
+     "by_year": {
+      "2023": 0.0905,
+      "2024": 0.1576,
+      "2025": 0.0676,
+      "2026": 0.0346
+     },
+     "worst_fall": -0.0073,
+     "worst_30d": -0.006,
+     "negative_days": 0.108,
+     "invested": 1.0
+    },
+    "when rich": {
+     "annual_on_capital": 0.0469,
+     "by_year": {
+      "2023": 0.0813,
+      "2024": 0.122,
+      "2025": 0.0129,
+      "2026": -0.0111
+     },
+     "worst_fall": -0.0194,
+     "worst_30d": -0.0076,
+     "negative_days": 0.108,
+     "invested": 0.51
+    },
+    "last_90d_annual_on_capital": 0.0519
+   },
+   "DOGE": {
+    "since": "2023-07-22",
+    "always": {
+     "annual_on_capital": 0.1224,
+     "by_year": {
+      "2023": 0.1767,
+      "2024": 0.2441,
+      "2025": 0.0554,
+      "2026": 0.033
+     },
+     "worst_fall": -0.0189,
+     "worst_30d": -0.0128,
+     "negative_days": 0.172,
+     "invested": 1.0
+    },
+    "when rich": {
+     "annual_on_capital": 0.0922,
+     "by_year": {
+      "2023": 0.2117,
+      "2024": 0.2161,
+      "2025": 0.0025,
+      "2026": 0.0023
+     },
+     "worst_fall": -0.011,
+     "worst_30d": -0.0073,
+     "negative_days": 0.172,
+     "invested": 0.46
+    },
+    "last_90d_annual_on_capital": 0.0291
+   },
+   "ETH": {
+    "since": "2023-07-22",
+    "always": {
+     "annual_on_capital": 0.0881,
+     "by_year": {
+      "2023": 0.1374,
+      "2024": 0.1436,
+      "2025": 0.0536,
+      "2026": 0.0357
+     },
+     "worst_fall": -0.0029,
+     "worst_30d": -0.002,
+     "negative_days": 0.123,
+     "invested": 1.0
+    },
+    "when rich": {
+     "annual_on_capital": 0.0375,
+     "by_year": {
+      "2023": 0.0979,
+      "2024": 0.1024,
+      "2025": -0.0025,
+      "2026": -0.0158
+     },
+     "worst_fall": -0.0254,
+     "worst_30d": -0.0058,
+     "negative_days": 0.123,
+     "invested": 0.43
+    },
+    "last_90d_annual_on_capital": 0.0429
+   },
+   "SOL": {
+    "since": "2023-07-22",
+    "always": {
+     "annual_on_capital": 0.0813,
+     "by_year": {
+      "2023": 0.1123,
+      "2024": 0.1843,
+      "2025": 0.0321,
+      "2026": 0.0037
+     },
+     "worst_fall": -0.0234,
+     "worst_30d": -0.0151,
+     "negative_days": 0.241,
+     "invested": 1.0
+    },
+    "when rich": {
+     "annual_on_capital": 0.0569,
+     "by_year": {
+      "2023": 0.1484,
+      "2024": 0.1472,
+      "2025": -0.0091,
+      "2026": -0.0099
+     },
+     "worst_fall": -0.0205,
+     "worst_30d": -0.0084,
+     "negative_days": 0.241,
+     "invested": 0.38
+    },
+    "last_90d_annual_on_capital": 0.0331
+   },
+   "equal mix": {
+    "since": "2023-07-22",
+    "always": {
+     "annual_on_capital": 0.0954,
+     "by_year": {
+      "2023": 0.1292,
+      "2024": 0.1824,
+      "2025": 0.0521,
+      "2026": 0.0268
+     },
+     "worst_fall": -0.0096,
+     "worst_30d": -0.0086,
+     "negative_days": 0.139,
+     "invested": 1.0
+    },
+    "when rich": {
+     "annual_on_capital": 0.0592,
+     "by_year": {
+      "2023": 0.1446,
+      "2024": 0.1484,
+      "2025": -0.0027,
+      "2026": -0.0078
+     },
+     "worst_fall": -0.0152,
+     "worst_30d": -0.0071,
+     "negative_days": 0.139,
+     "invested": 0.41
+    },
+    "last_90d_annual_on_capital": 0.0393
+   }
+  }
+ }
+}

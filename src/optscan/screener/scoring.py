@@ -29,7 +29,9 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
+from optscan.analytics.greeks import bsm_price
 from optscan.analytics.ivrank import Confidence
+from optscan.analytics.returns import CONTRACT_SIZE
 from optscan.models import Opportunity, ScoreComponents
 from optscan.screener.config import ScreenConfig
 from optscan.screener.context import ExpiryAnalysis, SymbolAnalysis
@@ -102,6 +104,43 @@ def score_premium(candidate: Candidate, config: ScreenConfig) -> float:
         )
         return scaled * 0.75  # discounted for having no honest capital denominator
     return 0.0
+
+
+def expected_profit(candidate: Candidate, spot: float, rate: float) -> float | None:
+    """Average dollars at expiry if the short option's implied vol is the right one.
+
+    Break even win rate against probability of profit is the same comparison, for a
+    position that wins or loses in full. This one also counts finishing between the
+    strikes, and means something for a cash secured put, whose worst case is a stock at
+    zero.
+
+    Priced to trade: every leg gives up half its spread. At mid the figure would be close
+    to zero by construction, because the odds came from the same quotes, so what is left
+    is the skew between the legs less the cost of getting in. **It is not a forecast.** It
+    says which positions the option market itself prices least badly.
+    """
+    sigma = candidate.short_iv
+    if not sigma or sigma <= 0 or spot <= 0:
+        return None
+    years = max(candidate.profile.dte, 1) / 365.0
+    grown = math.exp(rate * years)
+    total = 0.0
+    for leg in candidate.legs:
+        if leg.mid is None or leg.bid is None or leg.ask is None:
+            return None
+        paid_out = bsm_price(leg.right, spot, leg.strike, years, rate, sigma) * grown
+        sign = 1 if leg.is_short else -1
+        total += sign * (leg.mid - paid_out) * leg.quantity
+        total -= max(leg.ask - leg.bid, 0.0) / 2 * leg.quantity
+    return total * CONTRACT_SIZE - candidate.profile.commission
+
+
+def score_value(expected: float | None, capital: float | None, config: ScreenConfig):
+    """Expected profit per dollar put up, ramped. None when either is unknown."""
+    if expected is None or not capital or capital <= 0:
+        return None
+    norm = config.normalization
+    return ramp(expected / capital, norm.expected_return_floor, norm.expected_return_ceiling)
 
 
 def score_probability(candidate: Candidate, config: ScreenConfig) -> float:
@@ -199,9 +238,11 @@ def score_candidate(
 ) -> Opportunity:
     """Score a candidate and package it as an Opportunity."""
     risk = _event_risk(candidate, analysis, expiry, config)
+    expected = expected_profit(candidate, analysis.spot, analysis.rate)
 
     components = ScoreComponents(
         premium=score_premium(candidate, config),
+        value=score_value(expected, candidate.profile.capital, config),
         iv_rank=score_iv_rank(analysis),
         liquidity=candidate.liquidity_score if candidate.liquidity_score is not None else 0.0,
         probability=score_probability(candidate, config),
@@ -240,6 +281,7 @@ def score_candidate(
         annualized_return=candidate.profile.annualized_return,
         probability_of_profit=candidate.probability_of_profit,
         probability_of_touch=candidate.probability_of_touch,
+        expected_value=expected,
         short_delta=candidate.short_delta,
         net_delta=candidate.net_delta,
         width=candidate.width,

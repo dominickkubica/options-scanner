@@ -174,8 +174,9 @@ venv\Scripts\python -m optscan validate    # the report, or a refusal to give on
 ```
 
 `record` logs everything, not the top few: a study that records only what the score
-already likes cannot test the score. Neither a recorded score nor a recorded outcome can
-be overwritten.
+already likes cannot test the score. Neither a recorded score nor the price an outcome
+settled at can be overwritten. `resolve --recheck` redoes the arithmetic at those same
+prices, for after a settlement bug is fixed, and marks every row it changes.
 
 The report will refuse to draw a conclusion for a while, and that is the study working.
 It needs resolved outcomes, outcomes need expiries to pass, and the unit of independence
@@ -339,11 +340,8 @@ Every module states its own assumptions, and these are the ones that bite:
   the codebase and no plan for one.
 - **It does not give advice.** A high score is a candidate to review, not a
   recommendation, and nobody here is a licensed advisor.
-- **It does not claim its scores predict anything.** Phase 8 built the mechanism to test
-  that claim and the test has not returned an answer yet. The honest answer may be no.
-- **It has never resolved a real outcome.** The settling path is covered by offline
-  tests only. The first real settlement cannot happen before the first logged expiry
-  passes.
+- **It does not claim its scores predict anything.** Settled candidates have about broken
+  even, high scores included. `optscan validate` prints the current figures.
 - **It does not know its own IV rank yet.** Only a handful of sessions have been
   captured, so every IV rank reads `insufficient`. That is correct behaviour, not a bug,
   and only time fixes it.

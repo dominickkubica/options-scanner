@@ -171,6 +171,84 @@ class SignalsOut(ApiModel):
     notes: list[str] = Field(default_factory=list)
 
 
+class SweepRowOut(ApiModel):
+    """One strategy from the sweep. "before" and "after" are either side of the split."""
+
+    strategy: str
+    direction: str
+    hold: int
+    trades: int
+    edge_before: float
+    edge_after: float
+    z_before: float
+    z_after: float
+    q_after: float | None
+    annual_before: float
+    annual_after: float
+    sharpe_after: float
+    drawdown_after: float
+    invested: float
+    verdict: str
+
+
+class SweepAccountOut(ApiModel):
+    annual: float
+    volatility: float
+    sharpe: float
+    drawdown: float
+    invested: float
+    names: float
+
+
+class SweepOut(ApiModel):
+    """The last strategy sweep, best evidence first."""
+
+    generated_at: datetime
+    strategies: int
+    symbols: int
+    split: date
+    first_day: date
+    last_day: date
+    #: The score the best of this many strategies reaches by luck, one time in twenty.
+    luck_bar: float
+    past_luck_bar: int
+    #: Rank correlation between the two halves, over every strategy.
+    carry: float
+    relative: bool = False
+    followed: int = 0
+    beat_owning: int = 0
+    #: Owning every name in equal parts, in each half.
+    held: dict[str, SweepAccountOut]
+    rows: list[SweepRowOut]
+    seconds: float
+    notes: list[str] = Field(default_factory=list)
+
+
+class LeadOut(ApiModel):
+    """One lead's paper record since its rules were fixed."""
+
+    key: str
+    title: str
+    rule: str
+    found: str
+    since: date
+    open: int
+    closed: int
+    weeks: int
+    win_rate: float | None
+    average: float | None
+    over_benchmark: float | None
+    t: float | None
+    verdict: str
+    holding: list[str] = Field(default_factory=list)
+
+
+class LeadsOut(ApiModel):
+    leads: list[LeadOut]
+    min_weeks: int
+    min_trades: int
+
+
 class BacktestRuleOut(ApiModel):
     """One entry rule the UI may offer."""
 
@@ -873,6 +951,7 @@ class LegOut(ApiModel):
 
 class ScoreComponentsOut(ApiModel):
     premium: float
+    value: float | None = None
     iv_rank: float | None
     liquidity: float
     probability: float
@@ -900,6 +979,12 @@ class OpportunityOut(ApiModel):
 
     probability_of_profit: float | None
     probability_of_touch: float | None
+    #: Average dollars a contract at expiry on the option market's own odds, after paying
+    #: the spread. Compare plays with it; it is not a forecast.
+    expected_value: float | None = None
+    expected_return: float | None = None
+    #: Share of the time a capped position must win to break even. None when uncapped.
+    breakeven_win_rate: float | None = None
     #: Absolute delta of the short leg nearest to being tested. Deliberately NOT the net
     #: position delta: on a condor the two shorts cancel to near zero, which describes
     #: the lean and says nothing about assignment risk.
@@ -976,9 +1061,12 @@ class ScanOut(ApiModel):
             "requested, which is not the same as there being none."
         ),
     )
+    #: The weight on each score component, so a card can show what its score is made of.
+    weights: dict[str, float] = Field(default_factory=dict)
     notes: list[str] = Field(default_factory=list)
     disclaimer: str = (
-        "Scores rank candidates for review. They have not been validated against outcomes."
+        "Scores sort a list for review. Settled past plays have about broken even, high "
+        "scores included, so a high score is not a reason to expect a profit."
     )
 
 

@@ -87,6 +87,65 @@ function StrategyCard({ strategy }) {
   );
 }
 
+const LEAD_TONE = { passed: "pos", failed: "neg" };
+
+const share = (value, digits = 1) =>
+  value == null ? "-" : `${value > 0 ? "+" : ""}${(value * 100).toFixed(digits)}%`;
+
+// Ideas that looked good in a search and are being traded on paper by the daily job, so
+// that luck has a chance to show itself before any money is involved.
+function LeadsPanel() {
+  const { data } = useAsync(() => api.leads().catch(() => null), [], { cacheKey: "leads" });
+  if (!data) return null;
+  return (
+    <Panel
+      title="On trial"
+      right={<span className="muted">paper trades since {data.leads[0]?.since}</span>}
+    >
+      <Note>
+        These looked good on past data and are not proven. Each is traded on paper every
+        day at the quoted bid and ask. A verdict needs {data.min_weeks} weeks and{" "}
+        {data.min_trades} closed trades.
+      </Note>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th className="left">Lead</th>
+              <th>Open</th>
+              <th>Closed</th>
+              <th>Won</th>
+              <th title="Average return per dollar at risk, after paying the spread">Average</th>
+              <th>Weeks</th>
+              <th className="left">Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.leads.map((lead) => (
+              <tr key={lead.key}>
+                <td className="left lead-cell">
+                  <strong>{lead.title}</strong>
+                  <div className="muted">{lead.rule}</div>
+                  <div className="muted">In the search: {lead.found}</div>
+                  {lead.holding.length > 0 && (
+                    <div className="muted">Holding {lead.holding.slice(0, 12).join(", ")}</div>
+                  )}
+                </td>
+                <td>{lead.open}</td>
+                <td>{lead.closed}</td>
+                <td>{lead.win_rate == null ? "-" : `${Math.round(lead.win_rate * 100)}%`}</td>
+                <td>{share(lead.average)}</td>
+                <td>{lead.weeks}</td>
+                <td className={`left ${LEAD_TONE[lead.verdict] || "muted"}`}>{lead.verdict}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Panel>
+  );
+}
+
 export default function Ideas({ onSelect }) {
   const [freshness, setFreshness] = useState(3);
   const ideas = useAsync(() => api.ideas({ freshness }), [freshness], {
@@ -201,6 +260,8 @@ export default function Ideas({ onSelect }) {
           <StrategyCard key={strategy.key} strategy={strategy} />
         ))}
       </Panel>
+
+      <LeadsPanel />
     </>
   );
 }

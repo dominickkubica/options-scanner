@@ -14,6 +14,7 @@ Known limits, stated rather than papered over:
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 from datetime import UTC, date, datetime, timedelta
 from typing import Any, ClassVar
@@ -123,7 +124,8 @@ class YFinanceProvider(MarketDataProvider):
     realtime: ClassVar[bool] = False
 
     def _ticker(self, symbol: str) -> yf.Ticker:
-        return yf.Ticker(symbol.strip().upper())
+        # Yahoo writes a share class with a dash: BRK.B is BRK-B there.
+        return yf.Ticker(re.sub(r"\.([A-Z])$", r"-\1", symbol.strip().upper()))
 
     #: Yahoo's batch quote endpoint. One request for many symbols, which is the only
     #: shape of yfinance access safe to poll: the per-Ticker path costs one request per
@@ -486,13 +488,17 @@ class YFinanceProvider(MarketDataProvider):
             close = _clean_float(row.get("Close"))
             if ts is None or close is None:
                 continue
+            opened = _clean_float(row.get("Open")) or close
+            # Yahoo prints an open or a close a few cents outside its own range now and
+            # then. Refusing the bar refused the symbol's whole history, and with it every
+            # settlement that needed any other day of it.
             bars.append(
                 PriceBar(
                     symbol=symbol,
                     ts=ts,
-                    open=_clean_float(row.get("Open")) or close,
-                    high=_clean_float(row.get("High")) or close,
-                    low=_clean_float(row.get("Low")) or close,
+                    open=opened,
+                    high=max(_clean_float(row.get("High")) or close, opened, close),
+                    low=min(_clean_float(row.get("Low")) or close, opened, close),
                     close=close,
                     volume=_clean_int(row.get("Volume")),
                     fetched_at=fetched_at,

@@ -154,6 +154,7 @@ class TestConfigLoading:
             ScreenConfig.model_validate(
                 {
                     "weights": {
+                        "value": 0,
                         "premium": 0,
                         "iv_rank": 0,
                         "liquidity": 0,

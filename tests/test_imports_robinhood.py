@@ -163,6 +163,10 @@ class TestParsing:
         assert txn.amount is None
         assert txn.fee is None
 
+    def test_stock_lending_income_is_cash(self):
+        (txn,) = parse_rows([row("12/7/2026", "BITX", "Stock Lending", "SLIP", "", "", "$0.01")])
+        assert (txn.kind, txn.amount) == (TxnKind.CASH, 0.01)
+
     def test_unknown_transaction_code_is_fatal(self):
         """Silently skipping a code that moves contracts hides legs from the profit."""
         with pytest.raises(UnknownTransactionCode) as caught:

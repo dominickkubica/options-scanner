@@ -56,6 +56,9 @@ MAX_CONFLICT_EXAMPLES = 3
 #: vol carries two thousandths of a vol point, so this is tighter than either.
 _TOLERANCE = 1e-6
 
+#: A price ratio further from 1 than this is a split. No ordinary dividend is this big.
+SPLIT_SIZED = 0.2
+
 
 @dataclass(frozen=True, slots=True)
 class VendorImportReport:
@@ -73,6 +76,8 @@ class VendorImportReport:
     first_session: date | None
     last_session: date | None
     conflict_examples: tuple[str, ...] = field(default_factory=tuple)
+    #: Rows on an old split or dividend adjustment, moved onto the new one.
+    rows_restated: int = 0
 
     @property
     def already_known(self) -> bool:
@@ -161,16 +166,48 @@ def _replace(conn: sqlite3.Connection, row_id: int, bar: VendorDailyBar, now: st
     )
 
 
-def import_daily_bars(
+def _rescale_older(
+    conn: sqlite3.Connection, existing: dict[str, sqlite3.Row], first: VendorDailyBar
+) -> None:
+    """Move the bars before a restated series onto its scale.
+
+    The ratio on the first bar both sides hold is the adjustment those older bars missed.
+    Volume moves only for a split: a dividend changes what a share is said to have cost
+    and not how many changed hands.
+    """
+    key = first.session_date.isoformat()
+    met = existing.get(key)
+    if met is None or not met["close"] or not first.close:
+        return
+    ratio = first.close / met["close"]
+    if abs(ratio - 1) <= _TOLERANCE:
+        return
+    shares = 1 / ratio if abs(ratio - 1) > SPLIT_SIZED else 1.0
+    conn.executemany(
+        "UPDATE vendor_daily SET open = open * ?, high = high * ?, low = low * ?, "
+        "close = close * ?, adj_close = adj_close * ?, vwap = vwap * ?, volume = volume * ? "
+        "WHERE id = ?",
+        [(*[ratio] * 6, shares, row["id"]) for day, row in existing.items() if day < key],
+    )
+
+
+def import_daily_bars(  # noqa: PLR0912
     conn: sqlite3.Connection,
     bars: Sequence[VendorDailyBar],
     *,
     file_name: str | None = None,
+    restated: bool = False,
 ) -> VendorImportReport:
     """Store what is new, count what is already held, never overwrite a finished session.
 
     The one row that is replaced is a bar stored before its own session had closed: that
     was never the day's bar, only the day so far.
+
+    `restated` is for a vendor that serves an adjusted series. Every split and dividend
+    rewrites the whole of one, so a stored bar that disagrees is on an old scale rather
+    than being evidence worth keeping, and the bars the fetch did not reach back to have to
+    move with it. Keeping the first values left SOXX jumping between two prices a factor of
+    three apart, on and off for two months, after its split in November 2026.
 
     Every bar must carry the same source and symbol; mixing them in one call would
     make the report meaningless and is a programming error rather than a data one.
@@ -208,7 +245,7 @@ def import_daily_bars(
         )
     }
 
-    inserted = duplicate = conflicting = corrected = 0
+    inserted = duplicate = conflicting = corrected = restated_rows = 0
     examples: list[str] = []
     pending: list[tuple] = []
 
@@ -220,6 +257,9 @@ def import_daily_bars(
                 duplicate += 1
             elif _stored_unfinished(row, bar.session_date):
                 corrected += 1
+                _replace(conn, row["id"], bar, now)
+            elif restated:
+                restated_rows += 1
                 _replace(conn, row["id"], bar, now)
             else:
                 conflicting += 1
@@ -250,6 +290,9 @@ def import_daily_bars(
         )
         inserted += 1
 
+    if restated_rows:
+        _rescale_older(conn, existing, min(bars, key=lambda bar: bar.session_date))
+
     if pending:
         conn.executemany(
             """
@@ -271,6 +314,7 @@ def import_daily_bars(
         rows_duplicate=duplicate,
         rows_conflicting=conflicting,
         rows_corrected=corrected,
+        rows_restated=restated_rows,
         first_session=bars[0].session_date,
         last_session=bars[-1].session_date,
         conflict_examples=tuple(examples),
@@ -306,6 +350,7 @@ def import_daily_bars(
         duplicate=duplicate,
         conflicting=conflicting,
         corrected=corrected,
+        restated=restated_rows,
     )
     return report
 

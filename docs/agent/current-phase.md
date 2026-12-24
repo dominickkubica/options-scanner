@@ -17,7 +17,9 @@ under "Archived from CLAUDE.md, 2026-10-22"):
 | 2026-10-21 | validation metric is return on capital within strategy; `optscan conditions` (forward gamma record); managed vertical spreads + `in_sigmas` in the backtester; overnight entry-edge studies in `scripts/studies/` |
 | 2026-10-22 | call debit spread plans on oversold bounce ideas; study harness; `scripts/check.ps1`; generated wiring map (`optscan map`, `map/`), trap tests, CI workflow, `docs/` + `scripts/build_doc.py`; debit positions with planned exits, `optscan forward-test`, `conditions` job, suite on pre-push |
 
-### Where things stand (2026-10-22)
+| 2026-12-23 | live price recovery and faster pages; `optscan sweep` (every strategy against every calendar shift); plays ranked on expected value; condor settlement and price adjustment repaired; wide edge search across stocks, options, crypto and betting |
+
+### Where things stand (2026-12-23)
 
 - **The only validated edge is `oversold_bounce` on the stock**: RSI(14) <= 30, long five
   sessions. Re-confirmed on the 2022-26 holdout at +0.96% over its null, p=0.017.
@@ -30,6 +32,9 @@ under "Archived from CLAUDE.md, 2026-10-22"):
   the 0-1 DTE tape, indicator-confluence switches, the composite score within strategy.
 - **The composite score does not rank within a strategy.** The old "anti-correlated with
   profit" claim was mostly position size; see DECISIONS 2026-10-21.
+- **The wide search of 2026-12-23 confirmed nothing new.** Leads worth a forward test: call
+  credit spreads on names near their one year high, and bitcoin held only above its 200 day
+  average. See DECISIONS for what was tried and `scripts/studies/results/` for the numbers.
 - **Gamma cannot be backtested** (no historical per-strike open interest exists for this
   project). `optscan conditions` records it forward and **is not yet in the schedule**.
 - **Re-run `optscan validate` around late November 2026**, once rows recorded with an IV
@@ -115,8 +120,9 @@ a regression test now pins that shape.
 ### Rules Phase 8 adds
 
 - **Log everything the screen surfaces, not the top N.** `--limit` warns when used.
-- **Never overwrite a recorded score or a recorded outcome.** Both tables refuse. A
-  resolved outcome stays attached to the score the candidate was actually given.
+- **Never overwrite a recorded score or the price an outcome settled at.** Both tables
+  refuse. `resolve --recheck` redoes the arithmetic at the recorded price and notes the row.
+  A resolved outcome stays attached to the score the candidate was actually given.
 - **Calibration is measured on the event, not on profit.** A position can be breached and
   still make money; scoring on profit lets a model be wrong and look right.
 - **Hold to expiry is a counterfactual and is labelled on every report.** It is used

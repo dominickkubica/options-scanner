@@ -17,6 +17,7 @@ Every `optscan` command, its handler in `cli.py`, and the modules the handler im
 | `import-fill-times` | `_cmd_import_fill_times` | `console.py`, `imports/fill_times.py`, `providers/robinhood_orders.py`, `storage/db.py`, `storage/journal_book.py`, `storage/ledger.py` |
 | `import-history` | `_cmd_import_history` | `imports/marketchameleon.py`, `storage/db.py`, `storage/vendor.py` |
 | `import` | `_cmd_import` | `imports/`, `storage/db.py`, `storage/ledger.py` |
+| `leads` | `_cmd_leads` | `jobs/leads.py`, `jobs/sweep.py`, `market_calendar.py`, `providers/` |
 | `manage` | `_cmd_manage` | `jobs/manage.py`, `providers/`, `screener/config.py` |
 | `map` | `_cmd_map` | `repomap.py` |
 | `position` | `_cmd_position` | `jobs/ideas.py`, `storage/db.py`, `storage/positions.py` |
@@ -32,6 +33,7 @@ Every `optscan` command, its handler in `cli.py`, and the modules the handler im
 | `signals` | `_cmd_signals` | `console.py`, `jobs/signals.py`, `storage/db.py`, `storage/signals.py`, `universe.py` |
 | `snapshot` | `_cmd_snapshot` | `jobs/snapshot.py`, `providers/`, `universe.py` |
 | `status` | `_cmd_status` | `console.py`, `jobs/health.py`, `jobs/snapshot.py`, `market_calendar.py`, `storage/db.py` |
+| `sweep` | `_cmd_sweep` | `jobs/sweep.py` |
 | `trades` | `_cmd_trades` | `analytics/ledger.py`, `console.py`, `storage/db.py`, `storage/ledger.py` |
 | `validate` | `_cmd_validate` | `analytics/calibration.py`, `jobs/validate.py`, `storage/db.py`, `storage/validation.py` |
 | `watchlist` | `_cmd_watchlist` | `storage/db.py` |

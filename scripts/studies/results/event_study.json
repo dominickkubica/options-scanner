@@ -1,0 +1,770 @@
+{
+ "parts": {
+  "funds": [
+   {
+    "name": "C1 funds, widest fifth, against the average fund",
+    "hold_sessions": 21,
+    "early": {
+     "trades": 68,
+     "clusters": 68,
+     "net": -0.0010730214993049816,
+     "net_cluster": -0.0010730214993049816,
+     "median": -0.0027655832687797774,
+     "per_year": -0.01287625799165978,
+     "p": 0.6820794801299676
+    },
+    "late": {
+     "trades": 58,
+     "clusters": 58,
+     "net": -0.000501812786323992,
+     "net_cluster": -0.000501812786323992,
+     "median": 0.0001502288477799997,
+     "per_year": -0.006021753435887904,
+     "p": 0.7020744813796551
+    },
+    "now": {
+     "NAC": {
+      "gap": -0.0898,
+      "from_own_year": -0.094
+     },
+     "PDI": {
+      "gap": -0.0622,
+      "from_own_year": -0.0913
+     },
+     "NAN": {
+      "gap": -0.0915,
+      "from_own_year": -0.0845
+     },
+     "IIM": {
+      "gap": -0.083,
+      "from_own_year": -0.0844
+     },
+     "HPS": {
+      "gap": -0.0731,
+      "from_own_year": -0.0836
+     },
+     "EVN": {
+      "gap": -0.0945,
+      "from_own_year": -0.0825
+     },
+     "LGI": {
+      "gap": -0.109,
+      "from_own_year": -0.0821
+     },
+     "PCN": {
+      "gap": -0.0536,
+      "from_own_year": -0.0798
+     }
+    },
+    "q_late": 1.0,
+    "passed": false
+   },
+   {
+    "name": "C1 the same, plain return",
+    "hold_sessions": 21,
+    "early": {
+     "trades": 68,
+     "clusters": 68,
+     "net": 0.009475078997188332,
+     "net_cluster": 0.009475078997188332,
+     "median": 0.010581041788395768,
+     "per_year": 0.11370094796625997,
+     "p": 0.1042239440139965
+    },
+    "late": {
+     "trades": 58,
+     "clusters": 58,
+     "net": 0.0043108148825124,
+     "net_cluster": 0.0043108148825124,
+     "median": 0.00470494969422207,
+     "per_year": 0.051729778590148795,
+     "p": 0.17770557360659836
+    },
+    "context": true
+   }
+  ],
+  "dividends": [
+   {
+    "name": "D1 dividend capture",
+    "hold_sessions": 1,
+    "early": {
+     "trades": 4684,
+     "clusters": 344,
+     "net": -0.0025958863032311025,
+     "net_cluster": -0.0027568114043979956,
+     "median": -0.0024826611835649425,
+     "per_year": -0.6541633484142378,
+     "p": 1.0
+    },
+    "late": {
+     "trades": 3733,
+     "clusters": 256,
+     "net": -0.0015027129432883513,
+     "net_cluster": -0.0017899291734068908,
+     "median": -0.0020751091727948187,
+     "per_year": -0.3786836617086645,
+     "p": 1.0
+    },
+    "q_late": 1.0,
+    "passed": false
+   },
+   {
+    "name": "D2 week before ex-date",
+    "hold_sessions": 5,
+    "early": {
+     "trades": 4671,
+     "clusters": 343,
+     "net": -0.0019986765238672556,
+     "net_cluster": -0.0019856875988271926,
+     "median": -0.0025517465927041632,
+     "per_year": -0.10073329680290968,
+     "p": 0.9982504373906523
+    },
+    "late": {
+     "trades": 3733,
+     "clusters": 256,
+     "net": -0.0027816348953410915,
+     "net_cluster": -0.0026875511062750125,
+     "median": -0.003959280245371665,
+     "per_year": -0.14019439872519102,
+     "p": 0.994751312171957
+    },
+    "q_late": 1.0,
+    "passed": false
+   }
+  ],
+  "index": [
+   {
+    "name": "X1 additions before the date",
+    "hold_sessions": 3,
+    "early": {
+     "trades": 111,
+     "clusters": 78,
+     "net": -0.00441964296693894,
+     "net_cluster": -0.0021621427387667046,
+     "median": -0.010572794451276677,
+     "per_year": -0.371250009222871,
+     "p": 0.6550862284428893
+    },
+    "late": {
+     "trades": 82,
+     "clusters": 52,
+     "net": 0.011512595179810403,
+     "net_cluster": 0.013775785295899788,
+     "median": 0.008765333825117573,
+     "per_year": 0.9670579951040739,
+     "p": 0.04323919020244939
+    },
+    "q_late": 0.31348412896775807,
+    "passed": false
+   },
+   {
+    "name": "X2 additions shorted after",
+    "hold_sessions": 20,
+    "early": {
+     "trades": 112,
+     "clusters": 79,
+     "net": 0.007312473933583359,
+     "net_cluster": 0.0028061458389916686,
+     "median": 0.008841651579850509,
+     "per_year": 0.09213717156315032,
+     "p": 0.37190702324418895
+    },
+    "late": {
+     "trades": 82,
+     "clusters": 53,
+     "net": 0.01022703993480964,
+     "net_cluster": 0.018204792706376743,
+     "median": 0.003636768169551054,
+     "per_year": 0.12886070317860146,
+     "p": 0.09522619345163709
+    },
+    "q_late": 0.34791302174456384,
+    "passed": false
+   },
+   {
+    "name": "X3 removals bought",
+    "hold_sessions": 63,
+    "early": {
+     "trades": 47,
+     "clusters": 33,
+     "net": 0.08020555803876739,
+     "net_cluster": 0.10290880082272237,
+     "median": -0.013854142888379826,
+     "per_year": 0.32082223215506955,
+     "p": 0.05598600349912522
+    },
+    "late": {
+     "trades": 47,
+     "clusters": 25,
+     "net": -0.020334856882274335,
+     "net_cluster": -0.030210936345088635,
+     "median": -0.03705797078094386,
+     "per_year": -0.08133942752909734,
+     "p": 0.8170457385653587
+    },
+    "q_late": 1.0,
+    "passed": false
+   },
+   {
+    "name": "S1 spin-offs 126",
+    "hold_sessions": 126,
+    "early": {
+     "trades": 58,
+     "clusters": 50,
+     "net": 0.055661750121430015,
+     "net_cluster": 0.048154569044464565,
+     "median": -4.637688247909576e-05,
+     "per_year": 0.11132350024286003,
+     "p": 0.15696075981004748
+    },
+    "late": {
+     "trades": 35,
+     "clusters": 31,
+     "net": 0.09054150465590409,
+     "net_cluster": 0.10006087270453203,
+     "median": 0.06358135244721887,
+     "per_year": 0.18108300931180818,
+     "p": 0.03724068982754311
+    },
+    "q_late": 0.31348412896775807,
+    "passed": false
+   },
+   {
+    "name": "S1 spin-offs 252",
+    "hold_sessions": 252,
+    "early": {
+     "trades": 58,
+     "clusters": 50,
+     "net": 0.08062087046995313,
+     "net_cluster": 0.0672735461711179,
+     "median": 0.013131539252394082,
+     "per_year": 0.08062087046995313,
+     "p": 0.21469632591852036
+    },
+    "late": {
+     "trades": 33,
+     "clusters": 29,
+     "net": 0.4073530438949581,
+     "net_cluster": 0.43169493767193196,
+     "median": 0.16477450511817682,
+     "per_year": 0.4073530438949581,
+     "p": 0.000999750062484379
+    },
+    "q_late": 0.02899275181204699,
+    "passed": false
+   }
+  ],
+  "earnings": [
+   {
+    "name": "E1 surprise drift 5, long and short",
+    "hold_sessions": 5,
+    "early": {
+     "trades": 2147,
+     "clusters": 268,
+     "net": -0.002980021697828576,
+     "net_cluster": -0.00422884696224121,
+     "median": -0.0038159805694296402,
+     "per_year": -0.15019309357056024,
+     "p": 0.9882529367658085
+    },
+    "late": {
+     "trades": 1849,
+     "clusters": 218,
+     "net": -0.0008058110542294714,
+     "net_cluster": -0.0009754716078165733,
+     "median": -0.0005041380424482943,
+     "per_year": -0.04061287713316536,
+     "p": 0.6268432891777056
+    },
+    "q_late": 1.0,
+    "passed": false
+   },
+   {
+    "name": "E1 surprise drift 5, long only",
+    "hold_sessions": 5,
+    "early": {
+     "trades": 1103,
+     "clusters": 235,
+     "net": -0.00540618814258511,
+     "net_cluster": -0.005597445647694206,
+     "median": -0.0077265234772245835,
+     "per_year": -0.27247188238628955,
+     "p": 0.9910022494376406
+    },
+    "late": {
+     "trades": 902,
+     "clusters": 186,
+     "net": -0.0005710437495822093,
+     "net_cluster": -0.00011304478319887703,
+     "median": -0.0014202146667428627,
+     "per_year": -0.028780604978943348,
+     "p": 0.4971257185703574
+    },
+    "q_late": 1.0,
+    "passed": false
+   },
+   {
+    "name": "E1 surprise drift 20, long and short",
+    "hold_sessions": 20,
+    "early": {
+     "trades": 2147,
+     "clusters": 268,
+     "net": -0.003562643066772756,
+     "net_cluster": -0.006859844885518122,
+     "median": -0.0005169257771311161,
+     "per_year": -0.044889302641336726,
+     "p": 0.9792551862034491
+    },
+    "late": {
+     "trades": 1844,
+     "clusters": 216,
+     "net": -0.0004722463027043977,
+     "net_cluster": 0.0017599940841108853,
+     "median": -0.0011833416978044436,
+     "per_year": -0.005950303414075411,
+     "p": 0.42314421394651336
+    },
+    "q_late": 0.9996923845961587,
+    "passed": false
+   },
+   {
+    "name": "E1 surprise drift 20, long only",
+    "hold_sessions": 20,
+    "early": {
+     "trades": 1103,
+     "clusters": 235,
+     "net": -0.004820647544024265,
+     "net_cluster": -0.007395739236015019,
+     "median": -0.008067517951878723,
+     "per_year": -0.060740159054705735,
+     "p": 0.9487628092976755
+    },
+    "late": {
+     "trades": 900,
+     "clusters": 185,
+     "net": 0.004613715881029552,
+     "net_cluster": 0.009918705185488126,
+     "median": -0.005496787155551753,
+     "per_year": 0.05813282010097236,
+     "p": 0.14596350912271933
+    },
+    "q_late": 0.423294176455886,
+    "passed": false
+   },
+   {
+    "name": "E1 surprise drift 60, long and short",
+    "hold_sessions": 60,
+    "early": {
+     "trades": 2147,
+     "clusters": 268,
+     "net": 0.008707706238819855,
+     "net_cluster": 0.010818203050638958,
+     "median": 0.004268506154180162,
+     "per_year": 0.03657236620304339,
+     "p": 0.06298425393651587
+    },
+    "late": {
+     "trades": 1760,
+     "clusters": 209,
+     "net": 0.002368092644307749,
+     "net_cluster": 0.014966061189374227,
+     "median": 0.0015591425920900136,
+     "per_year": 0.009945989106092545,
+     "p": 0.11022244438890277
+    },
+    "q_late": 0.3551612096975756,
+    "passed": false
+   },
+   {
+    "name": "E1 surprise drift 60, long only",
+    "hold_sessions": 60,
+    "early": {
+     "trades": 1103,
+     "clusters": 235,
+     "net": 0.016932153241198084,
+     "net_cluster": 0.02317635667630983,
+     "median": -0.010749556731810375,
+     "per_year": 0.07111504361303195,
+     "p": 0.015996000999750064
+    },
+    "late": {
+     "trades": 860,
+     "clusters": 178,
+     "net": 0.014667700225705706,
+     "net_cluster": 0.03380603152528692,
+     "median": -0.012459753721522221,
+     "per_year": 0.061604340947963965,
+     "p": 0.08772806798300425
+    },
+    "q_late": 0.34791302174456384,
+    "passed": false
+   },
+   {
+    "name": "E2 reaction drift 5, long and short",
+    "hold_sessions": 5,
+    "early": {
+     "trades": 2149,
+     "clusters": 282,
+     "net": -0.00043455003082267717,
+     "net_cluster": -0.00236603353049141,
+     "median": 0.00024299775550797997,
+     "per_year": -0.02190132155346293,
+     "p": 0.9337665583604099
+    },
+    "late": {
+     "trades": 1957,
+     "clusters": 226,
+     "net": -0.0016893295171224716,
+     "net_cluster": -0.004987823401787303,
+     "median": 0.00030899061944926996,
+     "per_year": -0.08514220766297256,
+     "p": 0.9285178705323669
+    },
+    "q_late": 1.0,
+    "passed": false
+   },
+   {
+    "name": "E2 reaction drift 5, long only",
+    "hold_sessions": 5,
+    "early": {
+     "trades": 1075,
+     "clusters": 245,
+     "net": -0.0021433972180623486,
+     "net_cluster": -0.004254922458329466,
+     "median": -0.0024463968829768947,
+     "per_year": -0.10802721979034238,
+     "p": 0.9567608097975506
+    },
+    "late": {
+     "trades": 977,
+     "clusters": 195,
+     "net": 0.00034668258483734144,
+     "net_cluster": 0.0004353606731123829,
+     "median": 0.00030899061944926996,
+     "per_year": 0.01747280227580201,
+     "p": 0.44813796550862284
+    },
+    "q_late": 0.9996923845961587,
+    "passed": false
+   },
+   {
+    "name": "E2 reaction drift 20, long and short",
+    "hold_sessions": 20,
+    "early": {
+     "trades": 2149,
+     "clusters": 282,
+     "net": 0.0002050578211394391,
+     "net_cluster": -0.003125704593904416,
+     "median": 0.003056733649505006,
+     "per_year": 0.0025837285463569328,
+     "p": 0.8477880529867533
+    },
+    "late": {
+     "trades": 1949,
+     "clusters": 223,
+     "net": 0.0022475019320555636,
+     "net_cluster": 0.0088662594930093,
+     "median": 0.0005601385197796325,
+     "per_year": 0.028318524343900104,
+     "p": 0.09597600599850037
+    },
+    "q_late": 0.34791302174456384,
+    "passed": false
+   },
+   {
+    "name": "E2 reaction drift 20, long only",
+    "hold_sessions": 20,
+    "early": {
+     "trades": 1075,
+     "clusters": 245,
+     "net": -0.00023538450269698324,
+     "net_cluster": -0.0028155622752896784,
+     "median": -0.0037054787471244213,
+     "per_year": -0.002965844733981989,
+     "p": 0.7498125468632841
+    },
+    "late": {
+     "trades": 973,
+     "clusters": 193,
+     "net": 0.010642905372253587,
+     "net_cluster": 0.020902443582104392,
+     "median": -0.001413877556741475,
+     "per_year": 0.1341006076903952,
+     "p": 0.003749062734316421
+    },
+    "q_late": 0.05436140964758811,
+    "passed": false
+   },
+   {
+    "name": "E2 reaction drift 60, long and short",
+    "hold_sessions": 60,
+    "early": {
+     "trades": 2149,
+     "clusters": 282,
+     "net": 0.007078244428304899,
+     "net_cluster": 0.0002401033783990093,
+     "median": 0.0005639635502186369,
+     "per_year": 0.029728626598880578,
+     "p": 0.4768807798050487
+    },
+    "late": {
+     "trades": 1872,
+     "clusters": 215,
+     "net": 0.008946026210936998,
+     "net_cluster": 0.008916723127705256,
+     "median": 0.0024777567852829452,
+     "per_year": 0.03757331008593539,
+     "p": 0.19095226193451637
+    },
+    "q_late": 0.5034195996455432,
+    "passed": false
+   },
+   {
+    "name": "E2 reaction drift 60, long only",
+    "hold_sessions": 60,
+    "early": {
+     "trades": 1075,
+     "clusters": 245,
+     "net": 0.006375494371146348,
+     "net_cluster": 0.007656030965263484,
+     "median": -0.011022946346984258,
+     "per_year": 0.02677707635881466,
+     "p": 0.21119720069982503
+    },
+    "late": {
+     "trades": 941,
+     "clusters": 186,
+     "net": 0.015613254934472107,
+     "net_cluster": 0.016329397137494185,
+     "median": -0.010703762752215419,
+     "per_year": 0.06557567072478285,
+     "p": 0.09197700574856287
+    },
+    "q_late": 0.34791302174456384,
+    "passed": false
+   },
+   {
+    "name": "E3 run-up before the report",
+    "hold_sessions": 5,
+    "early": {
+     "trades": 5513,
+     "clusters": 323,
+     "net": -0.0013673722267712025,
+     "net_cluster": 0.0022617952941576423,
+     "median": -0.00174724280642217,
+     "per_year": -0.0689155602292686,
+     "p": 0.0519870032491877
+    },
+    "late": {
+     "trades": 4647,
+     "clusters": 240,
+     "net": -0.0014973588681376378,
+     "net_cluster": -0.0010748474175492828,
+     "median": -0.0014910800412568318,
+     "per_year": -0.07546688695413695,
+     "p": 0.6863284178955261
+    },
+    "q_late": 1.0,
+    "passed": false
+   }
+  ],
+  "straddles": [
+   {
+    "name": "E4 straddle sold over the report, share of stock price",
+    "hold_sessions": 1,
+    "early": {
+     "trades": 0,
+     "clusters": 0,
+     "net": null,
+     "net_cluster": null,
+     "median": null,
+     "per_year": null,
+     "p": 1.0
+    },
+    "late": {
+     "trades": 201,
+     "clusters": 12,
+     "net": -0.01125858393841342,
+     "net_cluster": -0.003890527144157338,
+     "median": -0.004613541042540452,
+     "per_year": -2.837163152480182,
+     "p": 0.7843039240189953
+    },
+    "q_late": 1.0,
+    "passed": false
+   },
+   {
+    "name": "E4 straddle bought a week before, share of stock price",
+    "hold_sessions": 5,
+    "early": {
+     "trades": 0,
+     "clusters": 0,
+     "net": null,
+     "net_cluster": null,
+     "median": null,
+     "per_year": null,
+     "p": 1.0
+    },
+    "late": {
+     "trades": 202,
+     "clusters": 14,
+     "net": -0.02706517507963384,
+     "net_cluster": -0.036915827061697735,
+     "median": -0.016431093094771605,
+     "per_year": -1.3640848240135457,
+     "p": 1.0
+    },
+    "q_late": 1.0,
+    "passed": false
+   }
+  ],
+  "insiders": [
+   {
+    "name": "I1 insider cluster 21",
+    "hold_sessions": 21,
+    "early": {
+     "trades": 522,
+     "clusters": 225,
+     "net": 0.006652403618667067,
+     "net_cluster": 0.013156917849661916,
+     "median": -0.009286353777193104,
+     "per_year": 0.0798288434240048,
+     "p": 0.05073731567108223
+    },
+    "late": {
+     "trades": 533,
+     "clusters": 192,
+     "net": -0.012883799280951362,
+     "net_cluster": -0.016660442084308284,
+     "median": -0.019183875756307638,
+     "per_year": -0.15460559137141633,
+     "p": 0.9875031242189453
+    },
+    "q_late": 1.0,
+    "passed": false
+   },
+   {
+    "name": "I1 insider cluster 63",
+    "hold_sessions": 63,
+    "early": {
+     "trades": 522,
+     "clusters": 225,
+     "net": 0.014644906950719244,
+     "net_cluster": 0.01136580801149698,
+     "median": -0.011617716572810513,
+     "per_year": 0.058579627802876975,
+     "p": 0.20544863784053988
+    },
+    "late": {
+     "trades": 505,
+     "clusters": 184,
+     "net": -0.01036271717830197,
+     "net_cluster": -0.016724157403384735,
+     "median": -0.03410669180680336,
+     "per_year": -0.04145086871320788,
+     "p": 0.8882779305173707
+    },
+    "q_late": 1.0,
+    "passed": false
+   },
+   {
+    "name": "I1 insider cluster 126",
+    "hold_sessions": 126,
+    "early": {
+     "trades": 521,
+     "clusters": 225,
+     "net": 0.008298476613109238,
+     "net_cluster": 0.012175341452711777,
+     "median": -0.03313189242985037,
+     "per_year": 0.016596953226218476,
+     "p": 0.2751812046988253
+    },
+    "late": {
+     "trades": 467,
+     "clusters": 174,
+     "net": -0.03188570908868475,
+     "net_cluster": -0.03206854040020681,
+     "median": -0.05619788321481466,
+     "per_year": -0.0637714181773695,
+     "p": 0.9197700574856286
+    },
+    "q_late": 1.0,
+    "passed": false
+   },
+   {
+    "name": "I2 chief buying 21",
+    "hold_sessions": 21,
+    "early": {
+     "trades": 426,
+     "clusters": 203,
+     "net": 0.010624878600779541,
+     "net_cluster": 0.009984971545035456,
+     "median": 0.0004427808535705322,
+     "per_year": 0.1274985432093545,
+     "p": 0.1469632591852037
+    },
+    "late": {
+     "trades": 425,
+     "clusters": 176,
+     "net": -0.0021244502533429377,
+     "net_cluster": -0.005466013421058998,
+     "median": -0.008330025830480361,
+     "per_year": -0.025493403040115253,
+     "p": 0.7723069232691827
+    },
+    "q_late": 1.0,
+    "passed": false
+   },
+   {
+    "name": "I2 chief buying 63",
+    "hold_sessions": 63,
+    "early": {
+     "trades": 426,
+     "clusters": 203,
+     "net": 0.0027902785741912664,
+     "net_cluster": 0.004487604171853906,
+     "median": -0.02868406845671622,
+     "per_year": 0.011161114296765065,
+     "p": 0.3859035241189703
+    },
+    "late": {
+     "trades": 398,
+     "clusters": 168,
+     "net": -0.009780239958147603,
+     "net_cluster": -0.003278215640686962,
+     "median": -0.028351337510786882,
+     "per_year": -0.03912095983259041,
+     "p": 0.5906023494126469
+    },
+    "q_late": 1.0,
+    "passed": false
+   },
+   {
+    "name": "I2 chief buying 126",
+    "hold_sessions": 126,
+    "early": {
+     "trades": 426,
+     "clusters": 203,
+     "net": 0.007784436916453172,
+     "net_cluster": 0.013091891227962995,
+     "median": -0.02269802589763375,
+     "per_year": 0.015568873832906343,
+     "p": 0.21919520119970007
+    },
+    "late": {
+     "trades": 360,
+     "clusters": 155,
+     "net": -0.01997339564396884,
+     "net_cluster": -0.02401845747631418,
+     "median": -0.05310258562332031,
+     "per_year": -0.03994679128793768,
+     "p": 0.8477880529867533
+    },
+    "q_late": 1.0,
+    "passed": false
+   }
+  ]
+ },
+ "tested": 29
+}

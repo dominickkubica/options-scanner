@@ -19,8 +19,9 @@ from typing import Any
 from fastapi import APIRouter, Query
 
 from optscan.api.deps import ProviderFactoryDep, SettingsDep
-from optscan.api.schemas import IdeasOut
+from optscan.api.schemas import IdeasOut, LeadsOut
 from optscan.config import Settings
+from optscan.jobs import leads
 from optscan.jobs.ideas import DEFAULT_FRESHNESS_DAYS, as_report, find_ideas, spread_plans
 from optscan.storage import db
 
@@ -48,6 +49,16 @@ def trade_ideas(
     ideas, notes = _found(settings, freshness, provisional)
     attached = spread_plans(settings, ideas, provider_factory=provider_factory) if plans else None
     return IdeasOut(**as_report(ideas, notes, plans=attached))
+
+
+@router.get("/leads", response_model=LeadsOut)
+def lead_records(settings: SettingsDep) -> LeadsOut:
+    """How every lead has done on paper. The daily job trades them; this only reads."""
+    return LeadsOut(
+        leads=leads.standings(settings),
+        min_weeks=leads.MIN_WEEKS,
+        min_trades=leads.MIN_TRADES,
+    )
 
 
 def warm_ideas(settings: Settings) -> None:

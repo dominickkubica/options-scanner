@@ -197,6 +197,7 @@ class TestScoring:
         now = datetime(2026, 7, 30, 19, 45, tzinfo=UTC)
         with_rank = ScoreComponents(
             premium=0.8,
+            value=0.8,
             iv_rank=0.8,
             liquidity=0.8,
             probability=0.8,
@@ -407,8 +408,8 @@ class TestRankingIsStable:
         assert top.symbol == "SPY"
         assert top.strategy is Strategy.CALL_CREDIT_SPREAD
         assert top.expiry == date(2026, 8, 7)
-        assert [leg.strike for leg in top.legs] == [751.0, 752.0]
-        assert top.score == pytest.approx(0.93966, abs=5e-5)
+        assert [leg.strike for leg in top.legs] == [750.0, 751.0]
+        assert top.score == pytest.approx(0.92958, abs=5e-5)
 
     def test_the_top_candidate_is_worth_the_ticket(self, frozen_snapshot, wide_config) -> None:
         """The min_max_profit floor exists because a one wide spread can annualize at
@@ -435,7 +436,7 @@ class TestRankingIsStable:
         """Second place is meaningfully behind first, so the ordering is not a
         coin flip between saturated scores."""
         result = scan_snapshot(frozen_snapshot, wide_config, rate=RATE)
-        assert result.opportunities[1].score == pytest.approx(0.93451, abs=5e-5)
+        assert result.opportunities[1].score == pytest.approx(0.90781, abs=5e-5)
         assert result.opportunities[0].score > result.opportunities[1].score
 
     def test_candidate_count_is_pinned(self, frozen_snapshot, wide_config) -> None:
@@ -443,3 +444,33 @@ class TestRankingIsStable:
         assert result.tally.considered == 524
         assert result.tally.passed == 74
         assert len(result.opportunities) == 74
+
+
+class TestExpectedProfit:
+    """The odds a play is judged on, priced so that getting in is paid for."""
+
+    def test_a_wider_market_is_worth_less(self, analysis, wide_config) -> None:
+        result = scan_analysis(analysis, wide_config)
+        play = result.opportunities[0]
+        assert play.expected_value is not None
+        assert play.expected_return == pytest.approx(play.expected_value / play.capital)
+        half_spreads = sum((leg.ask - leg.bid) / 2 for leg in play.legs) * 100
+        assert half_spreads > 0
+        # Never better than keeping the whole credit, nor worse than the worst case.
+        assert -play.max_loss - half_spreads <= play.expected_value <= play.max_profit
+
+    def test_break_even_is_worst_case_over_the_whole_range(self, analysis, wide_config) -> None:
+        for play in scan_analysis(analysis, wide_config).opportunities:
+            if play.strategy is Strategy.CASH_SECURED_PUT:
+                assert play.breakeven_win_rate is None
+            else:
+                assert play.breakeven_win_rate == pytest.approx(
+                    play.max_loss / (play.max_loss + play.max_profit)
+                )
+
+    def test_expiring_sooner_is_not_itself_a_reason(self) -> None:
+        """The annualized return led the score, so 29% over eight days outranked better
+        odds over thirty."""
+        weights = ScreenConfig().weights
+        assert weights.premium == 0.0
+        assert weights.value == max(weights.as_dict().values())

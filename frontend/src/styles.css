@@ -1158,6 +1158,65 @@ svg text {
   margin-top: 2px;
 }
 
+.lead-cell {
+  white-space: normal;
+  min-width: 220px;
+  max-width: 460px;
+}
+
+.sweep-owned td {
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+}
+
+.odds-line {
+  margin: 18px 0 0;
+  max-width: 68ch;
+  color: var(--muted);
+}
+
+.odds-line strong {
+  color: var(--text);
+}
+
+.score-parts {
+  display: grid;
+  gap: 7px;
+  margin-top: 16px;
+  max-width: 520px;
+}
+
+.score-part {
+  display: grid;
+  grid-template-columns: minmax(120px, 170px) 1fr auto;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.score-part-name,
+.score-part-figure {
+  color: var(--muted);
+}
+
+.score-part-figure {
+  font-variant-numeric: tabular-nums;
+}
+
+.score-part-track {
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(127, 140, 170, 0.18);
+  overflow: hidden;
+}
+
+.score-part-track span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
 .hero-warnings {
   margin: 10px 0 0;
   padding-left: 18px;

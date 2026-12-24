@@ -341,6 +341,9 @@ def opportunity_view(opportunity: Opportunity) -> OpportunityOut:
         annualized_return=opportunity.annualized_return,
         probability_of_profit=opportunity.probability_of_profit,
         probability_of_touch=opportunity.probability_of_touch,
+        expected_value=opportunity.expected_value,
+        expected_return=opportunity.expected_return,
+        breakeven_win_rate=opportunity.breakeven_win_rate,
         short_delta=opportunity.short_delta,
         net_delta=opportunity.net_delta,
         width=opportunity.width,
@@ -354,6 +357,7 @@ def opportunity_view(opportunity: Opportunity) -> OpportunityOut:
         score=opportunity.score,
         components=ScoreComponentsOut(
             premium=opportunity.components.premium,
+            value=opportunity.components.value,
             iv_rank=opportunity.components.iv_rank,
             liquidity=opportunity.components.liquidity,
             probability=opportunity.components.probability,

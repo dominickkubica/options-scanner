@@ -21,6 +21,7 @@ from optscan.imports.marketchameleon import (
     parse_file,
     symbol_from_filename,
 )
+from optscan.models.vendor import VendorDailyBar
 from optscan.screener.context import DEFAULT_IV_HISTORY_DTE, atm_iv_near_dte
 from optscan.screener.history import IvHistory, choose_iv_history, vendor_iv_history
 from optscan.storage import db
@@ -354,6 +355,7 @@ class TestHarmonizedRanking:
         now = datetime.now(UTC)
         components = ScoreComponents(
             premium=1.0,
+            value=1.0,
             iv_rank=iv_rank,
             liquidity=0.90,
             probability=0.84,
@@ -458,6 +460,7 @@ class TestHarmonizedRanking:
             "liquidity",
             "probability",
             "event_risk",
+            "value",
         }
 
 
@@ -515,3 +518,51 @@ class TestRangeReconciliation:
         path = self.write(tmp_path, 86.0, 87.5, 85.0, 86.5)
         bar = parse_file(path, "TEST")[0]
         assert (bar.open, bar.high, bar.low, bar.close) == (86.0, 87.5, 85.0, 86.5)
+
+
+class TestARestatedSeriesMovesTogether:
+    """An adjusted series is rewritten by every split. Keeping the first values stored left
+    SOXX jumping between two scales a factor of three apart."""
+
+    @staticmethod
+    def _bar(day: date, close: float, volume: int = 300):
+        return VendorDailyBar(
+            source="feed",
+            symbol="SPLT",
+            session_date=day,
+            open=close,
+            high=close,
+            low=close,
+            close=close,
+            adj_close=close,
+            volume=volume,
+        )
+
+    def _closes(self, conn):
+        rows = conn.execute("SELECT close, volume FROM vendor_daily ORDER BY session_date")
+        return [(round(row["close"], 4), row["volume"]) for row in rows]
+
+    def test_every_bar_ends_on_the_new_scale(self, tmp_path) -> None:
+        days = [date(2026, 9, 8), date(2026, 9, 9), date(2026, 9, 10)]
+        with db.session(tmp_path / "t.sqlite") as conn:
+            import_daily_bars(conn, [self._bar(day, 300.0) for day in days])
+            # Refetched after a three for one split, not reaching back to the first bar.
+            after = [self._bar(day, 100.0, 900) for day in days[1:]]
+            report = import_daily_bars(conn, after, restated=True)
+            assert self._closes(conn) == [(100.0, 900)] * 3
+        assert report.rows_restated == 2
+
+    def test_a_dividend_leaves_volume_alone(self, tmp_path) -> None:
+        days = [date(2026, 9, 8), date(2026, 9, 9)]
+        with db.session(tmp_path / "t.sqlite") as conn:
+            import_daily_bars(conn, [self._bar(day, 100.0) for day in days])
+            import_daily_bars(conn, [self._bar(days[1], 99.0)], restated=True)
+            assert self._closes(conn) == [(99.0, 300), (99.0, 300)]
+
+    def test_a_downloaded_file_still_overwrites_nothing(self, tmp_path) -> None:
+        day = date(2026, 9, 8)
+        with db.session(tmp_path / "t.sqlite") as conn:
+            import_daily_bars(conn, [self._bar(day, 300.0)])
+            report = import_daily_bars(conn, [self._bar(day, 100.0)])
+            assert self._closes(conn) == [(300.0, 300)]
+        assert report.rows_conflicting == 1

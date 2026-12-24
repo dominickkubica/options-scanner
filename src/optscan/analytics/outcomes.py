@@ -32,6 +32,7 @@ track record.
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -140,6 +141,33 @@ def settle(
         profit_fraction=fraction,
         intrinsic=intrinsic,
     )
+
+
+def breached_wing(
+    legs: Sequence[Mapping[str, object]], settlement_price: float
+) -> tuple[str, float, float | None] | None:
+    """The short side the price finished against: its right, strike and width.
+
+    A condor is two credit spreads sharing one credit, and at most one can finish in the
+    money. A logged row's own short strike names only the put, so settling from it called
+    every condor breached on the call side a full win: 6,600 of 55,791 of them, found on
+    2026-12-23. When neither side is breached the first short leg answers, and the result
+    is the whole credit whichever is used. None when nothing was sold.
+    """
+    shorts = [leg for leg in legs if leg["action"] == "sell"]
+    if not shorts:
+        return None
+    hit = max(
+        shorts,
+        key=lambda leg: intrinsic_value(str(leg["right"]), float(leg["strike"]), settlement_price),
+    )
+    right, strike = str(hit["right"]), float(hit["strike"])
+    wings = [
+        abs(float(leg["strike"]) - strike)
+        for leg in legs
+        if leg["action"] == "buy" and str(leg["right"]) == right
+    ]
+    return right, strike, min(wings) if wings else None
 
 
 def _classify(

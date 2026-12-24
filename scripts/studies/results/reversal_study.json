@@ -1,0 +1,19 @@
+{
+ "days to": "2026-10-30",
+ "before 2016": {
+  "days": 6548,
+  "fear days": 1222,
+  "bp a day, fear": 22.73,
+  "bp a day, calm": 5.17,
+  "loser tenth itself, bp a day in fear": 33.15,
+  "p": 0.0
+ },
+ "2016 on": {
+  "days": 2723,
+  "fear days": 375,
+  "bp a day, fear": 12.68,
+  "bp a day, calm": -1.04,
+  "loser tenth itself, bp a day in fear": 27.67,
+  "p": 0.0726
+ }
+}

@@ -143,6 +143,8 @@ export const api = {
   ideas: ({ freshness, provisional } = {}) =>
     request(`/ideas${query({ freshness, provisional: provisional || undefined })}`),
   backtestRules: () => request("/backtest/rules"),
+  sweep: () => request("/backtest/sweep"),
+  leads: () => request("/leads"),
   // The one POST in this client that computes rather than writes. It can take seconds,
   // so callers show a running state rather than assuming a request is instant.
   runBacktest: (spec) =>

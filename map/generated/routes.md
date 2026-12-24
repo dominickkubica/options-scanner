@@ -8,6 +8,7 @@ Every route, all under `/api`. *Uses* is what the endpoint reaches through optsc
 |---|---|---|---|---|
 | `/backtest` | POST | `api/routers/backtest.py` | jobs/backtest.py: MAX_LEVEL_SYMBOLS, Strategy, run; universe.py: UniverseError | `Backtest` |
 | `/backtest/rules` | GET | `api/routers/backtest.py` | analytics/rules.py: describe | `Backtest` |
+| `/backtest/sweep` | GET | `api/routers/backtest.py` | jobs/sweep.py: latest | `Backtest` |
 | `/catalogue` | GET | `api/routers/catalogue.py` | catalogue.py: build_catalogue, search; storage/db.py: session, stamp | `Browse`, `components/SymbolSearch` |
 | `/gaps` | GET | `api/routers/scan.py` | api/deps.py: SolvedSymbol, solved_symbol; api/views.py: gap_view; screener/gaps.py: find_gaps; storage/db.py: list_watchlist, seed_watchlist, session; tickers.py: is_ticker, normalize_ticker | - |
 | `/health` | GET | `api/routers/health.py` | optscan: __version__; providers/: provider_is_realtime | `App` |
@@ -21,6 +22,7 @@ Every route, all under `/api`. *Uses* is what the endpoint reaches through optsc
 | `/journal/regime` | POST | `api/routers/journal.py` | providers/yfinance_provider.py: YFinanceProvider; storage/db.py: session; storage/journal_book.py: save_vix | `Journal` |
 | `/journal/screenshot` | POST | `api/routers/journal.py` | analytics/ledger.py: build_trades; analytics/positions.py: attach, build_positions, trend_labels; storage/db.py: session; storage/journal_book.py: add_screenshot, annotations, fill_times, screenshots, starting_balance, vix; storage/ledger.py: all_transactions; storage/vendor.py: daily_bars, preferred_source; storage/vol_index.py: series | `Journal` |
 | `/journal/screenshot/{shot_id}` | DELETE GET | `api/routers/journal.py` | storage/db.py: session; storage/journal_book.py: delete_screenshot, screenshot | `Journal` |
+| `/leads` | GET | `api/routers/ideas.py` | jobs/leads.py: MIN_TRADES, MIN_WEEKS, standings | `Ideas` |
 | `/live/status` | GET | `api/routers/live.py` | api/deps.py: live_hub | `App` |
 | `/live/stream` | GET | `api/routers/live.py` | api/deps.py: live_hub | `live` |
 | `/live/ticks` | GET | `api/routers/live.py` | api/deps.py: tick_hub; live/ticker.py: ESTIMATE, estimate_wait | `ticks` |

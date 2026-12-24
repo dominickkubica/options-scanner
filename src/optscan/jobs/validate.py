@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 
 from optscan.analytics.calibration import ValidationReport, validate
-from optscan.analytics.outcomes import settle
+from optscan.analytics.outcomes import Settlement, breached_wing, settle
 from optscan.config import Settings
 from optscan.jobs.load import latest_snapshot
 from optscan.jobs.scan import load_iv_history
@@ -37,6 +37,9 @@ log = get_logger("optscan.jobs.validate")
 #: Calendar days of history fetched when settling. Generous, because an expiry may be
 #: weeks old by the time anyone runs this and the close on that exact day is needed.
 SETTLEMENT_HISTORY_DAYS = 400
+
+#: Two profits closer than this are the same profit.
+CENT = 0.01
 
 
 @dataclass(frozen=True, slots=True)
@@ -186,19 +189,12 @@ def run_resolve(
                 unavailable += 1
                 continue
 
-            if item.short_strike is None or item.short_right is None:
+            result = _settle_logged(item, price)
+            if result is None:
                 unavailable += 1
                 notes.append(f"Candidate {item.id} has no short strike recorded.")
                 continue
 
-            result = settle(
-                short_right=item.short_right,
-                short_strike=item.short_strike,
-                credit=item.credit,
-                settlement_price=price,
-                width=item.width,
-                max_loss=item.max_loss,
-            )
             store.record_outcome(
                 conn,
                 item.id,
@@ -224,6 +220,54 @@ def run_resolve(
         )
     log.info("resolved outcomes", resolved=resolved, unavailable=unavailable)
     return ResolveResult(resolved=resolved, pending=remaining, unavailable=unavailable, notes=notes)
+
+
+def _settle_logged(item: store.LoggedOpportunity, price: float) -> Settlement | None:
+    """One logged candidate at one price, on whichever side was breached."""
+    wing = breached_wing(item.legs, price)
+    if wing is None:
+        if item.short_strike is None or item.short_right is None:
+            return None
+        wing = item.short_right, item.short_strike, item.width
+    right, strike, width = wing
+    return settle(
+        short_right=right,
+        short_strike=strike,
+        credit=item.credit,
+        settlement_price=price,
+        width=width,
+        max_loss=item.max_loss,
+    )
+
+
+def recheck_outcomes(settings: Settings) -> tuple[int, int]:
+    """Redo the arithmetic on every settled candidate, at the price already recorded.
+
+    Returns how many were checked and how many changed. For after a settlement bug is
+    fixed: nothing is fetched, and a row the arithmetic agrees with is not touched.
+    """
+    changed = 0
+    with db.session(settings.sqlite_path) as conn:
+        settled = store.resolved(conn)
+        for item in settled:
+            if item.settlement_price is None or item.profit is None:
+                continue
+            result = _settle_logged(item, item.settlement_price)
+            if result is None or abs(result.profit - item.profit) < CENT:
+                continue
+            store.correct_outcome(
+                conn,
+                item.id,
+                outcome=str(result.outcome),
+                finished_beyond=result.finished_beyond,
+                profit=result.profit,
+                profit_fraction=result.profit_fraction,
+                note=f"corrected {datetime.now(UTC).date()}: was {item.profit:.2f}",
+            )
+            changed += 1
+        conn.commit()
+    log.info("rechecked outcomes", checked=len(settled), changed=changed)
+    return len(settled), changed
 
 
 def _closes(

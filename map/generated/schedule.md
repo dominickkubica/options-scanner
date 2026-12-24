@@ -12,6 +12,7 @@ From `jobs/schedule.py` `jobs()`, at the shipped default times (market time). Th
 | `record` | 16:15 | once | yes | yes | `optscan record` |
 | `signals` | 16:50 | once | no | yes | `optscan signals` |
 | `conditions` | 16:25 | once | no | yes | `optscan conditions` |
+| `leads` | 16:55 | once | no | yes | `optscan leads --weekly-sweep` |
 | `backup` | 17:05 | once | yes | no | `optscan backup` |
 | `resolve` | 08:00 | once | yes | no | `optscan resolve` |
 | `manage` | 09:30 | every 15 min for 390 min | no | yes | `optscan manage` |

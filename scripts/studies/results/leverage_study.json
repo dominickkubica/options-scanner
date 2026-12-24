@@ -1,0 +1,425 @@
+[
+ {
+  "asset": "QQQ",
+  "leverage": 1,
+  "rule": "hold",
+  "from": "1999-12-22",
+  "split": "2013-06-24",
+  "all": {
+   "annual": 0.0848,
+   "worst": -0.8296,
+   "grew": 9.01
+  },
+  "first": {
+   "annual": -0.0128,
+   "worst": -0.8296,
+   "grew": 0.84
+  },
+  "second": {
+   "annual": 0.1922,
+   "worst": -0.3512,
+   "grew": 10.72
+  },
+  "switches": 189
+ },
+ {
+  "asset": "QQQ",
+  "leverage": 1,
+  "rule": "trend 200d",
+  "from": "1999-12-22",
+  "split": "2013-06-24",
+  "all": {
+   "annual": 0.0774,
+   "worst": -0.5611,
+   "grew": 7.48
+  },
+  "first": {
+   "annual": 0.0094,
+   "worst": -0.5611,
+   "grew": 1.13
+  },
+  "second": {
+   "annual": 0.15,
+   "worst": -0.2239,
+   "grew": 6.6
+  },
+  "switches": 189,
+  "passes": false
+ },
+ {
+  "asset": "QQQ",
+  "leverage": 2,
+  "rule": "hold",
+  "from": "1999-12-22",
+  "split": "2013-06-24",
+  "all": {
+   "annual": 0.0593,
+   "worst": -0.9883,
+   "grew": 4.73
+  },
+  "first": {
+   "annual": -0.1458,
+   "worst": -0.9883,
+   "grew": 0.12
+  },
+  "second": {
+   "annual": 0.3136,
+   "worst": -0.6349,
+   "grew": 39.71
+  },
+  "switches": 189
+ },
+ {
+  "asset": "QQQ",
+  "leverage": 2,
+  "rule": "trend 200d",
+  "from": "1999-12-22",
+  "split": "2013-06-24",
+  "all": {
+   "annual": 0.0951,
+   "worst": -0.8466,
+   "grew": 11.62
+  },
+  "first": {
+   "annual": -0.0408,
+   "worst": -0.8466,
+   "grew": 0.57
+  },
+  "second": {
+   "annual": 0.2503,
+   "worst": -0.4208,
+   "grew": 20.39
+  },
+  "switches": 189,
+  "passes": false
+ },
+ {
+  "asset": "QQQ",
+  "leverage": 3,
+  "rule": "hold",
+  "from": "1999-12-22",
+  "split": "2013-06-24",
+  "all": {
+   "annual": -0.0297,
+   "worst": -0.9998,
+   "grew": 0.44
+  },
+  "first": {
+   "annual": -0.3244,
+   "worst": -0.9998,
+   "grew": 0.01
+  },
+  "second": {
+   "annual": 0.3936,
+   "worst": -0.8145,
+   "grew": 88.18
+  },
+  "switches": 189
+ },
+ {
+  "asset": "QQQ",
+  "leverage": 3,
+  "rule": "trend 200d",
+  "from": "1999-12-22",
+  "split": "2013-06-24",
+  "all": {
+   "annual": 0.0877,
+   "worst": -0.9529,
+   "grew": 9.68
+  },
+  "first": {
+   "annual": -0.1129,
+   "worst": -0.9529,
+   "grew": 0.2
+  },
+  "second": {
+   "annual": 0.3338,
+   "worst": -0.5733,
+   "grew": 48.81
+  },
+  "switches": 189,
+  "passes": false
+ },
+ {
+  "asset": "SPY",
+  "leverage": 1,
+  "rule": "hold",
+  "from": "1993-11-12",
+  "split": "2010-06-01",
+  "all": {
+   "annual": 0.1065,
+   "worst": -0.5519,
+   "grew": 28.51
+  },
+  "first": {
+   "annual": 0.0721,
+   "worst": -0.5519,
+   "grew": 3.16
+  },
+  "second": {
+   "annual": 0.142,
+   "worst": -0.3372,
+   "grew": 9.01
+  },
+  "switches": 217
+ },
+ {
+  "asset": "SPY",
+  "leverage": 1,
+  "rule": "trend 200d",
+  "from": "1993-11-12",
+  "split": "2010-06-01",
+  "all": {
+   "annual": 0.0848,
+   "worst": -0.246,
+   "grew": 14.8
+  },
+  "first": {
+   "annual": 0.0736,
+   "worst": -0.246,
+   "grew": 3.24
+  },
+  "second": {
+   "annual": 0.0962,
+   "worst": -0.1923,
+   "grew": 4.57
+  },
+  "switches": 217,
+  "passes": false
+ },
+ {
+  "asset": "SPY",
+  "leverage": 2,
+  "rule": "hold",
+  "from": "1993-11-12",
+  "split": "2010-06-01",
+  "all": {
+   "annual": 0.137,
+   "worst": -0.8832,
+   "grew": 70.11
+  },
+  "first": {
+   "annual": 0.0514,
+   "worst": -0.8832,
+   "grew": 2.29
+  },
+  "second": {
+   "annual": 0.2294,
+   "worst": -0.5884,
+   "grew": 30.58
+  },
+  "switches": 217
+ },
+ {
+  "asset": "SPY",
+  "leverage": 2,
+  "rule": "trend 200d",
+  "from": "1993-11-12",
+  "split": "2010-06-01",
+  "all": {
+   "annual": 0.1195,
+   "worst": -0.5313,
+   "grew": 42.0
+  },
+  "first": {
+   "annual": 0.0865,
+   "worst": -0.5313,
+   "grew": 3.95
+  },
+  "second": {
+   "annual": 0.1535,
+   "worst": -0.3746,
+   "grew": 10.64
+  },
+  "switches": 217,
+  "passes": false
+ },
+ {
+  "asset": "SPY",
+  "leverage": 3,
+  "rule": "hold",
+  "from": "1993-11-12",
+  "split": "2010-06-01",
+  "all": {
+   "annual": 0.1374,
+   "worst": -0.9816,
+   "grew": 71.06
+  },
+  "first": {
+   "annual": -0.0017,
+   "worst": -0.9816,
+   "grew": 0.97
+  },
+  "second": {
+   "annual": 0.2959,
+   "worst": -0.762,
+   "grew": 73.15
+  },
+  "switches": 217
+ },
+ {
+  "asset": "SPY",
+  "leverage": 3,
+  "rule": "trend 200d",
+  "from": "1993-11-12",
+  "split": "2010-06-01",
+  "all": {
+   "annual": 0.146,
+   "worst": -0.7201,
+   "grew": 91.06
+  },
+  "first": {
+   "annual": 0.0891,
+   "worst": -0.7201,
+   "grew": 4.1
+  },
+  "second": {
+   "annual": 0.2058,
+   "worst": -0.5194,
+   "grew": 22.19
+  },
+  "switches": 217,
+  "passes": false
+ },
+ {
+  "asset": "BTC-USD",
+  "leverage": 1,
+  "rule": "hold",
+  "from": "2015-04-05",
+  "split": "2021-02-12",
+  "all": {
+   "annual": 0.5615,
+   "worst": -0.834,
+   "grew": 185.3
+  },
+  "first": {
+   "annual": 1.4472,
+   "worst": -0.834,
+   "grew": 188.84
+  },
+  "second": {
+   "annual": -0.0032,
+   "worst": -0.7663,
+   "grew": 0.98
+  },
+  "switches": 76
+ },
+ {
+  "asset": "BTC-USD",
+  "leverage": 1,
+  "rule": "trend 200d",
+  "from": "2015-04-05",
+  "split": "2021-02-12",
+  "all": {
+   "annual": 0.5599,
+   "worst": -0.7053,
+   "grew": 183.17
+  },
+  "first": {
+   "annual": 1.3073,
+   "worst": -0.7053,
+   "grew": 133.8
+  },
+  "second": {
+   "annual": 0.0551,
+   "worst": -0.6566,
+   "grew": 1.37
+  },
+  "switches": 76,
+  "passes": false
+ },
+ {
+  "asset": "BTC-USD",
+  "leverage": 2,
+  "rule": "hold",
+  "from": "2015-04-05",
+  "split": "2021-02-12",
+  "all": {
+   "annual": 0.4943,
+   "worst": -0.9894,
+   "grew": 110.69
+  },
+  "first": {
+   "annual": 2.2331,
+   "worst": -0.9894,
+   "grew": 964.79
+  },
+  "second": {
+   "annual": -0.309,
+   "worst": -0.9747,
+   "grew": 0.11
+  },
+  "switches": 76
+ },
+ {
+  "asset": "BTC-USD",
+  "leverage": 2,
+  "rule": "trend 200d",
+  "from": "2015-04-05",
+  "split": "2021-02-12",
+  "all": {
+   "annual": 0.8032,
+   "worst": -0.9415,
+   "grew": 1000.99
+  },
+  "first": {
+   "annual": 2.5241,
+   "worst": -0.9415,
+   "grew": 1598.37
+  },
+  "second": {
+   "annual": -0.0768,
+   "worst": -0.9088,
+   "grew": 0.63
+  },
+  "switches": 76,
+  "passes": true
+ },
+ {
+  "asset": "BTC-USD",
+  "leverage": 3,
+  "rule": "hold",
+  "from": "2015-04-05",
+  "split": "2021-02-12",
+  "all": {
+   "annual": -1.0,
+   "worst": -1.0,
+   "grew": 0.0
+  },
+  "first": {
+   "annual": -1.0,
+   "worst": -1.0,
+   "grew": 0.0
+  },
+  "second": {
+   "annual": -0.6539,
+   "worst": -0.9991,
+   "grew": 0.0
+  },
+  "switches": 76
+ },
+ {
+  "asset": "BTC-USD",
+  "leverage": 3,
+  "rule": "trend 200d",
+  "from": "2015-04-05",
+  "split": "2021-02-12",
+  "all": {
+   "annual": 0.5693,
+   "worst": -0.9949,
+   "grew": 196.52
+  },
+  "first": {
+   "annual": 2.5359,
+   "worst": -0.9949,
+   "grew": 1629.98
+  },
+  "second": {
+   "annual": -0.3031,
+   "worst": -0.9828,
+   "grew": 0.12
+  },
+  "switches": 76,
+  "passes": true
+ }
+]

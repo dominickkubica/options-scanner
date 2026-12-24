@@ -118,6 +118,7 @@ CASH_CODES = frozenset(
         "MISC",  # anything Robinhood declines to name
         "RTP",  # instant transfer
         "REC",  # receipt, seen with a zero amount
+        "SLIP",  # stock lending income
         "SPL",  # stock split
         "SPR",  # reverse split
         "CONV",  # conversion

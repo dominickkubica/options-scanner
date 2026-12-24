@@ -26,7 +26,7 @@ from optscan.analytics.calibration import (
     validate,
     wilson_interval,
 )
-from optscan.analytics.outcomes import Outcome, intrinsic_value, settle
+from optscan.analytics.outcomes import Outcome, breached_wing, intrinsic_value, settle
 from optscan.config import Settings
 from optscan.jobs.scan import load_iv_history
 from optscan.jobs.validate import run_record
@@ -1005,3 +1005,38 @@ class TestCapitalWarning:
         assert report.return_on_capital is not None
         assert report.by_strategy
         assert all(bucket.mean_capital is not None for bucket in report.buckets)
+
+
+class TestCondorsSettleOnTheSideThatWasBreached:
+    """A condor's row names its short put, and settling from that alone called every
+    condor breached on the call side a full win."""
+
+    LEGS = (
+        {"action": "sell", "right": "P", "strike": 290.0, "quantity": 1, "mid": 5.475},
+        {"action": "buy", "right": "P", "strike": 285.0, "quantity": 1, "mid": 4.25},
+        {"action": "sell", "right": "C", "strike": 330.0, "quantity": 1, "mid": 4.0},
+        {"action": "buy", "right": "C", "strike": 335.0, "quantity": 1, "mid": 3.075},
+    )
+
+    @pytest.mark.parametrize(
+        ("price", "wing"),
+        [(336.13, ("C", 330.0, 5.0)), (280.0, ("P", 290.0, 5.0)), (310.0, ("P", 290.0, 5.0))],
+    )
+    def test_the_wing_is_the_one_in_the_money(self, price, wing) -> None:
+        assert breached_wing(self.LEGS, price) == wing
+
+    def test_a_call_side_breach_is_the_loss_it_was(self) -> None:
+        right, strike, width = breached_wing(self.LEGS, 336.13)
+        result = settle(
+            short_right=right,
+            short_strike=strike,
+            credit=2.15,
+            settlement_price=336.13,
+            width=width,
+            max_loss=285.0,
+        )
+        assert result.profit == pytest.approx(-285.0)
+        assert result.outcome is Outcome.MAX_LOSS
+
+    def test_nothing_sold_has_no_wing(self) -> None:
+        assert breached_wing([{"action": "buy", "right": "C", "strike": 1.0}], 2.0) is None

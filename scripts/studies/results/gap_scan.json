@@ -1,0 +1,516 @@
+{
+ "rounds": [
+  {
+   "at": "2026-12-23T23:39:39.619343+00:00",
+   "kalshi": {
+    "events": 16555,
+    "markets": 150156,
+    "exclusive": 9789,
+    "complete": 197,
+    "ladders": 7107
+   },
+   "kalshi_gross_gaps": 39,
+   "kalshi_after_fees": 1,
+   "kalshi_rechecked": 1,
+   "kalshi_listed": [
+    {
+     "kind": "yes basket",
+     "venue": "kalshi",
+     "event": "KXLOWCRKSI-26DEC24: Lowest temperature in Seoul on Dec 24, 2026?",
+     "legs": [
+      [
+       "KXLOWCRKSI-26DEC24-T-3",
+       0.01,
+       31.36
+      ],
+      [
+       "KXLOWCRKSI-26DEC24-B-2.05",
+       0.01,
+       30.36
+      ],
+      [
+       "KXLOWCRKSI-26DEC24-B-0.05",
+       0.94,
+       19.0
+      ],
+      [
+       "KXLOWCRKSI-26DEC24-B1.95",
+       0.01,
+       31.36
+      ],
+      [
+       "KXLOWCRKSI-26DEC24-B3.95",
+       0.01,
+       23.39
+      ],
+      [
+       "KXLOWCRKSI-26DEC24-T4.9",
+       0.01,
+       34.39
+      ]
+     ],
+     "pays": 1,
+     "size": 19.0,
+     "outlay": 18.81,
+     "gross": 0.19,
+     "fees": 0.18,
+     "net": 0.01,
+     "days": 1.14,
+     "annual": 0.1703
+    }
+   ],
+   "kalshi_confirmed": [
+    {
+     "kind": "yes basket",
+     "venue": "kalshi",
+     "event": "KXLOWCRKSI-26DEC24: Lowest temperature in Seoul on Dec 24, 2026?",
+     "legs": [
+      [
+       "KXLOWCRKSI-26DEC24-T-3",
+       0.01,
+       31.36
+      ],
+      [
+       "KXLOWCRKSI-26DEC24-B-2.05",
+       0.01,
+       30.36
+      ],
+      [
+       "KXLOWCRKSI-26DEC24-B-0.05",
+       0.94,
+       19.0
+      ],
+      [
+       "KXLOWCRKSI-26DEC24-B1.95",
+       0.01,
+       31.36
+      ],
+      [
+       "KXLOWCRKSI-26DEC24-B3.95",
+       0.01,
+       23.39
+      ],
+      [
+       "KXLOWCRKSI-26DEC24-T4.9",
+       0.01,
+       34.39
+      ]
+     ],
+     "pays": 1,
+     "size": 19.0,
+     "outlay": 18.81,
+     "gross": 0.19,
+     "fees": 0.18,
+     "net": 0.01,
+     "days": 1.14,
+     "annual": 0.1702
+    }
+   ],
+   "polymarket_us": {
+    "events": 3520,
+    "markets": 19281,
+    "baskets": 1182,
+    "one winner": 318
+   },
+   "polymarket_us_gross": 10,
+   "polymarket_us_confirmed": [],
+   "cross_venue_sides": 144,
+   "cross_venue_gross": 4,
+   "cross_venue_after_fees": 0,
+   "cross_venue_best_listed": [
+    {
+     "game": "Buffalo vs Miami",
+     "kalshi": "KXNFLGAME-27JAN03BUFMIA-BUF",
+     "polymarket_us": "aec-nfl-buf-mia-2027-01-03-v2",
+     "asks": [
+      0.92,
+      0.088
+     ],
+     "gross": -0.008,
+     "net": -0.0187,
+     "kalshi_size": 8536.81
+    },
+    {
+     "game": "Philadelphia vs San Francisco",
+     "kalshi": "KXNFLGAME-27JAN03PHISF-SF",
+     "polymarket_us": "aec-nfl-phi-sf-2027-01-03-v2",
+     "asks": [
+      0.91,
+      0.1
+     ],
+     "gross": -0.01,
+     "net": -0.022,
+     "kalshi_size": 2503.13
+    },
+    {
+     "game": "Buffalo vs Miami",
+     "kalshi": "KXNFLGAME-27JAN03BUFMIA-MIA",
+     "polymarket_us": "aec-nfl-buf-mia-2027-01-03-v2",
+     "asks": [
+      0.09,
+      0.922
+     ],
+     "gross": -0.012,
+     "net": -0.0227,
+     "kalshi_size": 140.23
+    },
+    {
+     "game": "Philadelphia vs San Francisco",
+     "kalshi": "KXNFLGAME-27JAN03PHISF-PHI",
+     "polymarket_us": "aec-nfl-phi-sf-2027-01-03-v2",
+     "asks": [
+      0.1,
+      0.912
+     ],
+     "gross": -0.012,
+     "net": -0.0239,
+     "kalshi_size": 445.03
+    },
+    {
+     "game": "Arizona vs New Orleans",
+     "kalshi": "KXNFLGAME-26DEC27ARINO-ARI",
+     "polymarket_us": "aec-nfl-ari-no-2026-12-27-v2",
+     "asks": [
+      0.28,
+      0.719
+     ],
+     "gross": 0.001,
+     "net": -0.0272,
+     "kalshi_size": 343684.57
+    },
+    {
+     "game": "Houston vs Philadelphia",
+     "kalshi": "KXNFLGAME-26DEC24HOUPHI-HOU",
+     "polymarket_us": "aec-nfl-hou-phi-2026-12-24",
+     "asks": [
+      0.76,
+      0.2425
+     ],
+     "gross": -0.0025,
+     "net": -0.028,
+     "kalshi_size": 2187954.59
+    },
+    {
+     "game": "Washington vs Minnesota",
+     "kalshi": "KXNFLGAME-26DEC26WASMIN-WAS",
+     "polymarket_us": "aec-nfl-was-min-2026-12-26-v2",
+     "asks": [
+      0.25,
+      0.753
+     ],
+     "gross": -0.003,
+     "net": -0.0291,
+     "kalshi_size": 31947.16
+    },
+    {
+     "game": "Cincinnati vs Indianapolis",
+     "kalshi": "KXNFLGAME-26DEC26CININD-IND",
+     "polymarket_us": "aec-nfl-cin-ind-2026-12-26-v2",
+     "asks": [
+      0.24,
+      0.764
+     ],
+     "gross": -0.004,
+     "net": -0.0293,
+     "kalshi_size": 40939.55
+    },
+    {
+     "game": "Tampa Bay vs Atlanta",
+     "kalshi": "KXNFLGAME-26DEC27TBATL-ATL",
+     "polymarket_us": "aec-nfl-tb-atl-2026-12-27-v2",
+     "asks": [
+      0.41,
+      0.586
+     ],
+     "gross": 0.004,
+     "net": -0.0298,
+     "kalshi_size": 23485.25
+    },
+    {
+     "game": "Minnesota vs Milwaukee",
+     "kalshi": "KXNBAGAME-26DEC23MINMIL-MIN",
+     "polymarket_us": "aec-nba-min-mil-2026-12-23",
+     "asks": [
+      0.83,
+      0.18
+     ],
+     "gross": -0.01,
+     "net": -0.0301,
+     "kalshi_size": 198538.62
+    }
+   ],
+   "seconds": 114
+  },
+  {
+   "at": "2026-12-23T23:43:02.397393+00:00",
+   "kalshi": {
+    "events": 16553,
+    "markets": 150133,
+    "exclusive": 9788,
+    "complete": 197,
+    "ladders": 7100
+   },
+   "kalshi_gross_gaps": 40,
+   "kalshi_after_fees": 1,
+   "kalshi_rechecked": 1,
+   "kalshi_listed": [
+    {
+     "kind": "yes basket",
+     "venue": "kalshi",
+     "event": "KXLOWCRKSI-26DEC24: Lowest temperature in Seoul on Dec 24, 2026?",
+     "legs": [
+      [
+       "KXLOWCRKSI-26DEC24-T-3",
+       0.01,
+       31.36
+      ],
+      [
+       "KXLOWCRKSI-26DEC24-B-2.05",
+       0.01,
+       30.36
+      ],
+      [
+       "KXLOWCRKSI-26DEC24-B-0.05",
+       0.94,
+       19.0
+      ],
+      [
+       "KXLOWCRKSI-26DEC24-B1.95",
+       0.01,
+       31.36
+      ],
+      [
+       "KXLOWCRKSI-26DEC24-B3.95",
+       0.01,
+       23.39
+      ],
+      [
+       "KXLOWCRKSI-26DEC24-T4.9",
+       0.01,
+       34.39
+      ]
+     ],
+     "pays": 1,
+     "size": 19.0,
+     "outlay": 18.81,
+     "gross": 0.19,
+     "fees": 0.18,
+     "net": 0.01,
+     "days": 1.14,
+     "annual": 0.1706
+    }
+   ],
+   "kalshi_confirmed": [
+    {
+     "kind": "yes basket",
+     "venue": "kalshi",
+     "event": "KXLOWCRKSI-26DEC24: Lowest temperature in Seoul on Dec 24, 2026?",
+     "legs": [
+      [
+       "KXLOWCRKSI-26DEC24-T-3",
+       0.01,
+       31.36
+      ],
+      [
+       "KXLOWCRKSI-26DEC24-B-2.05",
+       0.01,
+       30.36
+      ],
+      [
+       "KXLOWCRKSI-26DEC24-B-0.05",
+       0.94,
+       19.0
+      ],
+      [
+       "KXLOWCRKSI-26DEC24-B1.95",
+       0.01,
+       31.36
+      ],
+      [
+       "KXLOWCRKSI-26DEC24-B3.95",
+       0.01,
+       23.39
+      ],
+      [
+       "KXLOWCRKSI-26DEC24-T4.9",
+       0.01,
+       34.39
+      ]
+     ],
+     "pays": 1,
+     "size": 19.0,
+     "outlay": 18.81,
+     "gross": 0.19,
+     "fees": 0.18,
+     "net": 0.01,
+     "days": 1.14,
+     "annual": 0.1702
+    }
+   ],
+   "polymarket_us": {
+    "events": 3532,
+    "markets": 19293,
+    "baskets": 1182,
+    "one winner": 318
+   },
+   "polymarket_us_gross": 10,
+   "polymarket_us_confirmed": [],
+   "cross_venue_sides": 144,
+   "cross_venue_gross": 4,
+   "cross_venue_after_fees": 0,
+   "cross_venue_best_listed": [
+    {
+     "game": "Buffalo vs Miami",
+     "kalshi": "KXNFLGAME-27JAN03BUFMIA-BUF",
+     "polymarket_us": "aec-nfl-buf-mia-2027-01-03-v2",
+     "asks": [
+      0.92,
+      0.088
+     ],
+     "gross": -0.008,
+     "net": -0.0187,
+     "kalshi_size": 8536.81
+    },
+    {
+     "game": "Philadelphia vs San Francisco",
+     "kalshi": "KXNFLGAME-27JAN03PHISF-SF",
+     "polymarket_us": "aec-nfl-phi-sf-2027-01-03-v2",
+     "asks": [
+      0.91,
+      0.1
+     ],
+     "gross": -0.01,
+     "net": -0.022,
+     "kalshi_size": 2503.13
+    },
+    {
+     "game": "Buffalo vs Miami",
+     "kalshi": "KXNFLGAME-27JAN03BUFMIA-MIA",
+     "polymarket_us": "aec-nfl-buf-mia-2027-01-03-v2",
+     "asks": [
+      0.09,
+      0.922
+     ],
+     "gross": -0.012,
+     "net": -0.0227,
+     "kalshi_size": 140.23
+    },
+    {
+     "game": "Philadelphia vs San Francisco",
+     "kalshi": "KXNFLGAME-27JAN03PHISF-PHI",
+     "polymarket_us": "aec-nfl-phi-sf-2027-01-03-v2",
+     "asks": [
+      0.1,
+      0.912
+     ],
+     "gross": -0.012,
+     "net": -0.0239,
+     "kalshi_size": 445.03
+    },
+    {
+     "game": "Arizona vs New Orleans",
+     "kalshi": "KXNFLGAME-26DEC27ARINO-ARI",
+     "polymarket_us": "aec-nfl-ari-no-2026-12-27-v2",
+     "asks": [
+      0.28,
+      0.719
+     ],
+     "gross": 0.001,
+     "net": -0.0272,
+     "kalshi_size": 343647.17
+    },
+    {
+     "game": "Houston vs Philadelphia",
+     "kalshi": "KXNFLGAME-26DEC24HOUPHI-HOU",
+     "polymarket_us": "aec-nfl-hou-phi-2026-12-24",
+     "asks": [
+      0.76,
+      0.2425
+     ],
+     "gross": -0.0025,
+     "net": -0.028,
+     "kalshi_size": 2187735.3
+    },
+    {
+     "game": "Washington vs Minnesota",
+     "kalshi": "KXNFLGAME-26DEC26WASMIN-WAS",
+     "polymarket_us": "aec-nfl-was-min-2026-12-26-v2",
+     "asks": [
+      0.25,
+      0.753
+     ],
+     "gross": -0.003,
+     "net": -0.0291,
+     "kalshi_size": 37635.36
+    },
+    {
+     "game": "Cincinnati vs Indianapolis",
+     "kalshi": "KXNFLGAME-26DEC26CININD-IND",
+     "polymarket_us": "aec-nfl-cin-ind-2026-12-26-v2",
+     "asks": [
+      0.24,
+      0.764
+     ],
+     "gross": -0.004,
+     "net": -0.0293,
+     "kalshi_size": 40935.6
+    },
+    {
+     "game": "Tampa Bay vs Atlanta",
+     "kalshi": "KXNFLGAME-26DEC27TBATL-ATL",
+     "polymarket_us": "aec-nfl-tb-atl-2026-12-27-v2",
+     "asks": [
+      0.41,
+      0.586
+     ],
+     "gross": 0.004,
+     "net": -0.0298,
+     "kalshi_size": 23461.83
+    },
+    {
+     "game": "Minnesota vs Milwaukee",
+     "kalshi": "KXNBAGAME-26DEC23MINMIL-MIN",
+     "polymarket_us": "aec-nba-min-mil-2026-12-23",
+     "asks": [
+      0.83,
+      0.18
+     ],
+     "gross": -0.01,
+     "net": -0.0301,
+     "kalshi_size": 215741.36
+    }
+   ],
+   "seconds": 128
+  },
+  {
+   "at": "2026-12-23T23:46:05.330059+00:00",
+   "kalshi": {
+    "events": 600,
+    "markets": 3042,
+    "exclusive": 331,
+    "complete": 9,
+    "ladders": 73,
+    "cut_short": true
+   },
+   "kalshi_gross_gaps": 0,
+   "kalshi_after_fees": 0,
+   "kalshi_rechecked": 0,
+   "kalshi_listed": [],
+   "kalshi_confirmed": [],
+   "polymarket_us": {
+    "events": 3530,
+    "markets": 19291,
+    "baskets": 1182,
+    "one winner": 318
+   },
+   "polymarket_us_gross": 12,
+   "polymarket_us_confirmed": [],
+   "cross_venue_sides": 0,
+   "cross_venue_gross": 0,
+   "cross_venue_after_fees": 0,
+   "cross_venue_best_listed": [],
+   "seconds": 123,
+   "note": "Kalshi answered 429; its counts and the cross-venue counts are not a reading"
+  }
+ ]
+}

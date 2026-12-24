@@ -33,6 +33,7 @@ TRACKED_JOBS = frozenset(
         "manage",
         "signals",
         "conditions",
+        "leads",
     }
 )
 
@@ -372,6 +373,41 @@ def build_parser() -> argparse.ArgumentParser:
     search.add_argument("--top", type=int, default=12, help="Candidates to print.")
     search.add_argument("--json", action="store_true")
 
+    sweep = sub.add_parser(
+        "sweep",
+        help=(
+            "Score tens of thousands of strategies at once, rank them on the early years "
+            "and check them on the later ones. About a minute."
+        ),
+    )
+    sweep.add_argument("--split", type=date.fromisoformat, help="First day of the later years.")
+    sweep.add_argument(
+        "--relative",
+        action="store_true",
+        help="Score stock picking alone: each trade against the average name that day.",
+    )
+    sweep.add_argument("--top", type=int, default=15, help="Strategies to print.")
+    sweep.add_argument(
+        "--no-save", action="store_true", help="Leave the dashboard's copy as it is."
+    )
+    sweep.add_argument("--json", action="store_true")
+
+    leads = sub.add_parser(
+        "leads",
+        help="Trade every lead on paper with today's quotes and print the record so far.",
+        description=(
+            "Applies each lead's fixed rules to every new session, opens and closes at the "
+            "bad side of the stored quotes, and keeps the score. Places no orders. Safe to "
+            "run any number of times, and catches up on missed days."
+        ),
+    )
+    leads.add_argument("--report", action="store_true", help="Print the record, change nothing.")
+    leads.add_argument(
+        "--weekly-sweep",
+        action="store_true",
+        help="Also rerun the strategy sweep when the saved one is a week old.",
+    )
+
     ideas = sub.add_parser(
         "ideas",
         help=(
@@ -503,6 +539,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--offline",
         action="store_true",
         help="Skip the provider. Nothing can be settled without price history.",
+    )
+    resolve.add_argument(
+        "--recheck",
+        action="store_true",
+        help="Redo the arithmetic on settled candidates at their recorded prices.",
     )
 
     conditions_cmd = sub.add_parser(
@@ -1023,7 +1064,7 @@ def _cmd_scan(settings: Settings, args: argparse.Namespace) -> int:
 
     print()
     print("  Profit and capital are dollars per contract, net of modelled commissions.")
-    print("  Scores rank candidates for review. They are not validated against outcomes.")
+    print("  Scores sort a list for review. Settled past plays have about broken even.")
     return 0
 
 
@@ -1394,6 +1435,64 @@ def _walk_forward(settings: Settings, args: argparse.Namespace, template, consol
     print()
     for note in walk.notes:
         print(console.warn(note))
+    return 0
+
+
+def _cmd_sweep(settings: Settings, args: argparse.Namespace) -> int:
+    import json as json_module
+
+    from optscan.jobs import sweep
+
+    try:
+        report = sweep.run_sweep(
+            settings, split=args.split or sweep.DEFAULT_SPLIT, relative=args.relative
+        )
+    except ValueError as error:
+        print(str(error))
+        return 1
+    if not args.no_save:
+        sweep.save(settings, report)
+    if args.json:
+        print(json_module.dumps(report, indent=2))
+        return 0
+
+    for note in report["notes"]:
+        print(f"  {note}")
+    owned = report["held"]["after"]
+    print(f"\n  Owning everything: {owned['annual']:+.1%} a year, worst {owned['drawdown']:.0%}")
+    print(f"\n  {'verdict':<8} {'a year':>8} {'before':>8} {'worst':>6}  strategy")
+    for row in report["rows"][: args.top]:
+        print(
+            f"  {row['verdict']:<8} {row['annual_after']:>+8.1%} {row['annual_before']:>+8.1%} "
+            f"{row['drawdown_after']:>6.0%}  {row['direction']} {row['strategy']}, "
+            f"hold {row['hold']}d"
+        )
+    return 0
+
+
+def _cmd_leads(settings: Settings, args: argparse.Namespace) -> int:
+    from optscan.jobs import leads, sweep
+    from optscan.market_calendar import market_local_date
+    from optscan.providers import get_provider
+
+    if not args.report:
+        today = market_local_date(datetime.now(UTC), settings.market_timezone)
+        result = leads.run_leads(settings, get_provider(settings), today=today)
+        print(f"Opened {result.opened}, closed {result.closed}.")
+        for note in result.notes[:10]:
+            print(f"  note: {note}")
+        if args.weekly_sweep and sweep.is_stale(settings):
+            sweep.save(settings, sweep.run_sweep(settings))
+            print("Reran the strategy sweep.")
+
+    print(f"\n  {'lead':<44} {'open':>5} {'closed':>7} {'won':>5} {'average':>8}  verdict")
+    for row in leads.standings(settings):
+        won = "-" if row.win_rate is None else f"{row.win_rate:.0%}"
+        average = "-" if row.average is None else f"{row.average:+.1%}"
+        print(
+            f"  {row.title:<44} {row.open:>5} {row.closed:>7} {won:>5} {average:>8}  {row.verdict}"
+        )
+    print(f"\n  A verdict needs {leads.MIN_WEEKS} weeks and {leads.MIN_TRADES} closed trades.")
     return 0
 
 
@@ -2157,8 +2256,13 @@ def _cmd_record(settings: Settings, args: argparse.Namespace) -> int:
 
 
 def _cmd_resolve(settings: Settings, args: argparse.Namespace) -> int:
-    from optscan.jobs.validate import run_resolve
+    from optscan.jobs.validate import recheck_outcomes, run_resolve
     from optscan.providers import get_provider
+
+    if args.recheck:
+        checked, changed = recheck_outcomes(settings)
+        print(f"Rechecked {checked}. {changed} corrected.")
+        return 0
 
     provider = None
     if not args.offline:
@@ -2694,6 +2798,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         "signals": _cmd_signals,
         "backtest": _cmd_backtest,
         "search": _cmd_search,
+        "sweep": _cmd_sweep,
+        "leads": _cmd_leads,
         "ideas": _cmd_ideas,
         "import": _cmd_import,
         "import-history": _cmd_import_history,

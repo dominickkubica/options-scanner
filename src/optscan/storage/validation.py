@@ -48,6 +48,8 @@ class LoggedOpportunity:
     finished_beyond: bool | None = None
     profit: float | None = None
     profit_fraction: float | None = None
+    #: Every leg as logged. The short strike above is one side of a condor only.
+    legs: tuple[dict, ...] = ()
 
     @property
     def resolved(self) -> bool:
@@ -228,6 +230,7 @@ def _row_to_logged(row: sqlite3.Row) -> LoggedOpportunity:
         ),
         profit=row["profit"] if "profit" in keys else None,
         profit_fraction=row["profit_fraction"] if "profit_fraction" in keys else None,
+        legs=tuple(json.loads(row["legs"])) if row["legs"] else (),
     )
 
 
@@ -317,6 +320,29 @@ def record_outcome(
         return False
     conn.commit()
     return True
+
+
+def correct_outcome(
+    conn: sqlite3.Connection,
+    opportunity_id: int,
+    *,
+    outcome: str,
+    finished_beyond: bool,
+    profit: float,
+    profit_fraction: float | None,
+    note: str,
+) -> None:
+    """Rewrite one settlement whose arithmetic was wrong. The caller commits.
+
+    `record_outcome` refuses to overwrite so a second price source cannot rewrite history.
+    This keeps that promise: the settlement price and its date are not arguments, only what
+    was computed from them, and the note says the row was changed.
+    """
+    conn.execute(
+        "UPDATE opportunity_outcome SET outcome = ?, finished_beyond = ?, profit = ?, "
+        "profit_fraction = ?, note = ? WHERE opportunity_id = ?",
+        (outcome, int(finished_beyond), profit, profit_fraction, note, opportunity_id),
+    )
 
 
 def counts(conn: sqlite3.Connection) -> dict[str, int]:

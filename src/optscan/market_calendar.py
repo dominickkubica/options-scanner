@@ -51,6 +51,9 @@ def _session_bounds(name: str, day: date) -> tuple[datetime, datetime] | None:
 
 def session_finished(day: date, by: datetime, calendar: str = "NYSE") -> bool:
     """Whether the session on `day` had closed by the moment `by`. True on a day with none."""
+    # The calendar is slow and a rebuilt history asks about thousands of old days.
+    if by.date() > day + timedelta(days=1):
+        return True
     bounds = _session_bounds(calendar, day)
     return bounds is None or by >= bounds[1]
 

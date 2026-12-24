@@ -1,0 +1,2564 @@
+{
+ "textbook": [
+  {
+   "effect": "Turnaround Tuesday, SPY",
+   "published": 1993,
+   "from": "1994-01-03",
+   "after": {
+    "annual": 0.056,
+    "worst": -0.165,
+    "sharpe": 0.85
+   },
+   "held": {
+    "annual": 0.1067,
+    "worst": -0.552,
+    "sharpe": 0.63
+   },
+   "bills": 0.0251,
+   "invested": 0.09,
+   "p": 0.001,
+   "q": 0.026,
+   "verdict": "confirmed"
+  },
+  {
+   "effect": "Overnight only, IWM",
+   "published": 2008,
+   "from": "2009-01-02",
+   "after": {
+    "annual": 0.078,
+    "worst": -0.293,
+    "sharpe": 0.62
+   },
+   "held": {
+    "annual": 0.1137,
+    "worst": -0.411,
+    "sharpe": 0.58
+   },
+   "bills": 0.0144,
+   "invested": 1.0,
+   "p": 0.0019,
+   "before": {
+    "annual": 0.0821,
+    "worst": -0.249,
+    "sharpe": 0.69
+   },
+   "q": 0.026,
+   "verdict": "no edge"
+  },
+  {
+   "effect": "Santa rally, S&P index",
+   "published": 1972,
+   "from": "1973-01-02",
+   "after": {
+    "annual": 0.0522,
+    "worst": -0.07,
+    "sharpe": 1.95
+   },
+   "held": {
+    "annual": 0.0796,
+    "worst": -0.568,
+    "sharpe": 0.53
+   },
+   "bills": 0.045,
+   "invested": 0.03,
+   "p": 0.007,
+   "before": {
+    "annual": 0.0321,
+    "worst": -0.078,
+    "sharpe": 1.06
+   },
+   "p_before": 0.0004,
+   "q": 0.063,
+   "verdict": "confirmed"
+  },
+  {
+   "effect": "Sell in May, ten countries",
+   "published": 2002,
+   "from": "2003-01-02",
+   "after": {
+    "annual": 0.0837,
+    "worst": -0.383,
+    "sharpe": 0.59
+   },
+   "held": {
+    "annual": 0.0986,
+    "worst": -0.61,
+    "sharpe": 0.54
+   },
+   "bills": 0.0175,
+   "invested": 0.49,
+   "p": 0.0203,
+   "before": {
+    "annual": 0.093,
+    "worst": -0.19,
+    "sharpe": 0.71
+   },
+   "p_before": 0.0592,
+   "q": 0.113,
+   "verdict": "lead"
+  },
+  {
+   "effect": "Volatility roll, SVXY",
+   "published": 2014,
+   "from": "2015-01-02",
+   "after": {
+    "annual": 0.2286,
+    "worst": -0.495,
+    "sharpe": 0.72
+   },
+   "held": {
+    "annual": -0.0075,
+    "worst": -0.952,
+    "sharpe": 0.35
+   },
+   "bills": 0.0213,
+   "invested": 0.92,
+   "p": 0.021,
+   "before": {
+    "annual": 0.4311,
+    "worst": -0.392,
+    "sharpe": 0.91
+   },
+   "p_before": 0.9963,
+   "q": 0.113,
+   "verdict": "lead"
+  },
+  {
+   "effect": "Month end Treasuries, TLT",
+   "published": 2019,
+   "from": "2020-01-02",
+   "after": {
+    "annual": 0.0536,
+    "worst": -0.098,
+    "sharpe": 0.78
+   },
+   "held": {
+    "annual": -0.0436,
+    "worst": -0.484,
+    "sharpe": -0.19
+   },
+   "bills": 0.0292,
+   "invested": 0.24,
+   "p": 0.0252,
+   "before": {
+    "annual": 0.0619,
+    "worst": -0.17,
+    "sharpe": 1.0
+   },
+   "p_before": 0.008,
+   "q": 0.113,
+   "verdict": "lead"
+  },
+  {
+   "effect": "Gas Mar to Jun, UNG",
+   "published": 2007,
+   "from": "2008-01-02",
+   "after": {
+    "annual": 0.0009,
+    "worst": -0.623,
+    "sharpe": 0.14
+   },
+   "held": {
+    "annual": -0.2755,
+    "worst": -0.999,
+    "sharpe": -0.41
+   },
+   "bills": 0.0144,
+   "invested": 0.34,
+   "p": 0.0321,
+   "q": 0.124,
+   "verdict": "no edge"
+  },
+  {
+   "effect": "Turn of month, S&P index",
+   "published": 1988,
+   "from": "1989-01-03",
+   "after": {
+    "annual": 0.0546,
+    "worst": -0.192,
+    "sharpe": 0.74
+   },
+   "held": {
+    "annual": 0.0903,
+    "worst": -0.568,
+    "sharpe": 0.57
+   },
+   "bills": 0.0291,
+   "invested": 0.19,
+   "p": 0.0452,
+   "before": {
+    "annual": 0.0977,
+    "worst": -0.325,
+    "sharpe": 1.16
+   },
+   "p_before": 0.0001,
+   "q": 0.153,
+   "verdict": "lead"
+  },
+  {
+   "effect": "Grains Dec to May",
+   "published": 2010,
+   "from": "2011-09-20",
+   "after": {
+    "annual": 0.0205,
+    "worst": -0.285,
+    "sharpe": 0.24
+   },
+   "held": {
+    "annual": -0.0252,
+    "worst": -0.666,
+    "sharpe": -0.06
+   },
+   "bills": 0.0168,
+   "invested": 0.49,
+   "p": 0.0815,
+   "q": 0.214,
+   "verdict": "lead"
+  },
+  {
+   "effect": "Volatility roll, short VIXY",
+   "published": 2014,
+   "from": "2015-01-02",
+   "after": {
+    "annual": 0.2578,
+    "worst": -0.628,
+    "sharpe": 0.7
+   },
+   "held": {
+    "annual": -0.0075,
+    "worst": -0.952,
+    "sharpe": 0.35
+   },
+   "bills": 0.0213,
+   "invested": 0.92,
+   "p": 0.0849,
+   "before": {
+    "annual": 0.4462,
+    "worst": -0.406,
+    "sharpe": 0.95
+   },
+   "p_before": 0.2784,
+   "q": 0.214,
+   "verdict": "lead"
+  },
+  {
+   "effect": "Turn of month, SPY",
+   "published": 1988,
+   "from": "1993-02-01",
+   "after": {
+    "annual": 0.0527,
+    "worst": -0.18,
+    "sharpe": 0.69
+   },
+   "held": {
+    "annual": 0.1064,
+    "worst": -0.552,
+    "sharpe": 0.64
+   },
+   "bills": 0.0252,
+   "invested": 0.19,
+   "p": 0.0871,
+   "q": 0.214,
+   "verdict": "lead"
+  },
+  {
+   "effect": "30 year auctions, TLT",
+   "published": 2013,
+   "from": "2014-01-02",
+   "after": {
+    "annual": 0.0383,
+    "worst": -0.315,
+    "sharpe": 0.4
+   },
+   "held": {
+    "annual": 0.01,
+    "worst": -0.484,
+    "sharpe": 0.14
+   },
+   "bills": 0.0197,
+   "invested": 0.53,
+   "p": 0.1033,
+   "before": {
+    "annual": 0.0641,
+    "worst": -0.112,
+    "sharpe": 0.81
+   },
+   "p_before": 0.007,
+   "q": 0.232,
+   "verdict": "no edge"
+  },
+  {
+   "effect": "Overnight only, QQQ",
+   "published": 2008,
+   "from": "2009-01-02",
+   "after": {
+    "annual": 0.0727,
+    "worst": -0.308,
+    "sharpe": 0.61
+   },
+   "held": {
+    "annual": 0.2004,
+    "worst": -0.351,
+    "sharpe": 0.97
+   },
+   "bills": 0.0144,
+   "invested": 1.0,
+   "p": 0.1301,
+   "before": {
+    "annual": 0.1007,
+    "worst": -0.39,
+    "sharpe": 0.65
+   },
+   "q": 0.27,
+   "verdict": "no edge"
+  },
+  {
+   "effect": "Sector momentum, top 3 of 9",
+   "published": 1999,
+   "from": "2000-01-03",
+   "after": {
+    "annual": 0.1001,
+    "worst": -0.445,
+    "sharpe": 0.6
+   },
+   "held": {
+    "annual": 0.0905,
+    "worst": -0.525,
+    "sharpe": 0.57
+   },
+   "bills": 0.0196,
+   "invested": 1.0,
+   "p": 0.1413,
+   "q": 0.273,
+   "verdict": "no edge"
+  },
+  {
+   "effect": "Sell in May, SPY",
+   "published": 2002,
+   "from": "2003-01-02",
+   "after": {
+    "annual": 0.0714,
+    "worst": -0.356,
+    "sharpe": 0.57
+   },
+   "held": {
+    "annual": 0.1126,
+    "worst": -0.552,
+    "sharpe": 0.67
+   },
+   "bills": 0.0175,
+   "invested": 0.49,
+   "p": 0.1534,
+   "before": {
+    "annual": 0.0954,
+    "worst": -0.245,
+    "sharpe": 0.8
+   },
+   "p_before": 0.1417,
+   "q": 0.276,
+   "verdict": "no edge"
+  },
+  {
+   "effect": "Overnight only, SPY",
+   "published": 2008,
+   "from": "2009-01-02",
+   "after": {
+    "annual": 0.0361,
+    "worst": -0.298,
+    "sharpe": 0.37
+   },
+   "held": {
+    "annual": 0.1443,
+    "worst": -0.337,
+    "sharpe": 0.85
+   },
+   "bills": 0.0144,
+   "invested": 1.0,
+   "p": 0.19,
+   "before": {
+    "annual": 0.0602,
+    "worst": -0.389,
+    "sharpe": 0.64
+   },
+   "q": 0.303,
+   "verdict": "no edge"
+  },
+  {
+   "effect": "Before holidays, SPY",
+   "published": 1990,
+   "from": "1993-02-01",
+   "after": {
+    "annual": 0.0293,
+    "worst": -0.052,
+    "sharpe": 1.05
+   },
+   "held": {
+    "annual": 0.1064,
+    "worst": -0.552,
+    "sharpe": 0.64
+   },
+   "bills": 0.0252,
+   "invested": 0.04,
+   "p": 0.1909,
+   "q": 0.303,
+   "verdict": "no edge"
+  },
+  {
+   "effect": "Fed day, SPY",
+   "published": 2011,
+   "from": "2012-01-03",
+   "after": {
+    "annual": 0.0212,
+    "worst": -0.041,
+    "sharpe": 0.73
+   },
+   "held": {
+    "annual": 0.1451,
+    "worst": -0.337,
+    "sharpe": 0.9
+   },
+   "bills": 0.0171,
+   "invested": 0.03,
+   "p": 0.3155,
+   "before": {
+    "annual": 0.0528,
+    "worst": -0.042,
+    "sharpe": 1.48
+   },
+   "p_before": 0.0015,
+   "q": 0.473,
+   "verdict": "no edge"
+  },
+  {
+   "effect": "60/40 with trend",
+   "published": 2007,
+   "from": "2008-01-02",
+   "after": {
+    "annual": 0.0691,
+    "worst": -0.164,
+    "sharpe": 0.94
+   },
+   "held": {
+    "annual": 0.0744,
+    "worst": -0.248,
+    "sharpe": 0.8
+   },
+   "bills": 0.0144,
+   "invested": 0.94,
+   "p": 0.4174,
+   "before": {
+    "annual": 0.0754,
+    "worst": -0.06,
+    "sharpe": 1.11
+   },
+   "p_before": 0.7994,
+   "q": 0.593,
+   "verdict": "no edge"
+  },
+  {
+   "effect": "January small caps, IWM-SPY",
+   "published": 1983,
+   "from": "2000-05-30",
+   "after": {
+    "annual": 0.0151,
+    "worst": -0.091,
+    "sharpe": 0.53
+   },
+   "held": {
+    "annual": 0.0842,
+    "worst": -0.552,
+    "sharpe": 0.52
+   },
+   "bills": 0.019,
+   "invested": 0.08,
+   "p": 0.4674,
+   "q": 0.631,
+   "verdict": "no edge"
+  },
+  {
+   "effect": "Fed even weeks, SPY",
+   "published": 2014,
+   "from": "2015-01-02",
+   "after": {
+    "annual": 0.0599,
+    "worst": -0.238,
+    "sharpe": 0.52
+   },
+   "held": {
+    "annual": 0.1309,
+    "worst": -0.337,
+    "sharpe": 0.79
+   },
+   "bills": 0.0213,
+   "invested": 0.53,
+   "p": 0.6526,
+   "before": {
+    "annual": 0.1263,
+    "worst": -0.256,
+    "sharpe": 0.9
+   },
+   "p_before": 0.0004,
+   "q": 0.839,
+   "verdict": "no edge"
+  },
+  {
+   "effect": "Skip Mondays, SPY",
+   "published": 1980,
+   "from": "1993-02-01",
+   "after": {
+    "annual": 0.0733,
+    "worst": -0.481,
+    "sharpe": 0.51
+   },
+   "held": {
+    "annual": 0.1064,
+    "worst": -0.552,
+    "sharpe": 0.64
+   },
+   "bills": 0.0252,
+   "invested": 0.81,
+   "p": 0.711,
+   "q": 0.873,
+   "verdict": "no edge"
+  },
+  {
+   "effect": "GLD against SLV",
+   "published": 2006,
+   "from": "2007-01-03",
+   "after": {
+    "annual": -0.0154,
+    "worst": -0.453,
+    "sharpe": -0.13
+   },
+   "held": {
+    "annual": 0.0866,
+    "worst": -0.456,
+    "sharpe": 0.55
+   },
+   "bills": 0.0158,
+   "invested": 0.57,
+   "p": 0.7965,
+   "q": 0.935,
+   "verdict": "no edge"
+  },
+  {
+   "effect": "Expiry week, SPY",
+   "published": 2013,
+   "from": "2014-01-02",
+   "after": {
+    "annual": 0.0205,
+    "worst": -0.314,
+    "sharpe": 0.29
+   },
+   "held": {
+    "annual": 0.1312,
+    "worst": -0.337,
+    "sharpe": 0.8
+   },
+   "bills": 0.0197,
+   "invested": 0.24,
+   "p": 0.8454,
+   "before": {
+    "annual": 0.0441,
+    "worst": -0.296,
+    "sharpe": 0.49
+   },
+   "p_before": 0.38,
+   "q": 0.951,
+   "verdict": "no edge"
+  },
+  {
+   "effect": "Dual momentum, SPY/EFA/AGG",
+   "published": 2012,
+   "from": "2013-01-02",
+   "after": {
+    "annual": 0.0823,
+    "worst": -0.337,
+    "sharpe": 0.59
+   },
+   "held": {
+    "annual": 0.144,
+    "worst": -0.337,
+    "sharpe": 0.88
+   },
+   "bills": 0.0183,
+   "invested": 1.0,
+   "p": 0.9863,
+   "before": {
+    "annual": 0.1167,
+    "worst": -0.239,
+    "sharpe": 0.76
+   },
+   "p_before": 0.1215,
+   "q": 1.0,
+   "verdict": "no edge"
+  },
+  {
+   "effect": "Gold in Sep and Nov, GLD",
+   "published": 2013,
+   "from": "2014-01-02",
+   "after": {
+    "annual": -0.0172,
+    "worst": -0.388,
+    "sharpe": -0.24
+   },
+   "held": {
+    "annual": 0.0843,
+    "worst": -0.349,
+    "sharpe": 0.58
+   },
+   "bills": 0.0197,
+   "invested": 0.16,
+   "p": 0.9923,
+   "before": {
+    "annual": 0.067,
+    "worst": -0.187,
+    "sharpe": 0.7
+   },
+   "p_before": 0.0635,
+   "q": 1.0,
+   "verdict": "no edge"
+  },
+  {
+   "effect": "Always long SVXY",
+   "published": 2014,
+   "from": "2015-01-02",
+   "after": {
+    "annual": -0.0075,
+    "worst": -0.952,
+    "sharpe": 0.35
+   },
+   "held": {
+    "annual": 0.1309,
+    "worst": -0.337,
+    "sharpe": 0.79
+   },
+   "bills": 0.0213,
+   "invested": 1.0,
+   "p": 1.0,
+   "before": {
+    "annual": 0.7228,
+    "worst": -0.425,
+    "sharpe": 1.21
+   },
+   "p_before": 1.0,
+   "q": 1.0,
+   "verdict": "no edge"
+  }
+ ],
+ "stress": {
+  "Turn of month, SPY": {
+   "plain": {
+    "annual": 0.0527,
+    "worst": -0.18,
+    "sharpe": 0.69
+   },
+   "one_session_late": {
+    "annual": 0.0599,
+    "worst": -0.28,
+    "sharpe": 0.75
+   },
+   "triple_cost": {
+    "annual": 0.0476,
+    "worst": -0.182,
+    "sharpe": 0.63
+   },
+   "over_bills_by_third": [
+    0.0453,
+    0.0154,
+    0.0279
+   ],
+   "p_by_third": [
+    0.06,
+    0.417,
+    0.345
+   ]
+  },
+  "Santa rally, S&P index": {
+   "plain": {
+    "annual": 0.0522,
+    "worst": -0.07,
+    "sharpe": 1.95
+   },
+   "one_session_late": {
+    "annual": 0.0498,
+    "worst": -0.092,
+    "sharpe": 1.82
+   },
+   "triple_cost": {
+    "annual": 0.0518,
+    "worst": -0.071,
+    "sharpe": 1.93
+   },
+   "over_bills_by_third": [
+    0.0138,
+    0.0026,
+    0.0053
+   ],
+   "p_by_third": [
+    0.001,
+    0.214,
+    0.268
+   ]
+  },
+  "Sell in May, ten countries": {
+   "plain": {
+    "annual": 0.0837,
+    "worst": -0.383,
+    "sharpe": 0.59
+   },
+   "one_session_late": {
+    "annual": 0.0811,
+    "worst": -0.383,
+    "sharpe": 0.58
+   },
+   "triple_cost": {
+    "annual": 0.0824,
+    "worst": -0.383,
+    "sharpe": 0.59
+   },
+   "over_bills_by_third": [
+    0.0917,
+    0.052,
+    0.082
+   ],
+   "p_by_third": [
+    0.356,
+    0.039,
+    0.026
+   ]
+  },
+  "Turnaround Tuesday, SPY": {
+   "plain": {
+    "annual": 0.056,
+    "worst": -0.165,
+    "sharpe": 0.85
+   },
+   "one_session_late": {
+    "annual": 0.0421,
+    "worst": -0.208,
+    "sharpe": 0.71
+   },
+   "triple_cost": {
+    "annual": 0.0463,
+    "worst": -0.192,
+    "sharpe": 0.71
+   },
+   "over_bills_by_third": [
+    0.0217,
+    0.0446,
+    0.0295
+   ],
+   "p_by_third": [
+    0.088,
+    0.007,
+    0.047
+   ]
+  },
+  "Month end Treasuries, TLT": {
+   "plain": {
+    "annual": 0.0536,
+    "worst": -0.098,
+    "sharpe": 0.78
+   },
+   "one_session_late": {
+    "annual": 0.0497,
+    "worst": -0.1,
+    "sharpe": 0.7
+   },
+   "triple_cost": {
+    "annual": 0.0486,
+    "worst": -0.105,
+    "sharpe": 0.71
+   },
+   "over_bills_by_third": [
+    0.0384,
+    0.0048,
+    0.0346
+   ],
+   "p_by_third": [
+    0.231,
+    0.212,
+    0.085
+   ]
+  },
+  "Volatility roll, SVXY": {
+   "plain": {
+    "annual": 0.2286,
+    "worst": -0.495,
+    "sharpe": 0.72
+   },
+   "one_session_late": {
+    "annual": 0.1115,
+    "worst": -0.663,
+    "sharpe": 0.47
+   },
+   "triple_cost": {
+    "annual": 0.2131,
+    "worst": -0.5,
+    "sharpe": 0.69
+   },
+   "over_bills_by_third": [
+    0.4673,
+    0.176,
+    0.1604
+   ],
+   "p_by_third": [
+    0.02,
+    0.203,
+    0.513
+   ]
+  },
+  "Volatility roll, short VIXY": {
+   "plain": {
+    "annual": 0.2578,
+    "worst": -0.628,
+    "sharpe": 0.7
+   },
+   "one_session_late": {
+    "annual": 0.085,
+    "worst": -0.857,
+    "sharpe": 0.47
+   },
+   "triple_cost": {
+    "annual": 0.242,
+    "worst": -0.644,
+    "sharpe": 0.67
+   },
+   "over_bills_by_third": [
+    0.4547,
+    0.4077,
+    0.3483
+   ],
+   "p_by_third": [
+    0.089,
+    0.193,
+    0.475
+   ]
+  },
+  "Any day after a fall, SPY": {
+   "plain": {
+    "annual": 0.0813,
+    "worst": -0.289,
+    "sharpe": 0.62
+   },
+   "one_session_late": {
+    "annual": 0.0756,
+    "worst": -0.303,
+    "sharpe": 0.59
+   },
+   "triple_cost": {
+    "annual": 0.054,
+    "worst": -0.336,
+    "sharpe": 0.44
+   },
+   "over_bills_by_third": [
+    0.0384,
+    0.0767,
+    0.0748
+   ],
+   "p_by_third": [
+    0.304,
+    0.03,
+    0.124
+   ]
+  },
+  "Around holidays, IWM": {
+   "plain": {
+    "annual": 0.1261,
+    "worst": -0.205,
+    "sharpe": 1.1
+   },
+   "one_session_late": {
+    "annual": 0.1165,
+    "worst": -0.218,
+    "sharpe": 1.04
+   },
+   "triple_cost": {
+    "annual": 0.1225,
+    "worst": -0.207,
+    "sharpe": 1.07
+   },
+   "over_bills_by_third": [
+    0.1077,
+    0.0827,
+    0.1223
+   ],
+   "p_by_third": [
+    0.009,
+    0.236,
+    0.025
+   ]
+  }
+ },
+ "sweep": {
+  "cells": 100870,
+  "luck_bar": 6.88,
+  "luck_bar_well_sampled": 4.82,
+  "past_second_bar": 0,
+  "best_early": 5.45,
+  "past_bar": 0,
+  "carry": 0.15,
+  "both_halves_p01": 18,
+  "expected_both_halves_p01": 2.5,
+  "both": [
+   "^RUT long holiday -2 hold 3 z 3.3/3.4",
+   "SHY long from end of month, session 3 hold 3 z 3.7/3.1",
+   "IEF long from end of month, session 3 hold 3 z 3.1/2.8",
+   "MDY long holiday -2 hold 3 z 2.7/3.2",
+   "EWJ long holiday -3 hold 10 z 3.0/2.7",
+   "HYG long fed +0 hold 1 z 3.1/2.7",
+   "IWM long holiday -2 hold 3 z 2.7/3.4",
+   "^DJI short from end of month, session 10 hold 5 z -3.1/-2.6",
+   "^RUT long holiday -3 hold 3 z 2.8/2.6",
+   "EWW long holiday -2 hold 3 z 2.6/3.1",
+   "EWH long from start of month, session 1 hold 2 z 2.6/3.6",
+   "^NDX short expiry +0 hold 1 z -2.6/-2.6",
+   "^RUT long holiday -4 hold 5 z 2.6/3.1",
+   "DIA short from end of month, session 10 hold 5 z -2.5/-2.6",
+   "IEF long from end of month, session 5 hold 5 z 2.6/2.4",
+   "AGG long from end of month, session 3 hold 3 z 3.0/2.3",
+   "TIP long from end of month, session 3 hold 3 z 2.8/2.3",
+   "SHY long from end of month, session 5 hold 5 z 3.1/2.2"
+  ],
+  "rows": [
+   {
+    "asset": "AGG",
+    "slot": "start of week 40",
+    "hold": 10,
+    "direction": "short",
+    "z_early": -5.45,
+    "z_late": 1.28,
+    "episodes": [
+     11,
+     12
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.387,
+    "late": {
+     "annual": 0.0217,
+     "worst": -0.017,
+     "sharpe": 2.29
+    },
+    "held": {
+     "annual": 0.0155,
+     "worst": -0.184,
+     "sharpe": 0.32
+    },
+    "invested": 0.04,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "AGG",
+    "slot": "start of week 41",
+    "hold": 5,
+    "direction": "short",
+    "z_early": -5.34,
+    "z_late": 0.33,
+    "episodes": [
+     12,
+     12
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.502,
+    "late": {
+     "annual": 0.0189,
+     "worst": -0.014,
+     "sharpe": 2.93
+    },
+    "held": {
+     "annual": 0.0155,
+     "worst": -0.184,
+     "sharpe": 0.32
+    },
+    "invested": 0.02,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "AGG",
+    "slot": "start of week 42",
+    "hold": 3,
+    "direction": "long",
+    "z_early": 5.24,
+    "z_late": -0.54,
+    "episodes": [
+     12,
+     12
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.796,
+    "late": {
+     "annual": 0.0178,
+     "worst": -0.017,
+     "sharpe": 3.55
+    },
+    "held": {
+     "annual": 0.0155,
+     "worst": -0.184,
+     "sharpe": 0.32
+    },
+    "invested": 0.01,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "LQD",
+    "slot": "start of week 40",
+    "hold": 1,
+    "direction": "short",
+    "z_early": -5.18,
+    "z_late": -0.38,
+    "episodes": [
+     13,
+     12
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.778,
+    "late": {
+     "annual": 0.018,
+     "worst": -0.019,
+     "sharpe": 2.58
+    },
+    "held": {
+     "annual": 0.0224,
+     "worst": -0.25,
+     "sharpe": 0.31
+    },
+    "invested": 0.0,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "AGG",
+    "slot": "start of week 42",
+    "hold": 2,
+    "direction": "long",
+    "z_early": 4.62,
+    "z_late": -0.07,
+    "episodes": [
+     12,
+     12
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.659,
+    "late": {
+     "annual": 0.0186,
+     "worst": -0.013,
+     "sharpe": 4.9
+    },
+    "held": {
+     "annual": 0.0155,
+     "worst": -0.184,
+     "sharpe": 0.32
+    },
+    "invested": 0.01,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "SHY",
+    "slot": "from end of month, session 2",
+    "hold": 2,
+    "direction": "long",
+    "z_early": 4.61,
+    "z_late": 2.4,
+    "episodes": [
+     149,
+     143
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.079,
+    "late": {
+     "annual": 0.0202,
+     "worst": -0.004,
+     "sharpe": 4.78
+    },
+    "held": {
+     "annual": 0.0155,
+     "worst": -0.057,
+     "sharpe": 1.02
+    },
+    "invested": 0.1,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "LQD",
+    "slot": "from end of month, session 1",
+    "hold": 1,
+    "direction": "long",
+    "z_early": 4.41,
+    "z_late": 1.2,
+    "episodes": [
+     150,
+     143
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.4,
+    "late": {
+     "annual": 0.0234,
+     "worst": -0.025,
+     "sharpe": 1.66
+    },
+    "held": {
+     "annual": 0.0224,
+     "worst": -0.25,
+     "sharpe": 0.31
+    },
+    "invested": 0.05,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "IEF",
+    "slot": "from end of month, session 2",
+    "hold": 2,
+    "direction": "long",
+    "z_early": 4.32,
+    "z_late": 1.93,
+    "episodes": [
+     149,
+     143
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.196,
+    "late": {
+     "annual": 0.0291,
+     "worst": -0.025,
+     "sharpe": 1.63
+    },
+    "held": {
+     "annual": 0.008,
+     "worst": -0.239,
+     "sharpe": 0.15
+    },
+    "invested": 0.1,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "AGG",
+    "slot": "start of week 42",
+    "hold": 1,
+    "direction": "long",
+    "z_early": 4.25,
+    "z_late": 0.26,
+    "episodes": [
+     12,
+     12
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.512,
+    "late": {
+     "annual": 0.019,
+     "worst": -0.006,
+     "sharpe": 7.6
+    },
+    "held": {
+     "annual": 0.0155,
+     "worst": -0.184,
+     "sharpe": 0.32
+    },
+    "invested": 0.0,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "AGG",
+    "slot": "start of week 42",
+    "hold": 5,
+    "direction": "long",
+    "z_early": 4.19,
+    "z_late": -0.77,
+    "episodes": [
+     12,
+     12
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.862,
+    "late": {
+     "annual": 0.017,
+     "worst": -0.021,
+     "sharpe": 2.7
+    },
+    "held": {
+     "annual": 0.0155,
+     "worst": -0.184,
+     "sharpe": 0.32
+    },
+    "invested": 0.02,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "EWY",
+    "slot": "start of week 38",
+    "hold": 1,
+    "direction": "short",
+    "z_early": -4.17,
+    "z_late": 1.3,
+    "episodes": [
+     15,
+     12
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.355,
+    "late": {
+     "annual": 0.0245,
+     "worst": -0.023,
+     "sharpe": 1.05
+    },
+    "held": {
+     "annual": 0.1017,
+     "worst": -0.497,
+     "sharpe": 0.47
+    },
+    "invested": 0.0,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "SHY",
+    "slot": "from end of month, session 1",
+    "hold": 1,
+    "direction": "long",
+    "z_early": 4.12,
+    "z_late": 2.64,
+    "episodes": [
+     150,
+     143
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.079,
+    "late": {
+     "annual": 0.0192,
+     "worst": -0.004,
+     "sharpe": 6.07
+    },
+    "held": {
+     "annual": 0.0155,
+     "worst": -0.057,
+     "sharpe": 1.02
+    },
+    "invested": 0.05,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "QQQ",
+    "slot": "from end of month, session 7",
+    "hold": 21,
+    "direction": "short",
+    "z_early": -4.01,
+    "z_late": 0.96,
+    "episodes": [
+     189,
+     143
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.4,
+    "late": {
+     "annual": -0.1846,
+     "worst": -0.92,
+     "sharpe": -0.81
+    },
+    "held": {
+     "annual": 0.1822,
+     "worst": -0.351,
+     "sharpe": 0.86
+    },
+    "invested": 0.98,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "SMH",
+    "slot": "from end of month, session 7",
+    "hold": 21,
+    "direction": "short",
+    "z_early": -3.99,
+    "z_late": 0.77,
+    "episodes": [
+     174,
+     143
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.431,
+    "late": {
+     "annual": -0.2887,
+     "worst": -0.988,
+     "sharpe": -0.87
+    },
+    "held": {
+     "annual": 0.2803,
+     "worst": -0.453,
+     "sharpe": 0.91
+    },
+    "invested": 0.98,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "^N225",
+    "slot": "start of week 16",
+    "hold": 1,
+    "direction": "short",
+    "z_early": -3.92,
+    "z_late": 1.26,
+    "episodes": [
+     25,
+     12
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.355,
+    "late": {
+     "annual": 0.0232,
+     "worst": -0.014,
+     "sharpe": 1.76
+    },
+    "held": {
+     "annual": 0.1147,
+     "worst": -0.318,
+     "sharpe": 0.61
+    },
+    "invested": 0.0,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "TLT",
+    "slot": "from start of month, session 3",
+    "hold": 1,
+    "direction": "short",
+    "z_early": -3.9,
+    "z_late": 0.71,
+    "episodes": [
+     149,
+     143
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.435,
+    "late": {
+     "annual": 0.0228,
+     "worst": -0.067,
+     "sharpe": 0.66
+    },
+    "held": {
+     "annual": -0.0141,
+     "worst": -0.484,
+     "sharpe": -0.02
+    },
+    "invested": 0.05,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "XLK",
+    "slot": "from end of month, session 7",
+    "hold": 21,
+    "direction": "short",
+    "z_early": -3.89,
+    "z_late": 0.88,
+    "episodes": [
+     191,
+     143
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.4,
+    "late": {
+     "annual": -0.2107,
+     "worst": -0.95,
+     "sharpe": -0.85
+    },
+    "held": {
+     "annual": 0.2078,
+     "worst": -0.336,
+     "sharpe": 0.89
+    },
+    "invested": 0.98,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "LQD",
+    "slot": "start of week 42",
+    "hold": 1,
+    "direction": "long",
+    "z_early": 3.88,
+    "z_late": 0.76,
+    "episodes": [
+     13,
+     12
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.4,
+    "late": {
+     "annual": 0.02,
+     "worst": -0.007,
+     "sharpe": 5.19
+    },
+    "held": {
+     "annual": 0.0224,
+     "worst": -0.25,
+     "sharpe": 0.31
+    },
+    "invested": 0.0,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "EWQ",
+    "slot": "start of week 51",
+    "hold": 10,
+    "direction": "long",
+    "z_early": 3.86,
+    "z_late": 0.77,
+    "episodes": [
+     19,
+     11
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.4,
+    "late": {
+     "annual": 0.0296,
+     "worst": -0.048,
+     "sharpe": 1.14
+    },
+    "held": {
+     "annual": 0.0752,
+     "worst": -0.392,
+     "sharpe": 0.46
+    },
+    "invested": 0.04,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "SHY",
+    "slot": "start of month 4",
+    "hold": 3,
+    "direction": "short",
+    "z_early": -3.86,
+    "z_late": -0.44,
+    "episodes": [
+     12,
+     12
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.778,
+    "late": {
+     "annual": 0.0182,
+     "worst": -0.005,
+     "sharpe": 8.18
+    },
+    "held": {
+     "annual": 0.0155,
+     "worst": -0.057,
+     "sharpe": 1.02
+    },
+    "invested": 0.01,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "EWW",
+    "slot": "from start of month, session 1",
+    "hold": 1,
+    "direction": "long",
+    "z_early": 3.86,
+    "z_late": 1.05,
+    "episodes": [
+     225,
+     143
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.4,
+    "late": {
+     "annual": 0.0283,
+     "worst": -0.139,
+     "sharpe": 0.47
+    },
+    "held": {
+     "annual": 0.044,
+     "worst": -0.54,
+     "sharpe": 0.3
+    },
+    "invested": 0.05,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "EWQ",
+    "slot": "fed +0",
+    "hold": 1,
+    "direction": "long",
+    "z_early": 3.85,
+    "z_late": 1.34,
+    "episodes": [
+     151,
+     95
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.355,
+    "late": {
+     "annual": 0.0302,
+     "worst": -0.053,
+     "sharpe": 0.87
+    },
+    "held": {
+     "annual": 0.0752,
+     "worst": -0.392,
+     "sharpe": 0.46
+    },
+    "invested": 0.03,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "LQD",
+    "slot": "start of week 42",
+    "hold": 63,
+    "direction": "long",
+    "z_early": 3.83,
+    "z_late": 0.58,
+    "episodes": [
+     12,
+     11
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.502,
+    "late": {
+     "annual": 0.0274,
+     "worst": -0.064,
+     "sharpe": 0.79
+    },
+    "held": {
+     "annual": 0.0224,
+     "worst": -0.25,
+     "sharpe": 0.31
+    },
+    "invested": 0.25,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "RSP",
+    "slot": "start of week 48",
+    "hold": 3,
+    "direction": "long",
+    "z_early": 3.83,
+    "z_late": 1.89,
+    "episodes": [
+     12,
+     12
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.2,
+    "late": {
+     "annual": 0.0301,
+     "worst": -0.044,
+     "sharpe": 1.53
+    },
+    "held": {
+     "annual": 0.1078,
+     "worst": -0.39,
+     "sharpe": 0.66
+    },
+    "invested": 0.01,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "SHY",
+    "slot": "start of month 4",
+    "hold": 2,
+    "direction": "short",
+    "z_early": -3.82,
+    "z_late": 0.0,
+    "episodes": [
+     12,
+     12
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.634,
+    "late": {
+     "annual": 0.0186,
+     "worst": -0.003,
+     "sharpe": 10.47
+    },
+    "held": {
+     "annual": 0.0155,
+     "worst": -0.057,
+     "sharpe": 1.02
+    },
+    "invested": 0.01,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "^N225",
+    "slot": "fed +1",
+    "hold": 1,
+    "direction": "long",
+    "z_early": 3.81,
+    "z_late": -1.5,
+    "episodes": [
+     168,
+     95
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.934,
+    "late": {
+     "annual": 0.0037,
+     "worst": -0.155,
+     "sharpe": 0.12
+    },
+    "held": {
+     "annual": 0.1147,
+     "worst": -0.318,
+     "sharpe": 0.61
+    },
+    "invested": 0.03,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "XLU",
+    "slot": "from end of month, session 4",
+    "hold": 5,
+    "direction": "long",
+    "z_early": 3.8,
+    "z_late": -0.58,
+    "episodes": [
+     192,
+     143
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.806,
+    "late": {
+     "annual": 0.0171,
+     "worst": -0.188,
+     "sharpe": 0.23
+    },
+    "held": {
+     "annual": 0.0842,
+     "worst": -0.361,
+     "sharpe": 0.52
+    },
+    "invested": 0.24,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "XHB",
+    "slot": "every Tuesday",
+    "hold": 3,
+    "direction": "long",
+    "z_early": 3.79,
+    "z_late": -0.2,
+    "episodes": [
+     457,
+     618
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.695,
+    "late": {
+     "annual": 0.0282,
+     "worst": -0.312,
+     "sharpe": 0.24
+    },
+    "held": {
+     "annual": 0.1009,
+     "worst": -0.496,
+     "sharpe": 0.49
+    },
+    "invested": 0.62,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "EWW",
+    "slot": "from start of month, session 1",
+    "hold": 2,
+    "direction": "long",
+    "z_early": 3.79,
+    "z_late": 0.75,
+    "episodes": [
+     225,
+     143
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.431,
+    "late": {
+     "annual": 0.029,
+     "worst": -0.164,
+     "sharpe": 0.39
+    },
+    "held": {
+     "annual": 0.044,
+     "worst": -0.54,
+     "sharpe": 0.3
+    },
+    "invested": 0.1,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "TIP",
+    "slot": "from end of month, session 2",
+    "hold": 2,
+    "direction": "long",
+    "z_early": 3.78,
+    "z_late": 1.48,
+    "episodes": [
+     133,
+     143
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.302,
+    "late": {
+     "annual": 0.0224,
+     "worst": -0.042,
+     "sharpe": 1.28
+    },
+    "held": {
+     "annual": 0.0206,
+     "worst": -0.145,
+     "sharpe": 0.39
+    },
+    "invested": 0.1,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "AGG",
+    "slot": "start of week 42",
+    "hold": 10,
+    "direction": "long",
+    "z_early": 3.77,
+    "z_late": -0.15,
+    "episodes": [
+     12,
+     12
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.694,
+    "late": {
+     "annual": 0.0181,
+     "worst": -0.021,
+     "sharpe": 1.98
+    },
+    "held": {
+     "annual": 0.0155,
+     "worst": -0.184,
+     "sharpe": 0.32
+    },
+    "invested": 0.04,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "EWG",
+    "slot": "fed -1",
+    "hold": 2,
+    "direction": "long",
+    "z_early": 3.76,
+    "z_late": 1.08,
+    "episodes": [
+     151,
+     95
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.4,
+    "late": {
+     "annual": 0.0323,
+     "worst": -0.061,
+     "sharpe": 0.73
+    },
+    "held": {
+     "annual": 0.0574,
+     "worst": -0.468,
+     "sharpe": 0.37
+    },
+    "invested": 0.06,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "EWC",
+    "slot": "from end of month, session 10",
+    "hold": 21,
+    "direction": "short",
+    "z_early": -3.74,
+    "z_late": 0.35,
+    "episodes": [
+     224,
+     142
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.502,
+    "late": {
+     "annual": -0.1003,
+     "worst": -0.808,
+     "sharpe": -0.47
+    },
+    "held": {
+     "annual": 0.087,
+     "worst": -0.427,
+     "sharpe": 0.54
+    },
+    "invested": 0.98,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "TLT",
+    "slot": "from start of month, session 2",
+    "hold": 2,
+    "direction": "short",
+    "z_early": -3.74,
+    "z_late": 0.4,
+    "episodes": [
+     149,
+     143
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.502,
+    "late": {
+     "annual": 0.0207,
+     "worst": -0.124,
+     "sharpe": 0.45
+    },
+    "held": {
+     "annual": -0.0141,
+     "worst": -0.484,
+     "sharpe": -0.02
+    },
+    "invested": 0.1,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "IEF",
+    "slot": "from start of month, session 1",
+    "hold": 3,
+    "direction": "short",
+    "z_early": -3.73,
+    "z_late": 0.32,
+    "episodes": [
+     149,
+     143
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.521,
+    "late": {
+     "annual": 0.0161,
+     "worst": -0.053,
+     "sharpe": 0.58
+    },
+    "held": {
+     "annual": 0.008,
+     "worst": -0.239,
+     "sharpe": 0.15
+    },
+    "invested": 0.14,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "HYG",
+    "slot": "from start of month, session 3",
+    "hold": 10,
+    "direction": "short",
+    "z_early": -3.69,
+    "z_late": 1.13,
+    "episodes": [
+     92,
+     143
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.4,
+    "late": {
+     "annual": 0.0082,
+     "worst": -0.211,
+     "sharpe": 0.17
+    },
+    "held": {
+     "annual": 0.0413,
+     "worst": -0.22,
+     "sharpe": 0.54
+    },
+    "invested": 0.48,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "XLY",
+    "slot": "start of week 48",
+    "hold": 3,
+    "direction": "long",
+    "z_early": 3.69,
+    "z_late": 2.63,
+    "episodes": [
+     16,
+     12
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.079,
+    "late": {
+     "annual": 0.0372,
+     "worst": -0.032,
+     "sharpe": 1.56
+    },
+    "held": {
+     "annual": 0.1204,
+     "worst": -0.397,
+     "sharpe": 0.64
+    },
+    "invested": 0.01,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "^DJI",
+    "slot": "from start of month, session 1",
+    "hold": 63,
+    "direction": "long",
+    "z_early": 3.69,
+    "z_late": 0.52,
+    "episodes": [
+     273,
+     140
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.497,
+    "late": {
+     "annual": 0.0923,
+     "worst": -0.371,
+     "sharpe": 0.6
+    },
+    "held": {
+     "annual": 0.0923,
+     "worst": -0.371,
+     "sharpe": 0.6
+    },
+    "invested": 1.0,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "SHY",
+    "slot": "from end of month, session 3",
+    "hold": 3,
+    "direction": "long",
+    "z_early": 3.69,
+    "z_late": 3.06,
+    "episodes": [
+     149,
+     143
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.01,
+    "late": {
+     "annual": 0.0226,
+     "worst": -0.004,
+     "sharpe": 4.44
+    },
+    "held": {
+     "annual": 0.0155,
+     "worst": -0.057,
+     "sharpe": 1.02
+    },
+    "invested": 0.14,
+    "verdict": "lead"
+   },
+   {
+    "asset": "LQD",
+    "slot": "start of week 40",
+    "hold": 10,
+    "direction": "short",
+    "z_early": -3.69,
+    "z_late": 0.86,
+    "episodes": [
+     13,
+     12
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.4,
+    "late": {
+     "annual": 0.0219,
+     "worst": -0.028,
+     "sharpe": 1.58
+    },
+    "held": {
+     "annual": 0.0224,
+     "worst": -0.25,
+     "sharpe": 0.31
+    },
+    "invested": 0.04,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "PPLT",
+    "slot": "from start of month, session 1",
+    "hold": 1,
+    "direction": "long",
+    "z_early": 3.67,
+    "z_late": 1.0,
+    "episodes": [
+     59,
+     143
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.4,
+    "late": {
+     "annual": 0.0243,
+     "worst": -0.125,
+     "sharpe": 0.45
+    },
+    "held": {
+     "annual": -0.0005,
+     "worst": -0.556,
+     "sharpe": 0.14
+    },
+    "invested": 0.05,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "EWG",
+    "slot": "fed +0",
+    "hold": 1,
+    "direction": "long",
+    "z_early": 3.66,
+    "z_late": 1.57,
+    "episodes": [
+     151,
+     95
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.284,
+    "late": {
+     "annual": 0.0323,
+     "worst": -0.049,
+     "sharpe": 0.91
+    },
+    "held": {
+     "annual": 0.0574,
+     "worst": -0.468,
+     "sharpe": 0.37
+    },
+    "invested": 0.03,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "XHB",
+    "slot": "every Monday",
+    "hold": 1,
+    "direction": "short",
+    "z_early": -3.65,
+    "z_late": 0.55,
+    "episodes": [
+     422,
+     562
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.493,
+    "late": {
+     "annual": -0.0252,
+     "worst": -0.504,
+     "sharpe": -0.15
+    },
+    "held": {
+     "annual": 0.1009,
+     "worst": -0.496,
+     "sharpe": 0.49
+    },
+    "invested": 0.19,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "^RUT",
+    "slot": "holiday -3",
+    "hold": 10,
+    "direction": "long",
+    "z_early": 3.64,
+    "z_late": 2.52,
+    "episodes": [
+     191,
+     99
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.079,
+    "late": {
+     "annual": 0.1229,
+     "worst": -0.208,
+     "sharpe": 1.07
+    },
+    "held": {
+     "annual": 0.0719,
+     "worst": -0.431,
+     "sharpe": 0.42
+    },
+    "invested": 0.33,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "XLK",
+    "slot": "start of month 1",
+    "hold": 2,
+    "direction": "long",
+    "z_early": 3.64,
+    "z_late": -1.2,
+    "episodes": [
+     16,
+     11
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.908,
+    "late": {
+     "annual": 0.0129,
+     "worst": -0.051,
+     "sharpe": 0.62
+    },
+    "held": {
+     "annual": 0.2078,
+     "worst": -0.336,
+     "sharpe": 0.89
+    },
+    "invested": 0.01,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "^GDAXI",
+    "slot": "fed +0",
+    "hold": 1,
+    "direction": "long",
+    "z_early": 3.63,
+    "z_late": 1.63,
+    "episodes": [
+     168,
+     95
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.284,
+    "late": {
+     "annual": 0.0353,
+     "worst": -0.043,
+     "sharpe": 1.33
+    },
+    "held": {
+     "annual": 0.0813,
+     "worst": -0.388,
+     "sharpe": 0.51
+    },
+    "invested": 0.03,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "XLU",
+    "slot": "start of week 43",
+    "hold": 1,
+    "direction": "long",
+    "z_early": 3.63,
+    "z_late": -0.97,
+    "episodes": [
+     16,
+     12
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.898,
+    "late": {
+     "annual": 0.0153,
+     "worst": -0.021,
+     "sharpe": 1.89
+    },
+    "held": {
+     "annual": 0.0842,
+     "worst": -0.361,
+     "sharpe": 0.52
+    },
+    "invested": 0.0,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "^N225",
+    "slot": "start of week 4",
+    "hold": 1,
+    "direction": "short",
+    "z_early": -3.63,
+    "z_late": -1.0,
+    "episodes": [
+     25,
+     12
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.898,
+    "late": {
+     "annual": 0.0141,
+     "worst": -0.039,
+     "sharpe": 1.03
+    },
+    "held": {
+     "annual": 0.1147,
+     "worst": -0.318,
+     "sharpe": 0.61
+    },
+    "invested": 0.0,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "^RUT",
+    "slot": "fed +0",
+    "hold": 1,
+    "direction": "long",
+    "z_early": 3.63,
+    "z_late": 0.35,
+    "episodes": [
+     168,
+     95
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.502,
+    "late": {
+     "annual": 0.0232,
+     "worst": -0.05,
+     "sharpe": 0.57
+    },
+    "held": {
+     "annual": 0.0719,
+     "worst": -0.431,
+     "sharpe": 0.42
+    },
+    "invested": 0.03,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "TIP",
+    "slot": "from end of month, session 2",
+    "hold": 3,
+    "direction": "long",
+    "z_early": 3.61,
+    "z_late": 0.74,
+    "episodes": [
+     132,
+     143
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.493,
+    "late": {
+     "annual": 0.0189,
+     "worst": -0.044,
+     "sharpe": 0.84
+    },
+    "held": {
+     "annual": 0.0206,
+     "worst": -0.145,
+     "sharpe": 0.39
+    },
+    "invested": 0.14,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "IBB",
+    "slot": "from start of month, session 3",
+    "hold": 5,
+    "direction": "short",
+    "z_early": -3.6,
+    "z_late": 0.36,
+    "episodes": [
+     166,
+     143
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.502,
+    "late": {
+     "annual": -0.011,
+     "worst": -0.43,
+     "sharpe": -0.02
+    },
+    "held": {
+     "annual": 0.0664,
+     "worst": -0.398,
+     "sharpe": 0.39
+    },
+    "invested": 0.24,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "TLT",
+    "slot": "from start of month, session 1",
+    "hold": 3,
+    "direction": "short",
+    "z_early": -3.59,
+    "z_late": 0.4,
+    "episodes": [
+     149,
+     143
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.502,
+    "late": {
+     "annual": 0.0214,
+     "worst": -0.154,
+     "sharpe": 0.38
+    },
+    "held": {
+     "annual": -0.0141,
+     "worst": -0.484,
+     "sharpe": -0.02
+    },
+    "invested": 0.14,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "SMH",
+    "slot": "start of month 1",
+    "hold": 2,
+    "direction": "long",
+    "z_early": 3.59,
+    "z_late": 0.5,
+    "episodes": [
+     14,
+     11
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.502,
+    "late": {
+     "annual": 0.0238,
+     "worst": -0.06,
+     "sharpe": 0.79
+    },
+    "held": {
+     "annual": 0.2803,
+     "worst": -0.453,
+     "sharpe": 0.91
+    },
+    "invested": 0.01,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "PPLT",
+    "slot": "holiday +1",
+    "hold": 1,
+    "direction": "long",
+    "z_early": 3.59,
+    "z_late": 1.89,
+    "episodes": [
+     43,
+     111
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.2,
+    "late": {
+     "annual": 0.0389,
+     "worst": -0.079,
+     "sharpe": 0.67
+    },
+    "held": {
+     "annual": -0.0005,
+     "worst": -0.556,
+     "sharpe": 0.14
+    },
+    "invested": 0.04,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "^RUT",
+    "slot": "holiday -2",
+    "hold": 10,
+    "direction": "long",
+    "z_early": 3.58,
+    "z_late": 2.38,
+    "episodes": [
+     191,
+     99
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.079,
+    "late": {
+     "annual": 0.1149,
+     "worst": -0.219,
+     "sharpe": 1.02
+    },
+    "held": {
+     "annual": 0.0719,
+     "worst": -0.431,
+     "sharpe": 0.42
+    },
+    "invested": 0.33,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "XLK",
+    "slot": "start of month 1",
+    "hold": 3,
+    "direction": "long",
+    "z_early": 3.58,
+    "z_late": -1.22,
+    "episodes": [
+     16,
+     11
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.908,
+    "late": {
+     "annual": 0.012,
+     "worst": -0.075,
+     "sharpe": 0.44
+    },
+    "held": {
+     "annual": 0.2078,
+     "worst": -0.336,
+     "sharpe": 0.89
+    },
+    "invested": 0.01,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "TLT",
+    "slot": "from end of month, session 2",
+    "hold": 2,
+    "direction": "long",
+    "z_early": 3.58,
+    "z_late": 1.15,
+    "episodes": [
+     149,
+     143
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.4,
+    "late": {
+     "annual": 0.0308,
+     "worst": -0.07,
+     "sharpe": 0.83
+    },
+    "held": {
+     "annual": -0.0141,
+     "worst": -0.484,
+     "sharpe": -0.02
+    },
+    "invested": 0.1,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "EWW",
+    "slot": "fed +0",
+    "hold": 1,
+    "direction": "long",
+    "z_early": 3.55,
+    "z_late": 1.92,
+    "episodes": [
+     151,
+     95
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.196,
+    "late": {
+     "annual": 0.0392,
+     "worst": -0.078,
+     "sharpe": 0.79
+    },
+    "held": {
+     "annual": 0.044,
+     "worst": -0.54,
+     "sharpe": 0.3
+    },
+    "invested": 0.03,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "XLF",
+    "slot": "start of week 48",
+    "hold": 10,
+    "direction": "long",
+    "z_early": 3.55,
+    "z_late": 0.74,
+    "episodes": [
+     16,
+     12
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.4,
+    "late": {
+     "annual": 0.032,
+     "worst": -0.088,
+     "sharpe": 0.86
+    },
+    "held": {
+     "annual": 0.1144,
+     "worst": -0.429,
+     "sharpe": 0.61
+    },
+    "invested": 0.04,
+    "verdict": "no edge"
+   },
+   {
+    "asset": "XLU",
+    "slot": "from end of month, session 5",
+    "hold": 5,
+    "direction": "long",
+    "z_early": 3.55,
+    "z_late": 0.87,
+    "episodes": [
+     193,
+     143
+    ],
+    "past_bar": false,
+    "past_second_bar": false,
+    "q_late": 0.4,
+    "late": {
+     "annual": 0.04,
+     "worst": -0.137,
+     "sharpe": 0.51
+    },
+    "held": {
+     "annual": 0.0842,
+     "worst": -0.361,
+     "sharpe": 0.52
+    },
+    "invested": 0.24,
+    "verdict": "no edge"
+   }
+  ]
+ },
+ "futures_roll": {
+  "NG=F": {
+   "mean_bp": 13.9,
+   "worst_session_bp": 204.0,
+   "sessions_from_month_end": 2
+  },
+  "CL=F": {
+   "mean_bp": 3.9,
+   "worst_session_bp": 42.0,
+   "sessions_from_month_end": 7
+  },
+  "ZC=F": {
+   "mean_bp": 2.1,
+   "worst_session_bp": 17.0,
+   "sessions_from_month_end": 11
+  }
+ }
+}

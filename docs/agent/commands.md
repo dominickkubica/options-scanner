@@ -17,6 +17,10 @@ venv\Scripts\python -m optscan backtest --sweep threshold=20,25,30,35 --symbols 
 venv\Scripts\python -m optscan backtest ... --json   # machine readable, for an agent to read
 venv\Scripts\python -m optscan search --group tech # grid search, holdout, multiplicity bar
 venv\Scripts\python -m optscan search --group tech --json
+venv\Scripts\python -m optscan sweep               # ~20,000 strategies at once, about a minute
+venv\Scripts\python -m optscan sweep --relative    # stock picking alone, market moves removed
+venv\Scripts\python -m optscan leads               # trade every lead on paper, then print the record
+venv\Scripts\python -m optscan resolve --recheck   # redo settled arithmetic at recorded prices
 venv\Scripts\python -m optscan ideas          # what is triggering a validated strategy
 venv\Scripts\python -m optscan ideas --evidence # the full record, retired ones included
 # The dashboard's Trade ideas tab is the same data: GET /api/ideas

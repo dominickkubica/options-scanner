@@ -37,6 +37,79 @@ const BLOCK_FLOOR = 20;
 const pct = (value, digits = 2) =>
   value === null || value === undefined ? "-" : `${(value * 100).toFixed(digits)}%`;
 
+const VERDICTS = {
+  "held up": { label: "Held up", tone: "pos" },
+  lead: { label: "Lead", tone: "" },
+  unclear: { label: "Not shown", tone: "muted" },
+  faded: { label: "Faded", tone: "neg" },
+};
+
+const SWEEP_ROWS = 12;
+
+// The last `optscan sweep`: thousands of strategies ranked on the early years and then
+// followed through the later ones. Owning every name is the first row on purpose. A list
+// of positive returns with nothing beside it reads as a list of winners, and most of
+// these lost to doing nothing.
+function SweepPanel() {
+  const { data } = useAsync(() => api.sweep().catch(() => null), [], { cacheKey: "sweep" });
+  const [all, setAll] = useState(false);
+  if (!data) return null;
+  const owned = data.held.after;
+  const rows = all ? data.rows : data.rows.slice(0, SWEEP_ROWS);
+  return (
+    <Panel
+      title={`${data.strategies.toLocaleString()} strategies, checked on later years`}
+      right={<span className="muted">run {data.generated_at.slice(0, 10)}</span>}
+    >
+      <Notes items={data.notes} />
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th className="left">strategy</th>
+              <th>hold</th>
+              <th title="Annual return after costs, before the split">before {data.split.slice(0, 4)}</th>
+              <th title="Annual return after costs, after the split">since</th>
+              <th>worst fall</th>
+              <th className="left">verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr className="sweep-owned">
+              <td className="left">Own all {data.symbols} names</td>
+              <td>-</td>
+              <td>{pct(data.held.before.annual, 0)}</td>
+              <td>{pct(owned.annual, 0)}</td>
+              <td>{pct(owned.drawdown, 0)}</td>
+              <td className="left muted">To beat</td>
+            </tr>
+            {rows.map((row) => (
+              <tr key={`${row.strategy}|${row.hold}|${row.direction}`}>
+                <td className="left lead-cell">
+                  {row.direction === "short" ? "Short " : "Buy "}
+                  {row.strategy}
+                </td>
+                <td>{row.hold}d</td>
+                <td>{pct(row.annual_before, 0)}</td>
+                <td className={row.annual_after > owned.annual ? "pos" : ""}>
+                  {pct(row.annual_after, 0)}
+                </td>
+                <td>{pct(row.drawdown_after, 0)}</td>
+                <td className={`left ${VERDICTS[row.verdict].tone}`}>{VERDICTS[row.verdict].label}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {data.rows.length > SWEEP_ROWS && (
+        <button type="button" className="btn" onClick={() => setAll(!all)}>
+          {all ? "Show fewer" : `Show all ${data.rows.length}`}
+        </button>
+      )}
+    </Panel>
+  );
+}
+
 function EdgeBand({ edge }) {
   // The null's 5th to 95th percentile as a bar, with the strategy's mean as a tick.
   // Position is clamped so a strategy far outside the band still renders on the edge
@@ -453,6 +526,7 @@ export default function Backtest() {
           </Panel>
         </>
       )}
+      <SweepPanel />
     </>
   );
 }

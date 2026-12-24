@@ -220,7 +220,7 @@ class TestScanCommand:
         out = capsys.readouterr().out
         assert "score" in out
         assert "candidates considered" in out
-        assert "not validated against outcomes" in out
+        assert "have about broken even" in out
 
     def test_an_empty_result_still_explains_itself(
         self, stored: Settings, monkeypatch: pytest.MonkeyPatch, capsys, tmp_path: Path

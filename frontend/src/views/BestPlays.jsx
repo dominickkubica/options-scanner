@@ -71,8 +71,67 @@ function Metric({ label, value, wide }) {
   );
 }
 
+// What the score is made of, in words, heaviest first. The weights come from the server
+// (`screen.yaml`), so changing one there changes this list and nothing here.
+const PARTS = {
+  value: "Odds against price",
+  premium: "Annualized return",
+  liquidity: "Easy to trade",
+  iv_rank: "Options expensive now",
+  probability: "Chance of profit",
+  event_risk: "No event before expiry",
+};
+
+function ScoreParts({ play, weights }) {
+  const used = Object.keys(PARTS).filter(
+    (name) => weights?.[name] > 0 && play.components[name] !== null,
+  );
+  const total = used.reduce((sum, name) => sum + weights[name], 0);
+  if (!total) return null;
+  used.sort((a, b) => weights[b] - weights[a]);
+  return (
+    <div className="score-parts" aria-label="What the score is made of">
+      {used.map((name) => (
+        <div className="score-part" key={name}>
+          <span className="score-part-name">{PARTS[name]}</span>
+          <span className="score-part-track">
+            <span style={{ width: `${play.components[name] * 100}%` }} />
+          </span>
+          <span className="score-part-figure">
+            {num((play.components[name] * weights[name]) / total, 2)} of{" "}
+            {num(weights[name] / total, 2)}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// The one sentence the numbers above it are for: does the credit pay for the odds.
+function OddsLine({ play }) {
+  if (play.expected_value === null) return null;
+  const need = play.breakeven_win_rate;
+  const have = play.probability_of_profit;
+  const value = play.expected_value;
+  const verdict =
+    Math.abs(value) < 5
+      ? "about break-even"
+      : `about ${money(Math.abs(value))} ${value > 0 ? "ahead" : "behind"}`;
+  return (
+    <p className="odds-line">
+      {need !== null && have !== null && (
+        <>
+          Needs to win <strong>{pct(need, 0)}</strong> of the time to break even. Option
+          prices put it at <strong>{pct(have, 0)}</strong>.{" "}
+        </>
+      )}
+      On those odds it averages {verdict} per contract after the spread.
+    </p>
+  );
+}
+
 // The single best passing candidate, given the room to actually be read.
-function HeroPlay({ play, onOpenPayoff }) {
+function HeroPlay({ play, weights, onOpenPayoff }) {
   return (
     <div className="hero-card">
       <div className="hero-head">
@@ -97,7 +156,7 @@ function HeroPlay({ play, onOpenPayoff }) {
         <Metric label="max profit" value={money(play.max_profit)} />
         <Metric label="max loss" value={money(play.max_loss)} />
         <Metric label="capital" value={money(play.capital)} />
-        <Metric label="annualized" value={pct(play.annualized_return, 0)} />
+        <Metric label="return if it wins" value={pct(play.return_on_capital, 0)} />
         <Metric label="prob of profit" value={pct(play.probability_of_profit, 0)} />
         {/* "tested delta", not "short delta". On a condor the two shorts nearly cancel
             and the old net figure read 0.01 beside a 69% probability of profit, which
@@ -105,6 +164,9 @@ function HeroPlay({ play, onOpenPayoff }) {
         <Metric label="tested delta" value={num(play.short_delta)} />
         <Metric label="liquidity" value={num(play.liquidity_score)} />
       </div>
+
+      <OddsLine play={play} />
+      <ScoreParts play={play} weights={weights} />
 
       {play.warnings.length > 0 && (
         <ul className="hero-warnings">
@@ -135,8 +197,12 @@ function PlayCard({ play, onOpenPayoff }) {
       <div className="play-metrics">
         <Metric label="credit" value={num(play.credit)} />
         <Metric label="profit" value={money(play.max_profit)} />
-        <Metric label="ann" value={pct(play.annualized_return, 0)} />
         <Metric label="POP" value={pct(play.probability_of_profit, 0)} />
+        {play.breakeven_win_rate !== null ? (
+          <Metric label="to break even" value={pct(play.breakeven_win_rate, 0)} />
+        ) : (
+          <Metric label="if it wins" value={pct(play.return_on_capital, 1)} />
+        )}
       </div>
       <div className="play-foot">
         {play.expiry} &middot; {play.dte}d
@@ -267,7 +333,7 @@ export default function BestPlays({ onOpenPayoff, symbols = null }) {
       >
         {hero ? (
           <>
-            <HeroPlay play={hero} onOpenPayoff={onOpenPayoff} />
+            <HeroPlay play={hero} weights={data.weights} onOpenPayoff={onOpenPayoff} />
             <div className="caveat">{data.disclaimer}</div>
           </>
         ) : (

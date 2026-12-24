@@ -19,7 +19,8 @@ from fastapi import APIRouter, HTTPException, status
 
 from optscan.analytics import rules as rule_registry
 from optscan.api.deps import SettingsDep
-from optscan.api.schemas import BacktestOut, BacktestRuleOut
+from optscan.api.schemas import BacktestOut, BacktestRuleOut, SweepOut
+from optscan.jobs import sweep
 from optscan.jobs.backtest import MAX_LEVEL_SYMBOLS, Strategy, run
 from optscan.universe import UniverseError
 
@@ -38,6 +39,18 @@ MAX_DRAWS = 2000
 def rules() -> list[BacktestRuleOut]:
     """The entry rules and their parameters, so the UI offers exactly what exists."""
     return [BacktestRuleOut(**row) for row in rule_registry.describe()]
+
+
+@router.get("/backtest/sweep", response_model=SweepOut)
+def last_sweep(settings: SettingsDep) -> SweepOut:
+    """The last saved sweep. Running one takes a minute of every core, so the CLI does it."""
+    report = sweep.latest(settings)
+    if report is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No sweep has been run yet. Run `optscan sweep` to make one.",
+        )
+    return SweepOut(**report)
 
 
 @router.post("/backtest", response_model=BacktestOut)
