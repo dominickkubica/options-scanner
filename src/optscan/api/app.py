@@ -35,6 +35,7 @@ from optscan.api.deps import (
 )
 from optscan.api.routers import (
     backtest,
+    bitcoin,
     catalogue,
     health,
     ideas,
@@ -173,6 +174,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     for router in (
         health.router,
         backtest.router,
+        bitcoin.router,
         ideas.router,
         watchlist.router,
         quotes.router,

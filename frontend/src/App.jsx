@@ -15,8 +15,11 @@ import {
 } from "./components/common.jsx";
 import { CONNECTION, useLive } from "./live.js";
 import Icon from "./components/Icon.jsx";
+import { inOrder, useReorder } from "./components/useReorder.js";
+import { useNewBuild } from "./useNewBuild.js";
 import SymbolSearch from "./components/SymbolSearch.jsx";
 import BestPlays from "./views/BestPlays.jsx";
+import Bitcoin, { BitcoinPrice } from "./views/Bitcoin.jsx";
 import Browse from "./views/Browse.jsx";
 import Home from "./views/Home.jsx";
 import Chain from "./views/Chain.jsx";
@@ -35,7 +38,7 @@ import Underlying, {
 import News from "./views/News.jsx";
 import Information from "./views/Information.jsx";
 import KeyLevels from "./views/KeyLevels.jsx";
-import { num } from "./format.js";
+import { dayLabel, num } from "./format.js";
 
 // The shell: pick a symbol, pick a view.
 //
@@ -56,6 +59,7 @@ import { num } from "./format.js";
 const MAIN_VIEWS = [
   { key: "home", label: "Home" },
   { key: "browse", label: "Browse" },
+  { key: "bitcoin", label: "Bitcoin" },
   { key: "ideas", label: "Trade ideas" },
   { key: "backtest", label: "Backtest" },
   { key: "positions", label: "Positions" },
@@ -143,6 +147,7 @@ const NEEDS_CAPTURE = new Set(["chain", "payoff"]);
 const TITLES = {
   home: "Epicfin",
   browse: "Browse",
+  bitcoin: "Bitcoin",
   backtest: "Backtest",
   ideas: "Trade ideas",
   positions: "Positions",
@@ -159,6 +164,7 @@ function PinnedFreshness({ symbols, quotes, note }) {
 }
 
 export default function App() {
+  const newBuild = useNewBuild();
   const health = useAsync(() => api.health(), []);
   const watchlist = useAsync(() => api.watchlist(), []);
   const liveStatus = useAsync(() => api.liveStatus(), []);
@@ -166,7 +172,17 @@ export default function App() {
   // Prices poll on their own clock; the watchlist itself does not. `watchlist` still
   // carries a first set so the pills paint immediately rather than after a second
   // round trip, and these overwrite them as soon as the first poll lands.
-  const pinned = watchlist.data?.symbols || [];
+  const [order, setOrder] = useState(null);
+  const pinned = inOrder(watchlist.data?.symbols || [], order);
+  const [orderError, setOrderError] = useState(null);
+  const pinnedList = useReorder(pinned, (next) => {
+    setOrder(next);
+    setOrderError(null);
+    api.orderWatchlist(next).catch((error) => {
+      setOrder(null);
+      setOrderError(`The new order was not saved: ${error.message}`);
+    });
+  });
   const [symbol, setSymbol] = useState(null);
   // The open symbol is quoted alongside the pins even when it is not pinned, because
   // the header price is the most prominent number in the app and it was reading its
@@ -328,6 +344,7 @@ export default function App() {
               >
                 <Icon name={item.key} />
                 {item.label}
+                {item.key === "bitcoin" && <BitcoinPrice />}
               </button>
             ))}
           </div>
@@ -354,8 +371,9 @@ export default function App() {
             Pinned
             <PinnedFreshness symbols={pinned} quotes={quotes} note={livePrices.note} />
           </div>
-          <div className="symbol-list">
-            {(watchlist.data?.symbols || []).map((name) => {
+          <ErrorBox error={orderError} />
+          <div className="symbol-list" ref={pinnedList}>
+            {pinned.map((name) => {
               const captured = watchlist.data.captured[name];
               return (
                 <LiveQuote key={name} symbol={name} quote={quotes[name]}>
@@ -373,6 +391,7 @@ export default function App() {
               const mode = QUOTE_MODES[quoteMode];
               return (
                 <div
+                  data-reorder={name}
                   className={`symbol-row ${name === symbol ? "active" : ""} ${
                     captured ? "" : "empty"
                   }`}
@@ -390,7 +409,7 @@ export default function App() {
                       setView("chart");
                     }}
                     title={
-                      captured ? `chains captured ${captured}` : "no chains captured"
+                      `${captured ? `Options captured ${dayLabel(captured)}` : "No options captured"}. Drag to reorder.`
                     }
                   >
                     {name}
@@ -439,6 +458,14 @@ export default function App() {
       </aside>
 
       <main className="main">
+        {newBuild && (
+          <div className="update-bar">
+            <span>A newer version of Epicfin is ready.</span>
+            <button type="button" className="btn" onClick={() => window.location.reload()}>
+              Refresh
+            </button>
+          </div>
+        )}
         <div className="topbar">
           <button
             type="button"
@@ -540,6 +567,7 @@ export default function App() {
         <ErrorBoundary key={view}>
           {!apiDown && view === "home" && (
             <Home
+              order={pinned}
               quotes={quotes}
               onSelect={(name) => {
                 setSymbol(name);
@@ -610,6 +638,7 @@ export default function App() {
 
           {/* Not gated on a symbol: the list is the answer to "which symbol should I be
               looking at", so gating it on one would invert the point. */}
+          {view === "bitcoin" && <Bitcoin />}
           {!apiDown && view === "ideas" && (
             <Ideas
               onSelect={(name) => {

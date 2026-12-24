@@ -74,6 +74,19 @@ class TestWatchlist:
         assert db.remove_symbol(conn, "spy") == 1
         assert db.list_watchlist(conn) == ["QQQ"]
 
+    def test_the_order_is_kept_and_a_new_symbol_goes_last(self, conn) -> None:
+        for symbol in ("AAPL", "QQQ", "TSLA"):
+            db.add_symbol(conn, symbol)
+        db.order_watchlist(conn, ["TSLA", "aapl", "QQQ"])
+        db.add_symbol(conn, "AMD")
+        assert db.list_watchlist(conn) == ["TSLA", "AAPL", "QQQ", "AMD"]
+
+    def test_ordering_neither_adds_nor_removes(self, conn) -> None:
+        for symbol in ("AAPL", "QQQ", "TSLA"):
+            db.add_symbol(conn, symbol)
+        db.order_watchlist(conn, ["TSLA", "NVDA"])
+        assert db.list_watchlist(conn) == ["TSLA", "AAPL", "QQQ"]
+
     def test_adding_twice_is_not_an_error(self, conn) -> None:
         assert db.add_symbol(conn, "SPY") == 1
         assert db.add_symbol(conn, "SPY") == 0

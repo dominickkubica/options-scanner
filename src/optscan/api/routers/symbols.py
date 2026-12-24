@@ -36,7 +36,8 @@ from optscan.api.schemas import (
 from optscan.api.views import chain_view, history_view, symbol_summary_view
 from optscan.config import Settings
 from optscan.logging import get_logger
-from optscan.providers import get_news_provider
+from optscan.models import NewsItem
+from optscan.providers import MarketDataProvider, get_fund_news, get_news_provider
 from optscan.providers.errors import NoDataAvailable, ProviderError
 from optscan.screener.config import ScreenConfig
 from optscan.screener.context import ExpiryAnalysis
@@ -212,6 +213,30 @@ def symbol_news(
     )
 
 
+#: Where `get_fund_news` gets its stories.
+FUND_NEWS_SOURCE = "yfinance"
+
+#: A ticker is a fund or it is not, so one answer lasts the day.
+FUND_SECONDS = 86400.0
+
+
+def _stories(provider: MarketDataProvider, ticker: str, limit: int) -> list[NewsItem]:
+    """A company's stories from the wire that covers it, a fund's from Yahoo.
+
+    Yahoo also answers when the ticker cannot be looked up, because its stories are about
+    the right thing either way and the wire's might not be.
+    """
+    try:
+        fund = remembered(
+            ("fund", ticker), None, lambda: provider.is_fund(ticker), seconds=FUND_SECONDS
+        )
+    except ProviderError:
+        fund = True
+    if fund:
+        return get_fund_news(ticker, limit)
+    return provider.get_news(ticker, limit=limit)
+
+
 def _news(ticker: str, limit: int, settings: Settings) -> NewsOut:
     provider = get_news_provider(settings)
     if provider is None:
@@ -223,7 +248,7 @@ def _news(ticker: str, limit: int, settings: Settings) -> NewsOut:
             ),
         )
     try:
-        items = provider.get_news(ticker, limit=limit)
+        items = _stories(provider, ticker, limit)
     except NoDataAvailable:
         return NewsOut(symbol=ticker, note=f"No recent stories tagged {ticker}.")
     except (ProviderError, OSError) as error:
@@ -248,7 +273,9 @@ def _news(ticker: str, limit: int, settings: Settings) -> NewsOut:
                 url=item.url,
                 image=item.image,
                 symbols=list(item.symbols),
-                primary=item.primary_for(ticker),
+                # Market coverage names the funds and the stocks that moved them. For a fund
+                # that is what being about it looks like.
+                primary=item.source == FUND_NEWS_SOURCE or item.primary_for(ticker),
             )
             for item in items
         ],

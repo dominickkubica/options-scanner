@@ -709,6 +709,9 @@ def test_news_maps_a_story_and_marks_whether_it_is_about_the_symbol(tmp_settings
     class Stub:
         name = "alpaca"
 
+        def is_fund(self, symbol):
+            return False
+
         def get_news(self, symbol, limit=20):
             return [
                 story(1, "Apple beats", ("AAPL",)),
@@ -723,6 +726,51 @@ def test_news_maps_a_story_and_marks_whether_it_is_about_the_symbol(tmp_settings
     assert by_headline["Apple beats"]["primary"] is True
     assert by_headline["Market wrap"]["primary"] is False
     assert by_headline["Apple beats"]["wire"] == "benzinga"
+
+
+@pytest.mark.parametrize("lookup_fails", [False, True])
+def test_a_fund_gets_market_coverage_and_never_the_company_wire(
+    tmp_settings, monkeypatch, lookup_fails
+):
+    """The wire follows companies, and tags a Canadian miner QQQ."""
+    from datetime import UTC, datetime
+
+    from fastapi.testclient import TestClient
+
+    from optscan.api.app import create_app
+    from optscan.models import NewsItem
+    from optscan.providers.errors import ProviderUnavailable
+
+    class Stub:
+        name = "alpaca"
+
+        def is_fund(self, symbol):
+            if lookup_fails:
+                raise ProviderUnavailable("down")
+            return True
+
+        def get_news(self, symbol, limit=20):
+            raise AssertionError("asked the company wire about a fund")
+
+    now = datetime.now(UTC)
+    wrap = NewsItem(
+        id=1,
+        headline="Nasdaq climbs",
+        published_at=now,
+        wire="Zacks",
+        symbols=("QQQ", *(f"S{n}" for n in range(9))),
+        source="yfinance",
+        fetched_at=now,
+    )
+    routes = "optscan.api.routers.symbols"
+    monkeypatch.setattr(f"{routes}.get_news_provider", lambda settings: Stub())
+    monkeypatch.setattr(f"{routes}.get_fund_news", lambda ticker, limit: [wrap])
+
+    # A name of its own each time: what a ticker is gets remembered between requests.
+    ticker = "QQQ" if lookup_fails else "GLD"
+    payload = TestClient(create_app(tmp_settings)).get(f"/api/symbols/{ticker}/news").json()
+    assert [item["headline"] for item in payload["items"]] == ["Nasdaq climbs"]
+    assert payload["items"][0]["primary"] is True
 
 
 def test_a_story_with_no_headline_or_timestamp_is_dropped():

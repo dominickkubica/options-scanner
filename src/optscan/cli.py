@@ -1096,7 +1096,7 @@ def _cmd_serve(settings: Settings, args: argparse.Namespace) -> int:
     """
     import uvicorn
 
-    from optscan.api.deps import frontend_dist, keep_warm
+    from optscan.api.deps import frontend_dist, keep_warm, record_bitcoin
     from optscan.api.routers.ideas import warm_ideas
     from optscan.console import Console
     from optscan.jobs.launcher import (
@@ -1145,6 +1145,7 @@ def _cmd_serve(settings: Settings, args: argparse.Namespace) -> int:
         print()
 
     if not args.reload:
+        record_bitcoin()
         # Daemon, so stopping the server never waits for it.
         threading.Thread(
             target=keep_warm, args=(settings, [lambda: warm_ideas(settings)]), daemon=True

@@ -25,6 +25,7 @@ import yfinance as yf
 from optscan.logging import get_logger
 from optscan.models import (
     LiveQuote,
+    NewsItem,
     OptionChain,
     OptionContract,
     PriceBar,
@@ -338,6 +339,46 @@ class YFinanceProvider(MarketDataProvider):
             fetched_at=fetched_at,
             source=self.name,
         )
+
+    def get_news(self, symbol: str, limit: int = 25) -> list[NewsItem]:
+        """Recent stories Yahoo relates to this symbol, newest first.
+
+        Yahoo relates market coverage to funds, which a wire that only follows companies
+        never does. Its search matches words too, so a story counts only if it names the
+        symbol among the ones it is related to.
+        """
+        ticker = symbol.strip().upper()
+        theirs = str(self._ticker(ticker).ticker)
+        try:
+            rows = yf.Search(theirs, max_results=1, news_count=limit, timeout=10).news
+        except Exception as error:  # yfinance raises bare Exception, so this is the net
+            raise _classify(error, ticker) from error
+
+        items: list[NewsItem] = []
+        for row in rows or ():
+            related = [str(name).strip() for name in row.get("relatedTickers") or ()]
+            headline = str(row.get("title") or "").strip()
+            published = row.get("providerPublishTime")
+            if theirs not in related or not headline or not published:
+                continue
+            images = (row.get("thumbnail") or {}).get("resolutions") or []
+            items.append(
+                NewsItem(
+                    # Their id is a uuid. 52 bits of it, because the browser holds an id
+                    # as a double and would round anything longer.
+                    id=int(str(row.get("uuid") or "0").replace("-", "")[:13], 16),
+                    headline=headline,
+                    source=self.name,
+                    wire=str(row.get("publisher") or ""),
+                    url=row.get("link"),
+                    # Several sizes come back, largest first. A list wants the smallest.
+                    image=(images[-1] or {}).get("url") if images else None,
+                    symbols=tuple(ticker if name == theirs else name for name in related),
+                    published_at=datetime.fromtimestamp(int(published), tz=UTC),
+                    fetched_at=self.now(),
+                )
+            )
+        return sorted(items, key=lambda item: item.published_at, reverse=True)
 
     def get_expirations(self, symbol: str) -> list[date]:
         symbol = symbol.strip().upper()

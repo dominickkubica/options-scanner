@@ -56,6 +56,7 @@ from optscan.providers import (
     MarketDataProvider,
     NoDataAvailable,
     ProviderError,
+    bitcoin_recorder,
     get_bars_before,
     get_intraday_providers,
     get_provider,
@@ -63,6 +64,7 @@ from optscan.providers import (
     get_recent_trades,
     get_trades_before,
 )
+from optscan.providers.coinbase import BitcoinRecorder
 from optscan.providers.tick_sources import tick_sources
 from optscan.screener.config import DEFAULT_CONFIG_FILENAME, ScreenConfig
 from optscan.screener.context import SymbolAnalysis, analyze_snapshot
@@ -863,6 +865,24 @@ def keep_warm(settings: Settings, also: Sequence[Callable[[], object]] = ()) -> 
             except Exception as error:
                 log.warning("could not warm", error=str(error))
         sleep(WARM_SECONDS)
+
+
+#: Collects bitcoin for as long as the server is up. Held in a dict for the same reason as
+#: the hubs: tests replace it.
+_BITCOIN: dict[str, BitcoinRecorder] = {}
+
+
+def record_bitcoin() -> None:
+    """Start collecting. `optscan serve` does; a test or a bare app never reaches for it."""
+    recorder = bitcoin_recorder()
+    recorder.start()
+    _BITCOIN["recorder"] = recorder
+
+
+def bitcoin_seconds() -> tuple[list[list[float]], int | None, int | None]:
+    """What has been collected, with the first and last trade in it."""
+    recorder = _BITCOIN.get("recorder")
+    return recorder.seconds.rows() if recorder else ([], None, None)
 
 
 def _solve(

@@ -12,7 +12,7 @@ from fastapi import APIRouter
 
 from optscan.api.deps import SettingsDep, live_quotes
 from optscan.api.routers.quotes import quote_views
-from optscan.api.schemas import WatchlistOut
+from optscan.api.schemas import WatchlistOrderIn, WatchlistOut
 from optscan.catalogue import last_capture
 from optscan.storage import db
 
@@ -33,3 +33,11 @@ def watchlist(settings: SettingsDep) -> WatchlistOut:
         # afterwards goes to /quotes, which does none of the work above.
         quotes=quote_views(live_quotes(settings, symbols)[0]),
     )
+
+
+@router.put("/watchlist")
+def order_watchlist(order: WatchlistOrderIn, settings: SettingsDep) -> list[str]:
+    """Keep the pinned list in the order it was dragged into. Returns the order held."""
+    with db.session(settings.sqlite_path) as conn:
+        db.order_watchlist(conn, order.symbols)
+        return db.list_watchlist(conn)

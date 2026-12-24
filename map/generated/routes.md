@@ -9,6 +9,7 @@ Every route, all under `/api`. *Uses* is what the endpoint reaches through optsc
 | `/backtest` | POST | `api/routers/backtest.py` | jobs/backtest.py: MAX_LEVEL_SYMBOLS, Strategy, run; universe.py: UniverseError | `Backtest` |
 | `/backtest/rules` | GET | `api/routers/backtest.py` | analytics/rules.py: describe | `Backtest` |
 | `/backtest/sweep` | GET | `api/routers/backtest.py` | jobs/sweep.py: latest | `Backtest` |
+| `/bitcoin/seconds` | GET | `api/routers/bitcoin.py` | api/deps.py: bitcoin_seconds | `btc` |
 | `/catalogue` | GET | `api/routers/catalogue.py` | catalogue.py: build_catalogue, search; storage/db.py: session, stamp | `Browse`, `components/SymbolSearch` |
 | `/gaps` | GET | `api/routers/scan.py` | api/deps.py: SolvedSymbol, solved_symbol; api/views.py: gap_view; screener/gaps.py: find_gaps; storage/db.py: list_watchlist, seed_watchlist, session; tickers.py: is_ticker, normalize_ticker | - |
 | `/health` | GET | `api/routers/health.py` | optscan: __version__; providers/: provider_is_realtime | `App` |
@@ -39,8 +40,8 @@ Every route, all under `/api`. *Uses* is what the endpoint reaches through optsc
 | `/symbols/{symbol}/gex` | GET | `api/routers/levels.py` | analytics/gex.py: OiRow, build_profile; analytics/greeks.py: time_to_expiry; api/deps.py: MAX_OI_EXPIRIES, live_quotes, make_provenance, oi_chain, oi_expiries, vendor_symbol; api/views.py: gex_view; market_calendar.py: market_local_date, previous_trading_day, session_state; tickers.py: normalize_ticker | `Gex`, `Underlying` |
 | `/symbols/{symbol}/history` | GET | `api/routers/symbols.py` | api/deps.py: DAILY_INTERVAL, older_bars, price_history; api/views.py: history_view | `Home`, `Underlying`, `components/chart/PriceChart`, `components/chart/useOlderBars` |
 | `/symbols/{symbol}/levels` | GET | `api/routers/levels.py` | analytics/levels.py: build_levels; api/deps.py: price_history, solved_symbol; api/views.py: levels_view | `Levels`, `Underlying` |
-| `/symbols/{symbol}/news` | GET | `api/routers/symbols.py` | api/deps.py: remembered; providers/: get_news_provider; providers/errors.py: NoDataAvailable, ProviderError | `News`, `Underlying` |
-| `/watchlist` | GET | `api/routers/watchlist.py` | api/deps.py: live_quotes; api/routers/quotes.py: quote_views; catalogue.py: last_capture; storage/db.py: list_watchlist, seed_watchlist, session | `App` |
+| `/symbols/{symbol}/news` | GET | `api/routers/symbols.py` | api/deps.py: remembered; providers/: get_fund_news, get_news_provider; providers/errors.py: NoDataAvailable, ProviderError | `News`, `Underlying` |
+| `/watchlist` | GET PUT | `api/routers/watchlist.py` | api/deps.py: live_quotes; api/routers/quotes.py: quote_views; catalogue.py: last_capture; storage/db.py: list_watchlist, order_watchlist, seed_watchlist, session | `App` |
 | `/watchlist/{symbol}` | DELETE POST | `api/routers/catalogue.py` | catalogue.py: build_catalogue; storage/db.py: add_symbol, remove_symbol, session; tickers.py: normalize_ticker | `Browse`, `components/SymbolSearch` |
 
 ## Caches in `api/deps.py`

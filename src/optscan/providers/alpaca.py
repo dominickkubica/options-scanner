@@ -53,6 +53,7 @@ for a listed contract and the liquidity filter treats the two very differently.
 
 from __future__ import annotations
 
+import re
 import ssl
 from collections.abc import Iterable, Sequence
 from datetime import UTC, date, datetime, time, timedelta
@@ -100,6 +101,10 @@ CORPORATE_ACTIONS_PATH = "/v1/corporate-actions"
 #: Trading host. Contract metadata, and the only place open interest is published.
 TRADING_URL = "https://paper-api.alpaca.markets"
 OPTION_CONTRACTS_PATH = "/v2/options/contracts"
+ASSETS_PATH = "/v2/assets"
+
+#: Words a fund has in its name and an operating company does not.
+FUND_NAME = re.compile(r"\b(ETFs?|ETNs?|SPDR|iShares|Fund|QQQ Trust)\b", re.IGNORECASE)
 
 #: News. Measured working on the free Basic plan, 2026-09-08: 200, with real Benzinga
 #: stories carrying a headline, a summary, symbol tags and image URLs. Worth recording
@@ -872,6 +877,16 @@ class AlpacaProvider(MarketDataProvider):
         if not rows:
             raise NoDataAvailable(f"alpaca returned no daily bars for {ticker}")
         return [_bar(ticker, row, self.name) for row in rows]
+
+    def is_fund(self, symbol: str) -> bool:
+        """Whether a ticker is a fund, read from its registered name.
+
+        Nothing in the record says so outright. It matters for news: the wire here follows
+        companies, some of them listed abroad, so what it tags QQQ is about a miner in
+        Canada that trades under the same three letters.
+        """
+        body = self._get(f"{TRADING_URL}{ASSETS_PATH}/{symbol.strip().upper()}", {})
+        return bool(FUND_NAME.search(str(body.get("name") or "")))
 
     def get_news(self, symbol: str, limit: int = NEWS_LIMIT) -> list[NewsItem]:
         """Recent stories tagged with this symbol, newest first.

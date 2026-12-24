@@ -445,6 +445,20 @@ class NewsOut(ApiModel):
     note: str | None = None
 
 
+class BitcoinSecondsOut(ApiModel):
+    """One second candles, oldest first. A second nothing traded in is left out."""
+
+    rows: list[list[float]] = Field(description="[second, open, high, low, close, volume]")
+    first: int | None = Field(description="The number of the first trade in them.")
+    last: int | None = Field(description="And of the last, which live trades follow on from.")
+
+
+class WatchlistOrderIn(ApiModel):
+    """The pinned list, top to bottom."""
+
+    symbols: list[str] = Field(max_length=500)
+
+
 class WatchlistChangeOut(ApiModel):
     """What adding or removing a symbol actually did."""
 

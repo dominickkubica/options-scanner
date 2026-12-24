@@ -617,6 +617,10 @@ MIGRATIONS: tuple[str | Callable[[sqlite3.Connection], None], ...] = (
         UNIQUE (lead, symbol, opened_on)
     );
     """,
+    # 17: the pinned list can be put in any order. Null until a symbol has been placed.
+    """
+    ALTER TABLE watchlist ADD COLUMN position INTEGER;
+    """,
 )
 
 
@@ -723,9 +727,20 @@ def remove_symbol(conn: sqlite3.Connection, symbol: str) -> int:
 
 
 def list_watchlist(conn: sqlite3.Connection) -> list[str]:
-    """Watchlist symbols, alphabetical."""
-    rows = conn.execute("SELECT symbol FROM watchlist ORDER BY symbol").fetchall()
+    """Watchlist symbols in the order they were put in, any never placed last, by name."""
+    rows = conn.execute(
+        "SELECT symbol FROM watchlist ORDER BY position IS NULL, position, symbol"
+    ).fetchall()
     return [row["symbol"] for row in rows]
+
+
+def order_watchlist(conn: sqlite3.Connection, symbols: Iterable[str]) -> None:
+    """Put the watchlist in this order. It never adds or removes a symbol."""
+    conn.execute("UPDATE watchlist SET position = NULL")
+    conn.executemany(
+        "UPDATE watchlist SET position = ? WHERE symbol = ?",
+        [(place, symbol.strip().upper()) for place, symbol in enumerate(symbols)],
+    )
 
 
 def record_run(

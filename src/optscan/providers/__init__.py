@@ -19,7 +19,8 @@ if TYPE_CHECKING:
     from datetime import datetime
 
     from optscan.config import Settings
-    from optscan.models import PriceBar
+    from optscan.models import NewsItem, PriceBar
+    from optscan.providers.coinbase import BitcoinRecorder
 
 __all__ = [
     "AuthenticationError",
@@ -211,6 +212,20 @@ def get_news_provider(settings: Settings) -> MarketDataProvider | None:
 
         return AlpacaProvider(settings)
     return None
+
+
+def get_fund_news(symbol: str, limit: int) -> list[NewsItem]:
+    """Stories related to a fund, from Yahoo. The news provider's wire has none."""
+    from optscan.providers.yfinance_provider import YFinanceProvider
+
+    return YFinanceProvider().get_news(symbol, limit)
+
+
+def bitcoin_recorder() -> BitcoinRecorder:
+    """Keeps bitcoin's last few hours by the second. Does nothing until started."""
+    from optscan.providers.coinbase import BitcoinRecorder
+
+    return BitcoinRecorder()
 
 
 def provider_is_realtime(settings: Settings) -> bool:

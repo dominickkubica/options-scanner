@@ -476,3 +476,54 @@ def test_an_early_minute_equal_to_the_rest_is_believed():
         for index in range(2)
     ]
     assert [bar.volume for bar in without_running_totals(bars)] == [100, 100]
+
+
+class TestNews:
+    def _news(self, monkeypatch: pytest.MonkeyPatch, rows, symbol="QQQ"):
+        class Search:
+            def __init__(self, query, **_):
+                self.news = rows
+
+        monkeypatch.setattr("optscan.providers.yfinance_provider.yf.Search", Search)
+        return YFinanceProvider().get_news(symbol)
+
+    def test_a_story_keeps_its_source_time_and_link(self, monkeypatch) -> None:
+        row = {
+            "uuid": "d14ee412-3d07-3d80-bf88-73b86df9b153",
+            "title": "Nasdaq climbs",
+            "publisher": "Zacks",
+            "link": "https://example.test/a",
+            "providerPublishTime": 1796184227,
+            "relatedTickers": ["^IXIC", "QQQ"],
+            "thumbnail": {"resolutions": [{"url": "big"}, {"url": "small"}]},
+        }
+        (item,) = self._news(monkeypatch, [row])
+        assert (item.headline, item.wire, item.url) == (
+            "Nasdaq climbs",
+            "Zacks",
+            "https://example.test/a",
+        )
+        assert item.image == "small"
+        assert int(item.published_at.timestamp()) == 1796184227
+        # A browser holds a number exactly only up to here.
+        assert item.id < 2**53
+
+    def test_only_stories_related_to_the_symbol_are_kept_newest_first(self, monkeypatch) -> None:
+        rows = [
+            {"uuid": "1", "title": "old", "providerPublishTime": 100, "relatedTickers": ["QQQ"]},
+            {
+                "uuid": "2",
+                "title": "words only",
+                "providerPublishTime": 300,
+                "relatedTickers": ["X"],
+            },
+            {"uuid": "3", "title": "untagged", "providerPublishTime": 300},
+            {"uuid": "4", "title": "", "providerPublishTime": 300, "relatedTickers": ["QQQ"]},
+            {"uuid": "5", "title": "new", "providerPublishTime": 200, "relatedTickers": ["QQQ"]},
+        ]
+        assert [item.headline for item in self._news(monkeypatch, rows)] == ["new", "old"]
+
+    def test_a_share_class_is_named_our_way(self, monkeypatch) -> None:
+        rows = [{"uuid": "1", "title": "t", "providerPublishTime": 1, "relatedTickers": ["BRK-B"]}]
+        (item,) = self._news(monkeypatch, rows, "BRK.B")
+        assert item.symbols == ("BRK.B",)

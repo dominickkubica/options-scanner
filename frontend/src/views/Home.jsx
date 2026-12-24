@@ -90,7 +90,7 @@ function TrendCaption({ values }) {
   );
 }
 
-export default function Home({ onSelect, onGoto, quotes = {} }) {
+export default function Home({ onSelect, onGoto, order = [], quotes = {} }) {
   const home = useAsync(() => api.home(), [], { cacheKey: "home" });
   const trends = useTrends(home.data?.watchlist);
 
@@ -98,7 +98,9 @@ export default function Home({ onSelect, onGoto, quotes = {} }) {
   if (!home.data) return <div className="empty-state">loading</div>;
 
   const data = home.data;
-  const pinned = data.watchlist || [];
+  // The sidebar's order, so dragging a ticker there moves its card here at once.
+  const place = (entry) => (order.includes(entry.symbol) ? order.indexOf(entry.symbol) : order.length);
+  const pinned = [...(data.watchlist || [])].sort((a, b) => place(a) - place(b));
 
   return (
     <div className="home">

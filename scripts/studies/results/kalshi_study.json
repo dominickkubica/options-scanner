@@ -1,0 +1,1373 @@
+{
+ "registered": {
+  "W1": {
+   "earlier": {
+    "trades": 2840,
+    "days": 482,
+    "net": -0.083,
+    "win_rate": 0.3732,
+    "price": 0.3968,
+    "p": 1.0,
+    "traded": 64.5
+   },
+   "later": {
+    "trades": 6348,
+    "days": 173,
+    "net": -0.1362,
+    "win_rate": 0.232,
+    "price": 0.2602,
+    "p": 1.0,
+    "traded": 16.2
+   },
+   "margin": 0.03,
+   "all_margins_later": {
+    "0.03": -0.1362,
+    "0.08": -0.1281,
+    "0.15": -0.113
+   },
+   "squared_error": {
+    "model": 0.123,
+    "market": 0.0989
+   },
+   "every_side": -0.0422,
+   "q": 1.0,
+   "passed": false
+  },
+  "W2": {
+   "earlier": {
+    "trades": 1989,
+    "days": 472,
+    "net": -0.08,
+    "win_rate": 0.3172,
+    "price": 0.3345,
+    "p": 0.9983,
+    "traded": 372.0
+   },
+   "later": {
+    "trades": 4358,
+    "days": 173,
+    "net": -0.096,
+    "win_rate": 0.2354,
+    "price": 0.2514,
+    "p": 1.0,
+    "traded": 149.0
+   },
+   "margin": 0.08,
+   "all_margins_later": {
+    "0.03": -0.0992,
+    "0.08": -0.096,
+    "0.15": -0.0988
+   },
+   "squared_error": {
+    "model": 0.1216,
+    "market": 0.0922
+   },
+   "every_side": -0.0456,
+   "q": 1.0,
+   "passed": false
+  },
+  "W3 17h": {
+   "earlier": {
+    "trades": 1897,
+    "days": 479,
+    "net": -0.4338,
+    "win_rate": 0.0232,
+    "price": 0.0391,
+    "p": 1.0,
+    "traded": 139.0
+   },
+   "later": {
+    "trades": 3108,
+    "days": 173,
+    "net": -0.5091,
+    "win_rate": 0.0119,
+    "price": 0.023,
+    "p": 1.0,
+    "traded": 37.8
+   },
+   "margin": 0.08,
+   "all_margins_later": {
+    "0.03": -0.5032,
+    "0.08": -0.5091,
+    "0.15": -0.5316
+   },
+   "squared_error": {
+    "model": 0.0385,
+    "market": 0.0054
+   },
+   "every_side": -0.1988,
+   "q": 1.0,
+   "passed": false
+  },
+  "W3 19h": {
+   "earlier": {
+    "trades": 1981,
+    "days": 481,
+    "net": -0.3704,
+    "win_rate": 0.0131,
+    "price": 0.0198,
+    "p": 0.999,
+    "traded": 6.0
+   },
+   "later": {
+    "trades": 3311,
+    "days": 173,
+    "net": -0.7481,
+    "win_rate": 0.0045,
+    "price": 0.017,
+    "p": 1.0,
+    "traded": 2.4
+   },
+   "margin": 0.08,
+   "all_margins_later": {
+    "0.03": -0.6648,
+    "0.08": -0.7481,
+    "0.15": -0.7966
+   },
+   "squared_error": {
+    "model": 0.0334,
+    "market": 0.0027
+   },
+   "every_side": -0.3857,
+   "q": 1.0,
+   "passed": false
+  },
+  "C1 bitcoin 10m": {
+   "earlier": {
+    "trades": 114,
+    "days": 78,
+    "net": -0.2356,
+    "win_rate": 0.1316,
+    "price": 0.1644,
+    "p": 0.8888,
+    "traded": 31582.5
+   },
+   "later": {
+    "trades": 142,
+    "days": 74,
+    "net": -0.2138,
+    "win_rate": 0.1479,
+    "price": 0.1804,
+    "p": 0.953,
+    "traded": 72064.5
+   },
+   "margin": 0.08,
+   "all_margins_later": {
+    "0.03": -0.151,
+    "0.08": -0.2138,
+    "0.15": -0.5423
+   },
+   "squared_error": {
+    "model": 0.0728,
+    "market": 0.0676
+   },
+   "every_side": -0.0419,
+   "q": 1.0,
+   "passed": false
+  },
+  "C1 bitcoin 30m": {
+   "earlier": {
+    "trades": 5,
+    "days": 5,
+    "net": 0.4847,
+    "win_rate": 0.4,
+    "price": 0.26,
+    "p": 0.4309,
+    "traded": 88894.1
+   },
+   "later": {
+    "trades": 10,
+    "days": 6,
+    "net": -0.4146,
+    "win_rate": 0.1,
+    "price": 0.164,
+    "p": 0.7208,
+    "traded": 126239.0
+   },
+   "margin": 0.15,
+   "all_margins_later": {
+    "0.03": -0.1736,
+    "0.08": -0.1156,
+    "0.15": -0.4146
+   },
+   "squared_error": {
+    "model": 0.1249,
+    "market": 0.12
+   },
+   "every_side": -0.0381,
+   "q": 1.0,
+   "passed": false
+  },
+  "C1 ether 10m": {
+   "earlier": {
+    "trades": 1,
+    "days": 1,
+    "net": 0.2327,
+    "win_rate": 1.0,
+    "price": 0.8,
+    "p": 0.4961,
+    "traded": 115.0
+   },
+   "later": {
+    "trades": 6,
+    "days": 5,
+    "net": -1.0,
+    "win_rate": 0.0,
+    "price": 0.07,
+    "p": 1.0,
+    "traded": 1408.8
+   },
+   "margin": 0.15,
+   "all_margins_later": {
+    "0.03": -0.0101,
+    "0.08": -0.1042,
+    "0.15": -1.0
+   },
+   "squared_error": {
+    "model": 0.0461,
+    "market": 0.0472
+   },
+   "every_side": -0.1599,
+   "q": 1.0,
+   "passed": false
+  },
+  "C1 ether 30m": {
+   "earlier": {
+    "trades": 8,
+    "days": 6,
+    "net": 0.0563,
+    "win_rate": 0.25,
+    "price": 0.2288,
+    "p": 0.4711,
+    "traded": 4251.3
+   },
+   "later": {
+    "trades": 40,
+    "days": 18,
+    "net": -0.3774,
+    "win_rate": 0.15,
+    "price": 0.233,
+    "p": 0.953,
+    "traded": 1501.3
+   },
+   "margin": 0.08,
+   "all_margins_later": {
+    "0.03": -0.168,
+    "0.08": -0.3774,
+    "0.15": -1.0
+   },
+   "squared_error": {
+    "model": 0.1069,
+    "market": 0.1034
+   },
+   "every_side": -0.0917,
+   "q": 1.0,
+   "passed": false
+  },
+  "C2 quarter 10m": {
+   "earlier": {
+    "trades": 2,
+    "days": 2,
+    "net": -0.0318,
+    "win_rate": 0.5,
+    "price": 0.505,
+    "p": 0.7473,
+    "traded": 46054.2
+   },
+   "later": {
+    "trades": 7,
+    "days": 7,
+    "net": -0.3376,
+    "win_rate": 0.2857,
+    "price": 0.419,
+    "p": 0.865,
+    "traded": 2433598.6
+   },
+   "margin": 0.15,
+   "all_margins_later": {
+    "0.03": -0.0195,
+    "0.08": 0.1233,
+    "0.15": -0.3376
+   },
+   "squared_error": {
+    "model": 0.1992,
+    "market": 0.1959
+   },
+   "every_side": -0.0404,
+   "q": 1.0,
+   "passed": false
+  },
+  "C2 quarter 5m": {
+   "earlier": {
+    "trades": 283,
+    "days": 174,
+    "net": -0.136,
+    "win_rate": 0.2049,
+    "price": 0.2277,
+    "p": 0.9445,
+    "traded": 79253.7
+   },
+   "later": {
+    "trades": 281,
+    "days": 157,
+    "net": 0.0348,
+    "win_rate": 0.2705,
+    "price": 0.2525,
+    "p": 0.3419,
+    "traded": 1202171.2
+   },
+   "margin": 0.03,
+   "all_margins_later": {
+    "0.03": 0.0348,
+    "0.08": -0.049,
+    "0.15": 0.0705
+   },
+   "squared_error": {
+    "model": 0.1316,
+    "market": 0.1242
+   },
+   "every_side": -0.0301,
+   "q": 1.0,
+   "passed": false
+  },
+  "C3 index 10m": {
+   "earlier": {
+    "trades": 236,
+    "days": 104,
+    "net": -0.063,
+    "win_rate": 0.3856,
+    "price": 0.4028,
+    "p": 0.8235,
+    "traded": 1022.2
+   },
+   "later": {
+    "trades": 106,
+    "days": 44,
+    "net": -0.1809,
+    "win_rate": 0.3019,
+    "price": 0.3599,
+    "p": 0.8923,
+    "traded": 2727.2
+   },
+   "margin": 0.03,
+   "all_margins_later": {
+    "0.03": -0.1809,
+    "0.08": -0.4958,
+    "0.15": -0.7418
+   },
+   "squared_error": {
+    "model": 0.0973,
+    "market": 0.0894
+   },
+   "every_side": -0.0857,
+   "q": 1.0,
+   "passed": false
+  },
+  "C3 index 30m": {
+   "earlier": {
+    "trades": 147,
+    "days": 66,
+    "net": -0.1036,
+    "win_rate": 0.415,
+    "price": 0.4519,
+    "p": 0.883,
+    "traded": 1260.0
+   },
+   "later": {
+    "trades": 60,
+    "days": 24,
+    "net": -0.2631,
+    "win_rate": 0.2833,
+    "price": 0.3738,
+    "p": 0.9635,
+    "traded": 3218.6
+   },
+   "margin": 0.08,
+   "all_margins_later": {
+    "0.03": -0.2479,
+    "0.08": -0.2631,
+    "0.15": 0.1289
+   },
+   "squared_error": {
+    "model": 0.1672,
+    "market": 0.1549
+   },
+   "every_side": -0.071,
+   "q": 1.0,
+   "passed": false
+  },
+  "E cpi": {
+   "earlier": {
+    "trades": 220,
+    "days": 34,
+    "net": 0.0155,
+    "win_rate": 0.2455,
+    "price": 0.2336,
+    "p": 0.4406,
+    "traded": 17.0
+   },
+   "later": {
+    "trades": 35,
+    "days": 6,
+    "net": -0.5586,
+    "win_rate": 0.0857,
+    "price": 0.1863,
+    "p": 0.9403,
+    "traded": 371.0
+   },
+   "margin": 0.03,
+   "all_margins_later": {
+    "0.03": -0.5586,
+    "0.08": -0.5949,
+    "0.15": -1.0
+   },
+   "squared_error": {
+    "model": 0.0816,
+    "market": 0.0641
+   },
+   "every_side": -0.0935,
+   "q": 1.0,
+   "passed": false
+  },
+  "L longshot all": {
+   "earlier": {
+    "trades": 673,
+    "days": 167,
+    "net": -0.7046,
+    "win_rate": 0.0104,
+    "price": 0.033,
+    "p": 1.0,
+    "traded": 0.0
+   },
+   "later": {
+    "trades": 310,
+    "days": 89,
+    "net": -0.7685,
+    "win_rate": 0.0097,
+    "price": 0.0392,
+    "p": 1.0,
+    "traded": 0.0
+   },
+   "q": 1.0,
+   "passed": false
+  },
+  "L favourite all": {
+   "earlier": {
+    "trades": 319,
+    "days": 137,
+    "net": -0.2412,
+    "win_rate": 0.7335,
+    "price": 0.9644,
+    "p": 1.0,
+    "traded": 0.0
+   },
+   "later": {
+    "trades": 292,
+    "days": 87,
+    "net": -0.2475,
+    "win_rate": 0.7329,
+    "price": 0.9721,
+    "p": 1.0,
+    "traded": 0.0
+   },
+   "q": 1.0,
+   "passed": false
+  },
+  "M all": {
+   "earlier": {
+    "trades": 697,
+    "days": 152,
+    "net": -0.0033,
+    "win_rate": 0.4304,
+    "price": 0.4318,
+    "p": 0.5686,
+    "traded": 7.8
+   },
+   "later": {
+    "trades": 426,
+    "days": 96,
+    "net": -0.0787,
+    "win_rate": 0.3826,
+    "price": 0.4152,
+    "p": 0.9993,
+    "traded": 0.0
+   },
+   "fill_rate": 0.67,
+   "taking": -0.1327,
+   "q": 1.0,
+   "passed": false
+  },
+  "L longshot Climate and Weather": {
+   "earlier": {
+    "trades": 41,
+    "days": 14,
+    "net": -1.0,
+    "win_rate": 0.0,
+    "price": 0.0144,
+    "p": 1.0,
+    "traded": 0.0
+   },
+   "later": {
+    "trades": 84,
+    "days": 36,
+    "net": -0.1953,
+    "win_rate": 0.0238,
+    "price": 0.0277,
+    "p": 0.6763,
+    "traded": 0.0
+   },
+   "q": 1.0,
+   "passed": false
+  },
+  "L favourite Climate and Weather": {
+   "earlier": {
+    "trades": 8,
+    "days": 5,
+    "net": -0.3631,
+    "win_rate": 0.625,
+    "price": 0.98,
+    "p": 0.5381,
+    "traded": 0.0
+   },
+   "later": {
+    "trades": 45,
+    "days": 25,
+    "net": -0.2036,
+    "win_rate": 0.7778,
+    "price": 0.9749,
+    "p": 0.9905,
+    "traded": 0.0
+   },
+   "q": 1.0,
+   "passed": false
+  },
+  "M Climate and Weather": {
+   "earlier": {
+    "trades": 4,
+    "days": 2,
+    "net": -0.2958,
+    "win_rate": 0.25,
+    "price": 0.355,
+    "p": 0.7453,
+    "traded": 509.1
+   },
+   "later": {
+    "trades": 58,
+    "days": 23,
+    "net": 0.0348,
+    "win_rate": 0.431,
+    "price": 0.4166,
+    "p": 0.2927,
+    "traded": 69.6
+   },
+   "fill_rate": 0.633,
+   "taking": -0.0901,
+   "q": 1.0,
+   "passed": false
+  },
+  "L longshot Companies": {
+   "earlier": {
+    "trades": 48,
+    "days": 10,
+    "net": -1.0,
+    "win_rate": 0.0,
+    "price": 0.0321,
+    "p": 1.0,
+    "traded": 0.0
+   },
+   "later": {
+    "trades": 0,
+    "days": 0,
+    "net": null,
+    "p": null
+   },
+   "q": null,
+   "passed": false
+  },
+  "L favourite Companies": {
+   "earlier": {
+    "trades": 14,
+    "days": 1,
+    "net": -0.6363,
+    "win_rate": 0.3571,
+    "price": 0.9807,
+    "p": 1.0,
+    "traded": 0.0
+   },
+   "later": {
+    "trades": 0,
+    "days": 0,
+    "net": null,
+    "p": null
+   },
+   "q": null,
+   "passed": false
+  },
+  "M Companies": {
+   "earlier": {
+    "trades": 6,
+    "days": 1,
+    "net": 0.0135,
+    "win_rate": 0.5,
+    "price": 0.4933,
+    "p": 0.4961,
+    "traded": 22198.0
+   },
+   "later": {
+    "trades": 2,
+    "days": 1,
+    "net": -1.0,
+    "win_rate": 0.0,
+    "price": 0.205,
+    "p": 1.0,
+    "traded": 0.0
+   },
+   "fill_rate": 0.533,
+   "taking": -0.0358,
+   "q": 1.0,
+   "passed": false
+  },
+  "L longshot Crypto": {
+   "earlier": {
+    "trades": 65,
+    "days": 10,
+    "net": -0.6525,
+    "win_rate": 0.0154,
+    "price": 0.0415,
+    "p": 0.9893,
+    "traded": 0.0
+   },
+   "later": {
+    "trades": 29,
+    "days": 9,
+    "net": -1.0,
+    "win_rate": 0.0,
+    "price": 0.0324,
+    "p": 1.0,
+    "traded": 0.0
+   },
+   "q": 1.0,
+   "passed": false
+  },
+  "L favourite Crypto": {
+   "earlier": {
+    "trades": 39,
+    "days": 13,
+    "net": -0.3691,
+    "win_rate": 0.6154,
+    "price": 0.9736,
+    "p": 0.877,
+    "traded": 0.0
+   },
+   "later": {
+    "trades": 10,
+    "days": 7,
+    "net": -0.3915,
+    "win_rate": 0.6,
+    "price": 0.985,
+    "p": 0.7541,
+    "traded": 0.0
+   },
+   "q": 1.0,
+   "passed": false
+  },
+  "M Crypto": {
+   "earlier": {
+    "trades": 41,
+    "days": 13,
+    "net": 0.0938,
+    "win_rate": 0.4878,
+    "price": 0.4456,
+    "p": 0.0547,
+    "traded": 16.0
+   },
+   "later": {
+    "trades": 3,
+    "days": 2,
+    "net": 0.0417,
+    "win_rate": 0.6667,
+    "price": 0.64,
+    "p": 0.2422,
+    "traded": 0.0
+   },
+   "fill_rate": 0.571,
+   "taking": -0.0169,
+   "q": 1.0,
+   "passed": false
+  },
+  "L longshot Economics": {
+   "earlier": {
+    "trades": 41,
+    "days": 20,
+    "net": -1.0,
+    "win_rate": 0.0,
+    "price": 0.0383,
+    "p": 1.0,
+    "traded": 0.0
+   },
+   "later": {
+    "trades": 50,
+    "days": 26,
+    "net": -1.0,
+    "win_rate": 0.0,
+    "price": 0.0452,
+    "p": 1.0,
+    "traded": 0.0
+   },
+   "q": 1.0,
+   "passed": false
+  },
+  "L favourite Economics": {
+   "earlier": {
+    "trades": 21,
+    "days": 14,
+    "net": -0.0255,
+    "win_rate": 0.9524,
+    "price": 0.9757,
+    "p": 0.4914,
+    "traded": 0.0
+   },
+   "later": {
+    "trades": 52,
+    "days": 20,
+    "net": -0.2321,
+    "win_rate": 0.75,
+    "price": 0.975,
+    "p": 0.9923,
+    "traded": 0.0
+   },
+   "q": 1.0,
+   "passed": false
+  },
+  "M Economics": {
+   "earlier": {
+    "trades": 22,
+    "days": 9,
+    "net": 0.0762,
+    "win_rate": 0.5455,
+    "price": 0.5068,
+    "p": 0.1477,
+    "traded": 11.5
+   },
+   "later": {
+    "trades": 44,
+    "days": 21,
+    "net": -0.2977,
+    "win_rate": 0.2727,
+    "price": 0.3882,
+    "p": 0.998,
+    "traded": 0.0
+   },
+   "fill_rate": 0.443,
+   "taking": -0.1592,
+   "q": 1.0,
+   "passed": false
+  },
+  "L longshot Elections": {
+   "earlier": {
+    "trades": 62,
+    "days": 25,
+    "net": -0.5213,
+    "win_rate": 0.0161,
+    "price": 0.0316,
+    "p": 0.8208,
+    "traded": 0.0
+   },
+   "later": {
+    "trades": 12,
+    "days": 4,
+    "net": -1.0,
+    "win_rate": 0.0,
+    "price": 0.0458,
+    "p": 1.0,
+    "traded": 0.0
+   },
+   "q": 1.0,
+   "passed": false
+  },
+  "L favourite Elections": {
+   "earlier": {
+    "trades": 24,
+    "days": 16,
+    "net": -0.1786,
+    "win_rate": 0.7917,
+    "price": 0.9613,
+    "p": 0.878,
+    "traded": 0.0
+   },
+   "later": {
+    "trades": 9,
+    "days": 4,
+    "net": 0.0266,
+    "win_rate": 1.0,
+    "price": 0.9722,
+    "p": 0.0625,
+    "traded": 0.0
+   },
+   "q": 1.0,
+   "passed": false
+  },
+  "M Elections": {
+   "earlier": {
+    "trades": 67,
+    "days": 21,
+    "net": -0.0126,
+    "win_rate": 0.4627,
+    "price": 0.4686,
+    "p": 0.6686,
+    "traded": 25.0
+   },
+   "later": {
+    "trades": 21,
+    "days": 4,
+    "net": -0.1337,
+    "win_rate": 0.3333,
+    "price": 0.3848,
+    "p": 1.0,
+    "traded": 0.0
+   },
+   "fill_rate": 0.779,
+   "taking": -0.0625,
+   "q": 1.0,
+   "passed": false
+  },
+  "L longshot Entertainment": {
+   "earlier": {
+    "trades": 160,
+    "days": 56,
+    "net": -0.2207,
+    "win_rate": 0.0312,
+    "price": 0.0376,
+    "p": 0.6251,
+    "traded": 0.0
+   },
+   "later": {
+    "trades": 14,
+    "days": 6,
+    "net": -1.0,
+    "win_rate": 0.0,
+    "price": 0.0264,
+    "p": 1.0,
+    "traded": 0.0
+   },
+   "q": 1.0,
+   "passed": false
+  },
+  "L favourite Entertainment": {
+   "earlier": {
+    "trades": 84,
+    "days": 37,
+    "net": -0.2093,
+    "win_rate": 0.7619,
+    "price": 0.9611,
+    "p": 0.9955,
+    "traded": 0.0
+   },
+   "later": {
+    "trades": 8,
+    "days": 6,
+    "net": -0.0955,
+    "win_rate": 0.875,
+    "price": 0.965,
+    "p": 0.5004,
+    "traded": 0.0
+   },
+   "q": 1.0,
+   "passed": false
+  },
+  "M Entertainment": {
+   "earlier": {
+    "trades": 141,
+    "days": 36,
+    "net": -0.1149,
+    "win_rate": 0.3688,
+    "price": 0.4167,
+    "p": 0.9775,
+    "traded": 0.0
+   },
+   "later": {
+    "trades": 5,
+    "days": 4,
+    "net": 0.0152,
+    "win_rate": 0.4,
+    "price": 0.394,
+    "p": 0.3709,
+    "traded": 0.0
+   },
+   "fill_rate": 0.613,
+   "taking": -0.2184,
+   "q": 1.0,
+   "passed": false
+  },
+  "L longshot Financials": {
+   "earlier": {
+    "trades": 18,
+    "days": 9,
+    "net": -1.0,
+    "win_rate": 0.0,
+    "price": 0.0389,
+    "p": 1.0,
+    "traded": 0.0
+   },
+   "later": {
+    "trades": 23,
+    "days": 10,
+    "net": -1.0,
+    "win_rate": 0.0,
+    "price": 0.0474,
+    "p": 1.0,
+    "traded": 0.0
+   },
+   "q": 1.0,
+   "passed": false
+  },
+  "L favourite Financials": {
+   "earlier": {
+    "trades": 18,
+    "days": 10,
+    "net": -0.3178,
+    "win_rate": 0.6667,
+    "price": 0.9756,
+    "p": 0.877,
+    "traded": 0.0
+   },
+   "later": {
+    "trades": 26,
+    "days": 11,
+    "net": -0.2843,
+    "win_rate": 0.6923,
+    "price": 0.965,
+    "p": 0.938,
+    "traded": 0.0
+   },
+   "q": 1.0,
+   "passed": false
+  },
+  "M Financials": {
+   "earlier": {
+    "trades": 11,
+    "days": 5,
+    "net": -0.2105,
+    "win_rate": 0.2727,
+    "price": 0.3455,
+    "p": 0.938,
+    "traded": 0.0
+   },
+   "later": {
+    "trades": 18,
+    "days": 9,
+    "net": -0.0949,
+    "win_rate": 0.3333,
+    "price": 0.3678,
+    "p": 0.6978,
+    "traded": 0.0
+   },
+   "fill_rate": 0.387,
+   "taking": -0.1776,
+   "q": 1.0,
+   "passed": false
+  },
+  "L longshot Mentions": {
+   "earlier": {
+    "trades": 53,
+    "days": 27,
+    "net": -1.0,
+    "win_rate": 0.0,
+    "price": 0.0334,
+    "p": 1.0,
+    "traded": 0.0
+   },
+   "later": {
+    "trades": 4,
+    "days": 1,
+    "net": -1.0,
+    "win_rate": 0.0,
+    "price": 0.0325,
+    "p": 1.0,
+    "traded": 33.4
+   },
+   "q": 1.0,
+   "passed": false
+  },
+  "L favourite Mentions": {
+   "earlier": {
+    "trades": 58,
+    "days": 26,
+    "net": -0.188,
+    "win_rate": 0.7759,
+    "price": 0.9524,
+    "p": 0.9608,
+    "traded": 0.0
+   },
+   "later": {
+    "trades": 3,
+    "days": 1,
+    "net": 0.0288,
+    "win_rate": 1.0,
+    "price": 0.97,
+    "p": 0.4961,
+    "traded": 20.4
+   },
+   "q": 1.0,
+   "passed": false
+  },
+  "M Mentions": {
+   "earlier": {
+    "trades": 298,
+    "days": 46,
+    "net": 0.0513,
+    "win_rate": 0.4396,
+    "price": 0.4182,
+    "p": 0.021,
+    "traded": 19.0
+   },
+   "later": {
+    "trades": 10,
+    "days": 2,
+    "net": -0.0544,
+    "win_rate": 0.4,
+    "price": 0.423,
+    "p": 0.7473,
+    "traded": 4.0
+   },
+   "fill_rate": 0.853,
+   "taking": -0.0475,
+   "q": 1.0,
+   "passed": false
+  },
+  "L longshot Politics": {
+   "earlier": {
+    "trades": 70,
+    "days": 23,
+    "net": -1.0,
+    "win_rate": 0.0,
+    "price": 0.0302,
+    "p": 1.0,
+    "traded": 0.0
+   },
+   "later": {
+    "trades": 23,
+    "days": 9,
+    "net": 0.0432,
+    "win_rate": 0.0435,
+    "price": 0.0391,
+    "p": 0.4999,
+    "traded": 0.0
+   },
+   "q": 1.0,
+   "passed": false
+  },
+  "L favourite Politics": {
+   "earlier": {
+    "trades": 21,
+    "days": 14,
+    "net": -0.1073,
+    "win_rate": 0.8571,
+    "price": 0.9573,
+    "p": 0.7481,
+    "traded": 0.0
+   },
+   "later": {
+    "trades": 12,
+    "days": 7,
+    "net": -0.0652,
+    "win_rate": 0.9167,
+    "price": 0.9792,
+    "p": 0.5221,
+    "traded": 0.0
+   },
+   "q": 1.0,
+   "passed": false
+  },
+  "M Politics": {
+   "earlier": {
+    "trades": 38,
+    "days": 15,
+    "net": 0.0585,
+    "win_rate": 0.5263,
+    "price": 0.4972,
+    "p": 0.0207,
+    "traded": 1.1
+   },
+   "later": {
+    "trades": 22,
+    "days": 8,
+    "net": -0.22,
+    "win_rate": 0.2273,
+    "price": 0.2914,
+    "p": 0.8733,
+    "traded": 0.0
+   },
+   "fill_rate": 0.674,
+   "taking": -0.0371,
+   "q": 1.0,
+   "passed": false
+  },
+  "L longshot Science and Technology": {
+   "earlier": {
+    "trades": 69,
+    "days": 17,
+    "net": -1.0,
+    "win_rate": 0.0,
+    "price": 0.0264,
+    "p": 1.0,
+    "traded": 0.0
+   },
+   "later": {
+    "trades": 42,
+    "days": 18,
+    "net": -1.0,
+    "win_rate": 0.0,
+    "price": 0.0429,
+    "p": 1.0,
+    "traded": 0.0
+   },
+   "q": 1.0,
+   "passed": false
+  },
+  "L favourite Science and Technology": {
+   "earlier": {
+    "trades": 15,
+    "days": 7,
+    "net": -0.1152,
+    "win_rate": 0.8667,
+    "price": 0.978,
+    "p": 0.7626,
+    "traded": 0.0
+   },
+   "later": {
+    "trades": 53,
+    "days": 22,
+    "net": -0.2425,
+    "win_rate": 0.7358,
+    "price": 0.9694,
+    "p": 0.984,
+    "traded": 0.0
+   },
+   "q": 1.0,
+   "passed": false
+  },
+  "M Science and Technology": {
+   "earlier": {
+    "trades": 13,
+    "days": 5,
+    "net": -0.1569,
+    "win_rate": 0.3846,
+    "price": 0.4562,
+    "p": 0.5996,
+    "traded": 0.0
+   },
+   "later": {
+    "trades": 41,
+    "days": 18,
+    "net": -0.212,
+    "win_rate": 0.2195,
+    "price": 0.2785,
+    "p": 0.9958,
+    "traded": 0.0
+   },
+   "fill_rate": 0.486,
+   "taking": -0.2107,
+   "q": 1.0,
+   "passed": false
+  },
+  "L longshot Sports": {
+   "earlier": {
+    "trades": 46,
+    "days": 20,
+    "net": -1.0,
+    "win_rate": 0.0,
+    "price": 0.0313,
+    "p": 1.0,
+    "traded": 0.0
+   },
+   "later": {
+    "trades": 29,
+    "days": 16,
+    "net": -1.0,
+    "win_rate": 0.0,
+    "price": 0.0617,
+    "p": 1.0,
+    "traded": 0.0
+   },
+   "q": 1.0,
+   "passed": false
+  },
+  "L favourite Sports": {
+   "earlier": {
+    "trades": 17,
+    "days": 12,
+    "net": -0.4478,
+    "win_rate": 0.5294,
+    "price": 0.9559,
+    "p": 0.9858,
+    "traded": 0.0
+   },
+   "later": {
+    "trades": 74,
+    "days": 28,
+    "net": -0.3471,
+    "win_rate": 0.6351,
+    "price": 0.9708,
+    "p": 0.9998,
+    "traded": 0.0
+   },
+   "q": 1.0,
+   "passed": false
+  },
+  "M Sports": {
+   "earlier": {
+    "trades": 56,
+    "days": 21,
+    "net": -0.0753,
+    "win_rate": 0.3929,
+    "price": 0.4246,
+    "p": 0.9333,
+    "traded": 5.0
+   },
+   "later": {
+    "trades": 202,
+    "days": 46,
+    "net": -0.0381,
+    "win_rate": 0.4505,
+    "price": 0.4681,
+    "p": 0.8948,
+    "traded": 0.0
+   },
+   "fill_rate": 0.735,
+   "taking": -0.1243,
+   "q": 1.0,
+   "passed": false
+  },
+  "M weather": {
+   "earlier": {
+    "trades": 9654,
+    "days": 546,
+    "net": -0.0048,
+    "win_rate": 0.4702,
+    "price": 0.4724,
+    "p": 0.9748,
+    "traded": 67.0
+   },
+   "later": {
+    "trades": 11747,
+    "days": 173,
+    "net": -0.0259,
+    "win_rate": 0.4795,
+    "price": 0.4923,
+    "p": 1.0,
+    "traded": 28.0
+   },
+   "fill_rate": 0.871,
+   "taking": -0.0296,
+   "q": 1.0,
+   "passed": false
+  },
+  "M bitcoin": {
+   "earlier": {
+    "trades": 2297,
+    "days": 249,
+    "net": -0.0844,
+    "win_rate": 0.4114,
+    "price": 0.4493,
+    "p": 1.0,
+    "traded": 28105.5
+   },
+   "later": {
+    "trades": 1598,
+    "days": 145,
+    "net": -0.0763,
+    "win_rate": 0.4287,
+    "price": 0.4641,
+    "p": 1.0,
+    "traded": 108972.6
+   },
+   "fill_rate": 0.823,
+   "taking": -0.0291,
+   "q": 1.0,
+   "passed": false
+  }
+ },
+ "exploratory": {
+  "favourites, spread of 5 cents or less": {
+   "earlier": {
+    "trades": 126,
+    "days": 75,
+    "net": 0.0076,
+    "win_rate": 0.9762,
+    "price": 0.9666,
+    "p": 0.3067,
+    "traded": 0.0
+   },
+   "later": {
+    "trades": 105,
+    "days": 58,
+    "net": -0.0101,
+    "win_rate": 0.9619,
+    "price": 0.9697,
+    "p": 0.6871,
+    "traded": 0.0
+   }
+  },
+  "bitcoin favourites, fresh hours": {
+   "on time": {
+    "earlier": {
+     "trades": 1233,
+     "days": 322,
+     "net": -0.009,
+     "win_rate": 0.9424,
+     "price": 0.9476,
+     "p": 0.8893,
+     "traded": 7796.0
+    },
+    "later": {
+     "trades": 883,
+     "days": 165,
+     "net": 0.0047,
+     "win_rate": 0.9615,
+     "price": 0.9541,
+     "p": 0.2624,
+     "traded": 24279.9
+    },
+    "pooled": {
+     "trades": 2116,
+     "days": 487,
+     "net": -0.0032,
+     "win_rate": 0.9504,
+     "price": 0.9503,
+     "p": 0.7263,
+     "traded": 13049.5
+    }
+   },
+   "one minute late": {
+    "earlier": {
+     "trades": 1196,
+     "days": 319,
+     "net": -0.0033,
+     "win_rate": 0.949,
+     "price": 0.9488,
+     "p": 0.7021,
+     "traded": 9543.0
+    },
+    "later": {
+     "trades": 830,
+     "days": 164,
+     "net": 0.0033,
+     "win_rate": 0.959,
+     "price": 0.9529,
+     "p": 0.3247,
+     "traded": 29382.7
+    },
+    "pooled": {
+     "trades": 2026,
+     "days": 483,
+     "net": -0.0006,
+     "win_rate": 0.9531,
+     "price": 0.9505,
+     "p": 0.5349,
+     "traded": 15944.5
+    }
+   }
+  }
+ }
+}

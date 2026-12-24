@@ -70,6 +70,7 @@ Every module under `src/optscan`, with its docstring's first line.
 | module | purpose |
 |---|---|
 | `api/routers/backtest.py` | Backtesting over HTTP. |
+| `api/routers/bitcoin.py` | The seconds of bitcoin the server has kept, for the page to draw behind live trades. |
 | `api/routers/catalogue.py` | Symbol search, group browsing, and watchlist editing. |
 | `api/routers/health.py` | Liveness, and the one fact a user most needs to know about the data. |
 | `api/routers/ideas.py` | Trade ideas over HTTP: what is triggering, and the evidence for why it is listed. |
@@ -147,6 +148,7 @@ Every module under `src/optscan`, with its docstring's first line.
 |---|---|
 | `providers/alpaca.py` | Alpaca adapter. |
 | `providers/base.py` | The contract every market data vendor is squeezed into. |
+| `providers/coinbase.py` | Bitcoin by the second, kept from Coinbase's public trades. |
 | `providers/errors.py` | Provider failure taxonomy. |
 | `providers/parsing.py` | Coercing vendor JSON into numbers, once, for every adapter. |
 | `providers/ratelimit.py` | Request budgeting for vendors that publish a limit. |

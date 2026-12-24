@@ -73,3 +73,14 @@ def test_the_app_the_dev_server_and_the_cli_can_still_write(
 
 def test_reads_are_left_alone(client: TestClient) -> None:
     assert client.get("/api/health", headers=EVIL).status_code == 200
+
+
+def test_the_pinned_order_is_kept_and_another_site_cannot_change_it(
+    client: TestClient, tmp_settings: Settings
+) -> None:
+    held = client.get("/api/watchlist").json()["symbols"]
+    turned = held[::-1]
+    assert client.put("/api/watchlist", json={"symbols": turned}).json() == turned
+    assert client.get("/api/watchlist").json()["symbols"] == turned
+    assert client.put("/api/watchlist", json={"symbols": held}, headers=EVIL).status_code == 403
+    assert pinned(tmp_settings) == turned

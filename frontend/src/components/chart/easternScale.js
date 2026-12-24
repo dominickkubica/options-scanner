@@ -43,8 +43,9 @@ export class EasternScale extends defaultHorzScaleBehavior() {
     for (let index = Math.max(1, startIndex); index < points.length; index += 1) {
       const time = points[index].originalTime;
       // Daily bars carry a date, which has no clock in it to correct.
-      if (typeof time !== "number") return;
-      points[index].timeWeight = weightAfter(points[index - 1].originalTime, time);
+      const previous = points[index - 1].originalTime;
+      if (typeof time !== "number" || typeof previous !== "number") continue;
+      points[index].timeWeight = weightAfter(previous, time);
     }
   }
 }

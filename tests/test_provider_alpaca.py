@@ -604,3 +604,20 @@ class TestOlderPages:
         trades, more = self._provider([page], []).get_trades_before("QQQ", self.BEFORE)
         assert [price for _, price in trades] == [10.0, 11.0]
         assert more is False
+
+
+@pytest.mark.parametrize(
+    ("name", "fund"),
+    [
+        ("Invesco QQQ Trust, Series 1", True),
+        ("State Street SPDR S&P 500 ETF Trust", True),
+        ("SPDR Gold Trust, SPDR Gold Shares", True),
+        ("iShares Silver Trust", True),
+        ("Apple Inc. Common Stock", False),
+        ("Digital Realty Trust, Inc.", False),
+        ("Northern Trust Corporation - Common Stock", False),
+    ],
+)
+def test_a_fund_is_known_by_its_registered_name(name: str, fund: bool) -> None:
+    provider = build(lambda request: httpx.Response(200, json={"symbol": "X", "name": name}))
+    assert provider.is_fund("X") is fund

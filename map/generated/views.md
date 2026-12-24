@@ -6,9 +6,10 @@ Every file under `frontend/src/views`, and any other frontend file that calls th
 
 | file | calls |
 |---|---|
-| `App` | `health` (GET /health), `liveStatus` (GET /live/status), `symbol` (GET /symbols/{}), `watchlist` (GET /watchlist) |
+| `App` | `health` (GET /health), `liveStatus` (GET /live/status), `orderWatchlist` (PUT /watchlist), `symbol` (GET /symbols/{}), `watchlist` (GET /watchlist) |
 | `Backtest` | `backtestRules` (GET /backtest/rules), `runBacktest` (POST /backtest), `sweep` (GET /backtest/sweep) |
 | `BestPlays` | `scan` (GET /scan) |
+| `Bitcoin` | none (composes other views) |
 | `Browse` | `catalogue` (GET /catalogue), `pin` (POST /watchlist/{}), `unpin` (DELETE /watchlist/{}) |
 | `Chain` | `chain` (GET /symbols/{}/chain) |
 | `Gex` | `gex` (GET /symbols/{}/gex) |
@@ -23,6 +24,7 @@ Every file under `frontend/src/views`, and any other frontend file that calls th
 | `Positions` | `positions` (GET /positions) |
 | `Signals` | `recentSignals` (GET /signals/recent), `signals` (GET /signals) |
 | `Underlying` | `chain` (GET /symbols/{}/chain), `gex` (GET /symbols/{}/gex), `history` (GET /symbols/{}/history), `levels` (GET /symbols/{}/levels), `news` (GET /symbols/{}/news), `scan` (GET /scan), `symbol` (GET /symbols/{}) |
+| `btc` | `bitcoinSeconds` (GET /bitcoin/seconds) |
 | `components/SymbolSearch` | `catalogue` (GET /catalogue), `pin` (POST /watchlist/{}), `unpin` (DELETE /watchlist/{}) |
 | `components/chart/PriceChart` | `history` (GET /symbols/{}/history) |
 | `components/chart/useLiveBars` | `tape` (GET /live/tape) |

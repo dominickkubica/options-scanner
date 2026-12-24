@@ -44,6 +44,13 @@ export const api = {
   liveStatus: () => request("/live/status"),
   positions: () => request("/positions"),
   watchlist: () => request("/watchlist"),
+  bitcoinSeconds: () => request("/bitcoin/seconds"),
+  orderWatchlist: (symbols) =>
+    request("/watchlist", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ symbols }),
+    }),
   // Polled. Deliberately separate from /watchlist, which seeds a table and stats a
   // directory per symbol -- none of which changes between two ticks of a price.
   quotes: (symbols) => request(`/quotes${query({ symbols: symbols.join(",") })}`),

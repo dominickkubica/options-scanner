@@ -36,7 +36,7 @@ import {
   readChartTheme,
   withAlpha,
 } from "./theme.js";
-import { compact, dayLabel, num, pct } from "../../format.js";
+import { compact, dayLabel, money, num, pct } from "../../format.js";
 
 // The price chart.
 //
@@ -332,7 +332,11 @@ export default function PriceChart({
   session = null,
   onOpenSession,
   onBackToDaily,
+  // Candles from somewhere other than the stock feeds, for a market with no sessions:
+  // `{ bars, seconds, widths, older, base, badge }`, `base` being the price a day ago.
+  feed = null,
 }) {
+  const price = feed ? (value) => money(value, 2) : num;
   // `chooseInterval` rather than `setInterval`, which would shadow the global timer
   // function for the whole component.
   const [interval, chooseInterval] = useState("1D");
@@ -364,13 +368,15 @@ export default function PriceChart({
 
   const isIntraday = Boolean(session);
   const width = servedInterval(dataInterval);
-  const bars = useLiveBars(symbol, servedBars, { session, interval: width });
+  const bars = useLiveBars(feed ? null : symbol, servedBars, { session, interval: width });
   const tapeSeconds = isIntraday ? TAPE_INTERVALS[dataInterval] ?? null : null;
   const tape = useTapeBars(symbol, tapeSeconds);
   const firstTime = settled ? bars?.[0]?.time : undefined;
   const older = useOlderBars(
-    // A daily window moves on a day at a time, and what is behind it moves with it.
-    `${symbol}|${isIntraday ? `${session}|${width}` : firstTime}`,
+    // Part of what the past is called is the candle it ends at. For a moment after a change
+    // of width the bars are still the last width's, and a page fetched from where those
+    // began does not meet the new ones: the list ran backwards and nothing could be drawn.
+    `${symbol}|${session}|${width}|${firstTime}`,
     firstTime,
     async (time) => {
       if (isIntraday) return barsBefore(symbol, width, time);
@@ -394,14 +400,15 @@ export default function PriceChart({
     lastGrouped.current = keepIdentity(lastGrouped.current, next);
     return lastGrouped.current;
   }, [rows, isIntraday, dataInterval, interval]);
-  const displayBars = tapeSeconds ? tape.candles : grouped;
-  const history = tapeSeconds ? tape.older : older;
+  const displayBars = feed ? feed.bars : tapeSeconds ? tape.candles : grouped;
+  const history = feed ? feed.older : tapeSeconds ? tape.older : older;
   const motion = useRef(null);
   // What each series was last given, so a trade updates one candle and not all of them.
   const drawnBars = useRef(null);
   const drawnOverlays = useRef(null);
   const drawnView = useRef(null);
   const drawnNewest = useRef(null);
+  const drawnKind = useRef(null);
   // Called by handlers that are attached once.
   const reachBack = useRef(null);
   const openView = useRef(null);
@@ -578,6 +585,7 @@ export default function PriceChart({
       drawnBars.current = null;
       drawnOverlays.current = null;
       drawnView.current = null;
+      drawnKind.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -614,10 +622,19 @@ export default function PriceChart({
       // a one day chart is the same date and the axis says nothing.
       chart.applyOptions({
         timeScale: {
-          timeVisible: isIntraday,
-          secondsVisible: Boolean(tapeSeconds),
+          timeVisible: isIntraday || Boolean(feed),
+          secondsVisible: Boolean(tapeSeconds) || feed?.seconds < 60,
         },
       });
+      // Days are dates and minutes are clock times, and the axis is one list of all of them.
+      // Every series is emptied before the kind changes, or the first one filled would share
+      // it with the old bars of the rest.
+      const kind = typeof newestTime;
+      if (displayBars.length && drawnKind.current !== kind) {
+        const lines = [...indicatorSeries.current.values()].flatMap((item) => [...item.lines.values()]);
+        for (const series of [...lines, candle, area, volume]) series.setData([]);
+        drawnKind.current = kind;
+      }
       candle.setData(displayBars.map(candleRow));
       area.setData(displayBars.map((bar) => ({ time: bar.time, value: bar.close })));
       // A bar with no volume is left out rather than plotted at zero. An unknown that
@@ -681,7 +698,7 @@ export default function PriceChart({
         .setVisibleLogicalRange({ from: range.from + moved, to: range.to + moved });
     };
     openView.current();
-  }, [displayBars, chartType, theme, isIntraday, symbol, session, dataInterval, interval, settled, tapeSeconds]);
+  }, [displayBars, chartType, theme, isIntraday, symbol, session, dataInterval, interval, settled, tapeSeconds, feed?.seconds]);
 
   // A page arriving may still leave the view short of candles, when zoomed far out.
   useEffect(() => {
@@ -812,7 +829,9 @@ export default function PriceChart({
     const previous = at > 0 ? displayBars[at - 1] : null;
     // A minute against the minute before it is noise in a headline, so an intraday bar is
     // measured from the session's open, and says so.
-    const base = isIntraday ? openFor(bar.time) : previous?.close;
+    // A market that never closes has no open, so its newest price is measured from a day ago.
+    const sinceDay = feed && at === displayBars.length - 1 && feed.base != null;
+    const base = sinceDay ? feed.base : isIntraday ? openFor(bar.time) : previous?.close;
     const change = base ? bar.close - base : null;
     const changePct = base ? change / base : null;
 
@@ -844,22 +863,23 @@ export default function PriceChart({
       bar,
       change,
       changePct,
+      since: sinceDay ? " 24h" : isIntraday ? " since open" : "",
       relVolume,
       volumeTone,
       hovering: Boolean(hoveredKey),
     };
-  }, [displayBars, hoveredKey, isIntraday, sessionOpen]);
+  }, [displayBars, hoveredKey, isIntraday, sessionOpen, feed?.base]);
 
   const newest = displayBars[displayBars.length - 1]?.time;
   const today = easternDay(Date.now() / 1000);
   // The day the newest daily candle covers, which on a trading day is today.
   const latest = useRef({ symbol: null, day: null });
   if (latest.current.symbol !== symbol) latest.current = { symbol, day: session };
-  if (!isIntraday && typeof newest === "string" && settled) {
+  if (!feed && !isIntraday && typeof newest === "string" && settled) {
     latest.current.day = bars[bars.length - 1].time;
   }
   const latestDay = latest.current.day;
-  const trading = !isIntraday || session === today;
+  const trading = !feed && (!isIntraday || session === today);
   const canTape = latestDay === today;
   const inThePast = isIntraday && latestDay && session < latestDay;
 
@@ -960,18 +980,19 @@ export default function PriceChart({
           <span className="chart-symbol">{symbol}</span>
           {readout ? (
             <>
-              <span className="chart-last">{num(readout.bar.close)}</span>
+              <span className="chart-last">{price(readout.bar.close)}</span>
               {readout.change !== null && (
                 <span className={`chart-change ${direction}`}>
                   {readout.change >= 0 ? "+" : ""}
-                  {num(readout.change)} ({readout.change >= 0 ? "+" : ""}
-                  {pct(readout.changePct)}){isIntraday && " since open"}
+                  {price(readout.change)} ({readout.change >= 0 ? "+" : ""}
+                  {pct(readout.changePct, feed ? 2 : 1)}){readout.since}
                 </span>
               )}
             </>
           ) : (
             <span className="chart-last dim">no candles</span>
           )}
+          {feed?.badge}
           {trading && <LiveBadge symbol={symbol} />}
           {estimate !== null && (
             <span
@@ -986,25 +1007,25 @@ export default function PriceChart({
         {readout && (
           <div className="chart-ohlc">
             <span>
-              <em>O</em> {num(readout.bar.open)}
+              <em>O</em> {price(readout.bar.open)}
             </span>
             {/* The high and low carry the session's range, and tinting them towards up
                 and down says which end of it you are reading without another label. */}
             <span className="ohlc-high">
-              <em>H</em> {num(readout.bar.high)}
+              <em>H</em> {price(readout.bar.high)}
             </span>
             <span className="ohlc-low">
-              <em>L</em> {num(readout.bar.low)}
+              <em>L</em> {price(readout.bar.low)}
             </span>
             {/* The close is coloured against the *previous* close, not the open, so it
                 agrees with the change beside the price and with the candle's own
                 colour. Colouring it against the open would make a gap-down day that
                 rallied read as green while the header says the day was red. */}
             <span className={readout.change === null ? "" : direction === "neg" ? "neg" : "pos"}>
-              <em>C</em> {num(readout.bar.close)}
+              <em>C</em> {price(readout.bar.close)}
             </span>
             <span className={readout.volumeTone}>
-              <em>Vol</em> {compact(readout.bar.volume)}
+              <em>Vol</em> {feed ? feed.volume(readout.bar.volume) : compact(readout.bar.volume)}
               {/* Volume against its own twenty bar average. A raw figure means nothing
                   without knowing what is normal for the symbol, and this is the number
                   that turns it into information. */}
@@ -1045,6 +1066,21 @@ export default function PriceChart({
       {/* One row for every chart. Minutes sit beside days, weeks and months because they
           are the same choice to the person making it. */}
       <div className="chart-controls">
+        {feed && (
+          <div className="seg" role="group" aria-label="interval">
+            {feed.widths.map((id) => (
+              <button
+                key={id}
+                type="button"
+                className={`seg-btn ${dataInterval === id ? "active" : ""}`}
+                onClick={() => onIntervalChange(id)}
+              >
+                {id}
+              </button>
+            ))}
+          </div>
+        )}
+        {!feed && (
         <div className="seg" role="group" aria-label="interval">
           {TAPE_IDS.map((id) => (
             <button
@@ -1093,6 +1129,7 @@ export default function PriceChart({
             </button>
           ))}
         </div>
+        )}
 
         {inThePast && (
           <button
