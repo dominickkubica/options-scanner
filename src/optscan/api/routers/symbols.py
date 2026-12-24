@@ -11,6 +11,7 @@ from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query
+from pydantic import AwareDatetime
 
 from optscan.api.deps import (
     DAILY_INTERVAL,
@@ -20,6 +21,7 @@ from optscan.api.deps import (
     ScreenConfigDep,
     SettingsDep,
     SolvedSymbol,
+    older_bars,
     price_history,
     remembered,
     solved_symbol,
@@ -46,7 +48,7 @@ router = APIRouter(prefix="/symbols", tags=["symbols"])
 #: Bounds on the candle window. The lower bound is a chart, the upper is what a free
 #: vendor will actually serve without complaint.
 MIN_HISTORY_DAYS = 5
-MAX_HISTORY_DAYS = 1825
+MAX_HISTORY_DAYS = 6000
 
 
 def require_symbol(
@@ -149,6 +151,15 @@ def symbol_history(
             )
         ),
     ] = None,
+    before: Annotated[
+        AwareDatetime | None,
+        Query(
+            description=(
+                "Intraday only: the candles just before this instant, for a chart scrolled "
+                "past the ones it holds."
+            )
+        ),
+    ] = None,
 ) -> HistoryOut:
     """Candles for the underlying.
 
@@ -157,6 +168,10 @@ def symbol_history(
     and the candidates down with it.
     """
     normalized = symbol.strip().upper()
+    if before is not None and interval != DAILY_INTERVAL:
+        older, more, note = older_bars(settings, normalized, interval, before)
+        page = history_view(normalized, older, note, intraday=True)
+        return page.model_copy(update={"more": more})
     bars, note = price_history(
         normalized,
         days,

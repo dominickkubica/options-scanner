@@ -18,14 +18,16 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
+from optscan.api import deps
 from optscan.api.app import create_app
 from optscan.api.deps import clear_caches
 from optscan.api.routers.live import _tick_events
 from optscan.config import Settings
-from optscan.live.ticker import MAX_PENDING, TickHub, TickSubscription
+from optscan.live.ticker import LATE_SECONDS, MAX_PENDING, TickHub, TickSubscription
 from optscan.market_calendar import SessionState
 from optscan.models import LiveQuote
 from optscan.providers import tick_sources as tick_sources_module
+from optscan.providers.errors import ProviderUnavailable
 from optscan.providers.tick_sources import (
     AlpacaIexTicks,
     IndexPrices,
@@ -162,7 +164,31 @@ def test_an_older_trade_never_replaces_a_newer_one():
     hub.accept(Tick("QQQ", 101.0, at=10.5, source="iex"))
     hub.accept(Tick("QQQ", 100.0, at=9.0, source="yahoo"))
     hub.accept(Tick("QQQ", 102.0, at=11.0, source="yahoo"))
-    assert [tick.price for tick in sub.take(0)] == [101.0, 102.0]
+    # Sent for the candle it belongs to, and marked so that nothing takes it for the price.
+    assert [(tick.price, tick.late) for tick in sub.take(0)] == [
+        (101.0, False),
+        (100.0, True),
+        (102.0, False),
+    ]
+    hub.accept(Tick("QQQ", 100.0, at=10.0, source="yahoo"))
+    assert hub.subscribe(["QQQ"]).take(0)[0].price == 102.0
+
+
+def test_a_trade_too_late_for_any_candle_is_dropped():
+    hub = hub_of()
+    sub = hub.subscribe(["QQQ"])
+    hub.accept(Tick("QQQ", 101.0, at=100.0, source="iex"))
+    hub.accept(Tick("QQQ", 90.0, at=100.0 - LATE_SECONDS - 1, source="yahoo quote"))
+    assert [tick.price for tick in sub.take(0)] == [101.0]
+
+
+def test_the_tape_is_in_order_and_forgets_what_is_old():
+    hub = hub_of()
+    now = time.time()
+    for at, price in ((now - 5000, 1.0), (now - 9, 3.0), (now - 10, 2.0), (now - 1, 4.0)):
+        hub.accept(Tick("QQQ", price, at=at, source="iex"))
+    assert [price for _, price in hub.tape("QQQ")] == [2.0, 3.0, 4.0]
+    assert hub.tape("SPY") == []
 
 
 def test_a_browser_gets_only_its_own_symbols_and_the_last_known_price():
@@ -459,3 +485,76 @@ def test_an_older_trade_anchors_only_where_the_price_at_the_time_is_known():
         hub.estimate(Tick("IWM", 267.5, now, "okx"))
         assert len(tab.take(0)) == expected
         hub.stop()
+
+
+def test_the_tape_route_lays_live_trades_over_the_exchange_record(tmp_path, monkeypatch):
+    clear_caches()
+    now = time.time()
+    asked = []
+
+    def record(settings, symbol, since):
+        asked.append(symbol)
+        return [(now - 30, 10.0), (now - 20, 11.0)]
+
+    monkeypatch.setattr(deps, "get_recent_trades", record)
+    settings = alpaca_settings(tmp_path)
+    deps.tick_hub(settings).accept(Tick("QQQ", 12.0, at=now - 25, source="yahoo"))
+    client = TestClient(create_app(settings))
+    body = client.get("/api/live/tape?symbol=qqq").json()
+    assert [price for _, price in body["trades"]] == [10.0, 12.0, 11.0]
+    assert body["note"] is None
+    client.get("/api/live/tape?symbol=QQQ")
+    assert asked == ["QQQ"]
+    clear_caches()
+
+
+def test_the_tape_without_its_vendor_still_answers_and_says_so(tmp_path, monkeypatch):
+    clear_caches()
+
+    def refuse(settings, symbol, since):
+        raise ProviderUnavailable("down")
+
+    monkeypatch.setattr(deps, "get_recent_trades", refuse)
+    client = TestClient(create_app(alpaca_settings(tmp_path)))
+    body = client.get("/api/live/tape?symbol=QQQ").json()
+    assert body["trades"] == []
+    assert "could not be loaded" in body["note"]
+    clear_caches()
+
+
+def test_older_trades_come_from_the_record_alone_and_are_asked_for_once(tmp_path, monkeypatch):
+    clear_caches()
+    asked = []
+
+    def record(settings, symbol, before):
+        asked.append(symbol)
+        return [(1000.0, 10.0)], True
+
+    monkeypatch.setattr(deps, "get_trades_before", record)
+    client = TestClient(create_app(alpaca_settings(tmp_path)))
+    url = "/api/live/tape?symbol=QQQ&before=2026-09-04T14:00:00Z"
+    body = client.get(url).json()
+    assert body["trades"] == [[1000.0, 10.0]]
+    assert body["more"] is True
+    client.get(url)
+    assert asked == ["QQQ"]
+    clear_caches()
+
+
+def test_older_candles_can_be_asked_for_again_after_a_failure(tmp_path, monkeypatch):
+    clear_caches()
+    asked = []
+
+    def refuse(settings, symbol, interval, before):
+        asked.append(interval)
+        raise ProviderUnavailable("down")
+
+    monkeypatch.setattr(deps, "get_bars_before", refuse)
+    client = TestClient(create_app(alpaca_settings(tmp_path)))
+    url = "/api/symbols/QQQ/history?interval=1Min&before=2026-09-04T14:00:00Z"
+    for _ in range(2):
+        body = client.get(url).json()
+        assert body["more"] is True
+        assert "could not be loaded" in body["note"]
+    assert asked == ["1Min", "1Min"]
+    clear_caches()

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../api.js";
 import { ErrorBox, Note, Notes, Panel, useAsync } from "../components/common.jsx";
+import { dayLabel } from "../format.js";
 import { Marker, SignedLine } from "../components/chart/draw.jsx";
 import { Plot, PlotReadout } from "../components/chart/plot.jsx";
 
@@ -59,7 +60,7 @@ function SweepPanel() {
   return (
     <Panel
       title={`${data.strategies.toLocaleString()} strategies, checked on later years`}
-      right={<span className="muted">run {data.generated_at.slice(0, 10)}</span>}
+      right={<span className="muted">run {dayLabel(data.generated_at)}</span>}
     >
       <Notes items={data.notes} />
       <div className="table-wrap">

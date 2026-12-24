@@ -4,12 +4,17 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   easternDay,
+  foldTape,
   foldTicks,
   foldToday,
+  keepIdentity,
   mergeLive,
   mergeToday,
+  readVolume,
   tailStart,
 } from "../src/components/chart/liveBars.js";
+import { approach, glide } from "../src/components/chart/liveMotion.js";
+import { easternMinutes } from "../src/components/chart/easternTime.js";
 import { aggregate } from "../src/components/chart/aggregate.js";
 import { freshness, pickEstimate, withTick } from "../src/ticks.js";
 
@@ -158,4 +163,79 @@ test("an estimate shows only while the stock itself is quiet", () => {
   assert.equal(pickEstimate(guess, { at: 30 }, 500), null);
   assert.equal(pickEstimate({ ...guess, wait: 5 }, { at: 90 }, 101), 678.7);
   assert.equal(pickEstimate(guess, undefined, 101), null);
+});
+
+test("a tape candle takes trades in any order", () => {
+  const out = foldTape([], [trade(10.2, 5), trade(11.4, 7), trade(10.8, 9), trade(10.1, 4)], 1);
+  assert.deepEqual(out.map(({ time, open, high, low, close }) => [time, open, high, low, close]), [
+    [10, 4, 9, 4, 9],
+    [11, 5, 7, 5, 7],
+  ]);
+});
+
+test("a second that turns up late goes between its neighbours", () => {
+  const out = foldTape([], [trade(10, 5), trade(12, 7), trade(11, 6)], 1);
+  assert.deepEqual(out.map((bar) => bar.time), [10, 11, 12]);
+});
+
+test("a tape candle opens from the last price unless that is long gone", () => {
+  const out = foldTape([], [trade(10, 5), trade(11, 7), trade(200, 9)], 1);
+  assert.deepEqual(out.map((bar) => bar.open), [5, 5, 9]);
+});
+
+test("volume is what the day's total grew by, and never a gap's worth", () => {
+  const reading = (at, volume) => ({ at, price: 1, volume });
+  const first = readVolume(null, [reading(1, 1000), reading(2, 1040), { at: 2.5, price: 1 }]);
+  assert.deepEqual(first.batch.map((row) => row.traded), [undefined, 40, undefined]);
+  // Ten minutes hidden, then a total that shrank, then an ordinary one.
+  const later = readVolume(first.last, [reading(600, 90000), reading(601, 500), reading(602, 530)]);
+  assert.deepEqual(later.batch.map((row) => row.traded), [undefined, undefined, 30]);
+});
+
+test("a reload that changed nothing redraws nothing", () => {
+  const held = [bar(60, 10), bar(120, 11)];
+  assert.equal(keepIdentity(held, [bar(60, 10), bar(120, 11)]), held);
+  const grown = keepIdentity(held, [bar(60, 10), bar(120, 12), bar(180, 13)]);
+  assert.equal(grown[0], held[0]);
+  assert.equal(tailStart(held, grown), 1);
+});
+
+test("a gliding candle is always a valid one and ends exactly on the price", () => {
+  const from = { time: 1, open: 10, high: 10, low: 10, close: 10 };
+  const to = { time: 1, open: 10, high: 12, low: 9, close: 9.5 };
+  for (const t of [0, 0.2, 0.5, 0.9]) {
+    const at = glide(from, to, t);
+    assert.ok(at.high >= Math.max(at.open, at.close) && at.low <= Math.min(at.open, at.close));
+  }
+  assert.equal(glide(from, to, 1), to);
+});
+
+test("the axis closes on its range and stops there", () => {
+  const target = { minValue: 90, maxValue: 120 };
+  let held = { minValue: 100, maxValue: 110 };
+  let steps = 0;
+  while (held.maxValue !== 120 && steps < 100) {
+    held = approach(held, target, 16);
+    steps += 1;
+  }
+  assert.deepEqual(held, target);
+  assert.ok(steps > 5 && steps < 60);
+});
+
+test("New York minutes are right either side of daylight saving", () => {
+  const at = (iso) => easternMinutes(Date.parse(iso) / 1000);
+  assert.equal(at("2026-01-15T14:30:00Z"), 9 * 60 + 30);
+  assert.equal(at("2026-09-15T13:30:00Z"), 9 * 60 + 30);
+  assert.equal(at("2026-03-08T06:59:00Z"), 60 + 59);
+  assert.equal(at("2026-03-08T07:00:00Z"), 3 * 60);
+  assert.equal(at("2026-09-15T04:05:00Z"), 5);
+});
+
+test("a trade in the newest candle leaves the one the server ended on alone", () => {
+  const served = [bar(60, 10), bar(120, 11)];
+  const first = foldTicks([], [trade(130, 13), trade(185, 12)], 60);
+  const before = mergeLive(served, first);
+  const after = mergeLive(served, foldTicks(first, [trade(186, 14)], 60));
+  assert.equal(tailStart(before, after), -1);
+  assert.equal(tailStart(before, keepIdentity(before, after)), 2);
 });

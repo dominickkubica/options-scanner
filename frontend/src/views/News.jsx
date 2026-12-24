@@ -1,5 +1,6 @@
 import { api } from "../api.js";
 import { ErrorBox, Note, Panel, useAsync } from "../components/common.jsx";
+import { dayLabel } from "../format.js";
 
 // News for one symbol.
 //
@@ -22,7 +23,7 @@ function when(iso) {
   const minutes = Math.round((Date.now() - at.getTime()) / 60000);
   if (minutes < 60) return `${Math.max(minutes, 0)}m ago`;
   if (minutes < 60 * 24) return `${Math.round(minutes / 60)}h ago`;
-  return at.toLocaleDateString();
+  return dayLabel(iso);
 }
 
 function Story({ item }) {

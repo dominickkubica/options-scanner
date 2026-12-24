@@ -32,7 +32,7 @@ from collections import OrderedDict
 from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
-from datetime import UTC, date, datetime, time
+from datetime import UTC, date, datetime, time, timedelta
 from functools import lru_cache
 from pathlib import Path
 from time import monotonic, sleep
@@ -48,6 +48,7 @@ from optscan.jobs.load import latest_snapshot
 from optscan.jobs.scan import STALE_AFTER_HOURS, load_iv_history
 from optscan.jobs.snapshot import capture_symbol
 from optscan.live import LiveHub, TickHub
+from optscan.live.ticker import TAPE_SECONDS
 from optscan.logging import get_logger
 from optscan.market_calendar import SessionState, market_local_date, session_state
 from optscan.models import ChainSnapshot, LiveQuote, OptionChain, PriceBar, SymbolEvents
@@ -55,9 +56,12 @@ from optscan.providers import (
     MarketDataProvider,
     NoDataAvailable,
     ProviderError,
+    get_bars_before,
     get_intraday_providers,
     get_provider,
     get_quote_providers,
+    get_recent_trades,
+    get_trades_before,
 )
 from optscan.providers.tick_sources import tick_sources
 from optscan.screener.config import DEFAULT_CONFIG_FILENAME, ScreenConfig
@@ -235,6 +239,9 @@ _OI_EXPIRIES = _TimedCache(16)
 #: Finished answers that only change when something they were built from does.
 _ANSWERS = _TimedCache(128)
 
+#: Symbol to IEX's trades over the last hour.
+_TAPES = _TimedCache(16)
+
 #: One lock per symbol and capture, so concurrent requests for the same chain solve it
 #: once between them instead of once each.
 #:
@@ -309,6 +316,7 @@ def clear_live_caches() -> None:
     _OI_CHAINS.clear()
     _OI_EXPIRIES.clear()
     _ANSWERS.clear()
+    _TAPES.clear()
 
 
 def clear_caches() -> None:
@@ -326,6 +334,7 @@ def clear_caches() -> None:
     _OI_CHAINS.clear()
     _OI_EXPIRIES.clear()
     _ANSWERS.clear()
+    _TAPES.clear()
     with _SOLVE_LOCKS_GUARD:
         _SOLVE_LOCKS.clear()
     screen_config.cache_clear()
@@ -439,6 +448,75 @@ def tick_hub(settings: Settings) -> TickHub:
             hub = TickHub(lambda: tick_sources(settings), max_symbols=settings.tick_max_symbols)
             _TICKS["hub"] = hub
         return hub
+
+
+#: How long the fetched part of a symbol's tape is reused. The live feed covers what has
+#: traded since, so this only spares a second request for the same hour.
+TAPE_TTL_SECONDS = 60.0
+
+
+def recent_trades(settings: Settings, symbol: str) -> tuple[list[tuple[float, float]], str | None]:
+    """The last hour of trades: IEX's record of it, and all the live feeds have sent.
+
+    Both see IEX's trades. The same trade twice in a candle changes nothing.
+    """
+    heard = tick_hub(settings).tape(symbol)
+    if not settings.alpaca_credentials_set:
+        return heard, "Trades from before this page opened need Alpaca credentials."
+    now = datetime.now(UTC)
+    held = _TAPES.get(symbol, now.timestamp())
+    note = None
+    if not isinstance(held, list):
+        try:
+            held = get_recent_trades(settings, symbol, now - timedelta(seconds=TAPE_SECONDS))
+            _TAPES.put(symbol, held, expires_at=now.timestamp() + TAPE_TTL_SECONDS)
+        except (ProviderError, OSError) as error:
+            log.warning("recent trades unavailable", symbol=symbol, error=str(error))
+            held, note = [], "Earlier trades could not be loaded. Showing live ones only."
+    return sorted([*held, *heard]), note
+
+
+def older_trades(
+    settings: Settings, symbol: str, before: datetime
+) -> tuple[list[tuple[float, float]], bool, str | None]:
+    """Trades from before the ones a chart holds: (trades, more, note)."""
+    if not settings.alpaca_credentials_set:
+        return [], False, "Older trades need Alpaca credentials."
+    return _older(("trades", symbol, before), lambda: get_trades_before(settings, symbol, before))
+
+
+def older_bars(
+    settings: Settings, symbol: str, interval: str, before: datetime
+) -> tuple[list[PriceBar], bool, str | None]:
+    """Intraday candles from before the ones a chart holds: (bars, more, note)."""
+    refusal = _intraday_refusal(interval, settings)
+    if refusal is not None:
+        return [], False, refusal
+    return _older(
+        ("bars", symbol, interval, before),
+        lambda: get_bars_before(settings, symbol, interval, before),
+    )
+
+
+def _older[T](
+    key: tuple[object, ...], fetch: Callable[[], tuple[list[T], bool]]
+) -> tuple[list[T], bool, str | None]:
+    """One page of the past. `more` stays true when the vendor failed, so it can be retried."""
+    now = datetime.now(UTC).timestamp()
+    held = _HISTORY.get(key, now)
+    if isinstance(held, tuple):
+        return held
+    try:
+        rows, more = fetch()
+    except NoDataAvailable:
+        return [], False, None
+    except (ProviderError, OSError) as error:
+        log.warning("older history unavailable", key=str(key[:2]), error=str(error))
+        return [], True, "Older candles could not be loaded. Scroll again to retry."
+    result = (rows, more, None)
+    # The past does not change. The time limit is only so the cache lets go of it.
+    _HISTORY.put(key, result, expires_at=now + HISTORY_TTL_SECONDS)
+    return result
 
 
 def reset_tick_hub() -> None:

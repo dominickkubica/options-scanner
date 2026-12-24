@@ -26,14 +26,15 @@ import json
 import queue
 import time
 from collections.abc import AsyncIterator
-from datetime import date
+from datetime import UTC, date, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Request, status
 from fastapi.responses import StreamingResponse
+from pydantic import AwareDatetime
 
-from optscan.api.deps import SettingsDep, live_hub, tick_hub
-from optscan.api.schemas import LiveStatusOut
+from optscan.api.deps import SettingsDep, live_hub, older_trades, recent_trades, tick_hub
+from optscan.api.schemas import LiveStatusOut, TapeOut
 from optscan.live import Subscription, TickHub, TickSubscription
 from optscan.live.ticker import ESTIMATE, estimate_wait
 from optscan.logging import get_logger
@@ -50,9 +51,9 @@ HEARTBEAT_SECONDS = 15.0
 #: client is still connected. Not a heartbeat: nothing is written on these.
 DISCONNECT_CHECK_SECONDS = 1.0
 
-#: Least time between two frames of trades. Four redraws a second reads as live, and a
-#: busy symbol prints far more often than that.
-TICK_FRAME_SECONDS = 0.1
+#: Least time between two frames of trades. The page glides between prices, so frames this
+#: close read as continuous, and a busy symbol prints more often than that.
+TICK_FRAME_SECONDS = 0.05
 
 #: How often the trade stream says it is alive. The page reopens a stream that misses a few,
 #: which it can only do if silence is never normal.
@@ -182,6 +183,30 @@ def live_ticks(
     )
 
 
+@router.get("/live/tape", response_model=TapeOut)
+def live_tape(
+    settings: SettingsDep,
+    symbol: SymbolQuery,
+    before: Annotated[
+        AwareDatetime | None, Query(description="Trades from before this instant instead.")
+    ] = None,
+) -> TapeOut:
+    """The last hour of trades in one symbol, for candles shorter than a minute.
+
+    No vendor here serves a bar under a minute, so the page builds them. IEX's own trades
+    fill in from before anybody was watching, and everything the live feeds sent since is
+    laid with them. One exchange and a sampled feed: real prices, not every trade.
+    """
+    ticker = symbol.strip().upper()
+    if before is not None:
+        older, more, note = older_trades(settings, ticker, before)
+        return TapeOut(
+            symbol=ticker, trades=older, note=note, more=more, fetched_at=datetime.now(UTC)
+        )
+    trades, note = recent_trades(settings, ticker)
+    return TapeOut(symbol=ticker, trades=trades, note=note, fetched_at=datetime.now(UTC))
+
+
 async def _tick_events(
     request: Request, hub: TickHub, subscription: TickSubscription
 ) -> AsyncIterator[str]:
@@ -193,7 +218,7 @@ async def _tick_events(
             ticks = await asyncio.to_thread(subscription.take, DISCONNECT_CHECK_SECONDS)
             if ticks:
                 rows = [
-                    [t.symbol, t.price, t.at, t.day_volume, t.source]
+                    [t.symbol, t.price, t.at, t.day_volume, t.source, *([1] if t.late else [])]
                     for t in ticks
                     if not t.source.startswith(ESTIMATE)
                 ]

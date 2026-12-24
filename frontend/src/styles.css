@@ -15,12 +15,17 @@
   /* Deliberately faint. The old value drew a visible rule around everything; at this
      contrast a border reads as an edge only where one is needed and disappears where
      spacing is already doing the work. */
-  --line: #1c2434;
-  --line-strong: #28334a;
+  --line: #202a3d;
+  --line-strong: #2c3851;
+  /* A card inside a panel: a step up, with a hairline so its edge is never in doubt. */
+  --card: #1a2336;
+  --card-hover: #202b42;
+  --card-line: rgba(255, 255, 255, 0.055);
 
   --text: #e6ebf2;
-  --muted: #8b95a7;
-  --dim: #6a7386;
+  /* Both readable at caption size on a panel: 7 to 1 and 5 to 1. */
+  --muted: #a3adc0;
+  --dim: #8792a8;
   --accent: #3b7ded;
   --good: #1fd9a0;
   --bad: #ff3b69;
@@ -76,7 +81,7 @@
 
   /* One type scale, and only these. Captions and column heads, body and controls,
      card titles, section titles, then the three sizes a headline figure comes in. */
-  --t-caption: 11.5px;
+  --t-caption: 12px;
   --t-small: 13px;
   --t-body: 14px;
   --t-title: 17px;
@@ -318,6 +323,10 @@ button {
   margin-bottom: 20px;
 }
 
+.panel > :last-child {
+  margin-bottom: 0;
+}
+
 .panel h2 {
   margin: 0 0 16px;
   font-size: var(--t-title);
@@ -326,10 +335,28 @@ button {
   color: var(--text);
 }
 
+/* The space under a title belongs to the row it is in, or a control beside it sits high. */
+.panel-head h2 {
+  margin: 0;
+}
+
+.panel-head > :not(h2) {
+  text-align: right;
+}
+
+.table-wrap + .btn {
+  margin-top: 14px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+}
+
 .grid-2 {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 14px;
+  gap: 0 20px;
 }
 
 /* Provenance and notes -------------------------------------------------- */
@@ -370,7 +397,8 @@ button {
   align-items: center;
   gap: 8px;
   font-family: var(--numeric);
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--dim);
   /* Filled rather than outlined: one less border, and it still reads as chrome. */
   background: var(--panel);
@@ -397,6 +425,16 @@ button {
   color: var(--good);
 }
 
+/* The market's own state, for when nothing here is streaming to have one. */
+.connection.market-open .dot {
+  background: var(--good);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 20%, transparent);
+}
+
+.connection.market-open .session {
+  color: var(--text);
+}
+
 .connection.bad .dot {
   background: var(--warn);
 }
@@ -407,6 +445,9 @@ button {
 
 .connection .session {
   color: var(--dim);
+}
+
+.connection .label + .session {
   border-left: 1px solid var(--line);
   padding-left: 8px;
 }
@@ -430,12 +471,48 @@ button {
 }
 
 .note {
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--warn) 9%, transparent);
-  padding: 11px 14px;
-  margin: 10px 0;
+  position: relative;
+  border: 1px solid var(--card-line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.022);
+  padding: 12px 16px 12px 40px;
+  margin: 14px 0;
   color: var(--muted);
   font-size: var(--t-small);
+  line-height: 1.55;
+}
+
+/* An i in a ring. The mark says aside, so the box does not have to be a coloured block. */
+.note::before {
+  content: "i";
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--warn);
+  color: var(--warn);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 15px;
+  text-align: center;
+}
+
+.note strong {
+  color: var(--text);
+}
+
+.note ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note li + li {
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px solid var(--card-line);
 }
 
 .error {
@@ -543,12 +620,17 @@ td {
   padding: 10px 12px;
   /* Barely there. Row separation comes mostly from the extra padding and the hover
      state; the rule is a hint for long rows, not a grid. */
-  border-bottom: 1px solid rgba(28, 36, 52, 0.6);
+  border-bottom: 1px solid var(--card-line);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 tbody tr:hover {
   background: rgba(33, 43, 66, 0.55);
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
 }
 
 tr.expandable {
@@ -649,7 +731,7 @@ input:focus {
 /* Nineteen columns have to share the panel, so this one table keeps tight cells. */
 .chain-table th,
 .chain-table td {
-  padding: 6px 7px;
+  padding: 6px 5px;
   font-size: 12px;
 }
 
@@ -696,8 +778,22 @@ input:focus {
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 18px 22px;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.stat {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-radius: 12px;
+  padding: 13px 15px 14px;
+  min-width: 0;
+}
+
+.stat .provenance {
+  margin-top: 4px;
+  line-height: 1.45;
 }
 
 .stat .label {
@@ -707,9 +803,29 @@ input:focus {
 }
 
 .stat .value {
-  font-size: 20px;
+  font-family: var(--numeric);
+  font-size: 19px;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat .value.words {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 26px;
+}
+
+.stat .value.words::first-letter {
+  text-transform: uppercase;
+}
+
+.stat .value.none {
+  color: var(--dim);
+  font-weight: 600;
 }
 
 svg text {
@@ -721,9 +837,10 @@ svg text {
 
 .chart-note {
   color: var(--dim);
-  font-size: 12px;
-  line-height: 1.55;
-  margin-top: 10px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  margin-top: 12px;
+  max-width: 110ch;
 }
 
 /* Price chart ------------------------------------------------------------ */
@@ -849,7 +966,7 @@ svg text {
 }
 
 .seg-btn {
-  padding: 6px 12px;
+  padding: 6px 10px;
   border-radius: 8px;
   font-size: 12px;
   font-weight: 600;
@@ -879,10 +996,20 @@ svg text {
   background: var(--line-strong);
 }
 
-.session-name {
+/* Only when it takes long enough to notice. */
+.chart-loading-past {
+  position: absolute;
+  z-index: 3;
+  left: 10px;
+  bottom: 38px;
+  padding: 5px 11px;
+  border-radius: var(--r-pill);
+  background: var(--panel-2);
   color: var(--muted);
-  font-size: var(--t-small);
-  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+  animation: fade-in 200ms ease 350ms backwards;
 }
 
 .chart-tools {
@@ -1117,7 +1244,7 @@ svg text {
     var(--panel-2);
   border: 1px solid var(--line-strong);
   border-radius: var(--r-lg);
-  padding: 24px 26px;
+  padding: 24px 26px 26px;
 }
 
 .hero-head {
@@ -1136,6 +1263,8 @@ svg text {
 
 .hero-strategy {
   color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
   margin-top: 2px;
 }
 
@@ -1146,16 +1275,59 @@ svg text {
   gap: 6px;
 }
 
-.hero-legs {
-  font-size: var(--t-title);
-  font-weight: 600;
-  margin-top: 14px;
+.legs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* A leg as an order: the side first, tinted, because selling and buying the same strike
+   are opposite trades and a minus sign is easy to miss. */
+.leg {
+  padding: 4px 10px;
+  border-radius: 7px;
+  background: rgba(10, 16, 32, 0.5);
+  box-shadow: inset 0 0 0 1px var(--card-line);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.leg em {
+  font-style: normal;
+  text-transform: capitalize;
+  color: var(--good);
+}
+
+.leg.sell em {
+  color: var(--warn);
+}
+
+.hero-card .legs {
+  margin-top: 16px;
+}
+
+.hero-card .leg {
+  padding: 6px 13px;
+  font-size: 15px;
+}
+
+/* What it scored on beside what that means, instead of one column down the left. */
+.hero-why {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 24px 36px;
+  align-items: center;
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--card-line);
 }
 
 .hero-sub {
-  color: var(--dim);
-  font-size: 12px;
-  margin-top: 2px;
+  color: var(--muted);
+  font-size: var(--t-small);
+  margin-top: 10px;
 }
 
 .lead-cell {
@@ -1170,9 +1342,11 @@ svg text {
 }
 
 .odds-line {
-  margin: 18px 0 0;
-  max-width: 68ch;
+  margin: 0;
+  max-width: 60ch;
   color: var(--muted);
+  font-size: 15px;
+  line-height: 1.65;
 }
 
 .odds-line strong {
@@ -1181,17 +1355,16 @@ svg text {
 
 .score-parts {
   display: grid;
-  gap: 7px;
-  margin-top: 16px;
-  max-width: 520px;
+  gap: 11px;
 }
 
 .score-part {
   display: grid;
-  grid-template-columns: minmax(120px, 170px) 1fr auto;
+  grid-template-columns: minmax(130px, 170px) 1fr auto;
   align-items: center;
-  gap: 12px;
-  font-size: 12px;
+  gap: 14px;
+  font-size: var(--t-small);
+  font-weight: 500;
 }
 
 .score-part-name,
@@ -1204,7 +1377,7 @@ svg text {
 }
 
 .score-part-track {
-  height: 5px;
+  height: 6px;
   border-radius: 3px;
   background: rgba(127, 140, 170, 0.18);
   overflow: hidden;
@@ -1229,8 +1402,8 @@ svg text {
 
 .metric-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
-  gap: 16px 12px;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 10px;
   margin-top: 20px;
 }
 
@@ -1239,11 +1412,23 @@ svg text {
   flex-direction: column;
 }
 
+/* Figures over their names everywhere but here, where each is a tile of its own. */
+.metric-row .metric {
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  background: rgba(10, 16, 32, 0.38);
+  border: 1px solid var(--card-line);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
 .metric-value {
   font-size: 18px;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
   color: var(--text);
+  font-variant-numeric: tabular-nums;
 }
 
 .metric-label {
@@ -1255,24 +1440,28 @@ svg text {
 
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 14px;
 }
 
 .play-card {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
   width: 100%;
   text-align: left;
-  background: var(--panel-2);
-  border: 1px solid transparent;
+  background: var(--card);
+  border: 1px solid var(--card-line);
   border-radius: var(--r);
-  padding: 16px 18px;
+  padding: 17px 18px 15px;
   transition:
+    background 160ms ease,
     border-color 160ms ease,
     transform 220ms var(--ease);
 }
 
 .play-card:hover {
+  background: var(--card-hover);
   border-color: var(--accent);
   transform: translateY(-2px);
 }
@@ -1286,6 +1475,7 @@ svg text {
 }
 
 .play-card.blocked:hover {
+  background: transparent;
   border-color: var(--line-strong);
   transform: none;
 }
@@ -1311,47 +1501,43 @@ svg text {
   font-size: var(--t-small);
 }
 
-.play-legs {
-  font-size: var(--t-small);
-  font-weight: 600;
-  margin: 10px 0 12px;
-  color: var(--text);
-}
-
 .play-metrics {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 13px;
+  white-space: nowrap;
+  border-top: 1px solid var(--card-line);
 }
 
 .play-metrics .metric-value {
-  font-size: var(--t-body);
+  font-size: 15px;
 }
 
 .play-foot {
   color: var(--dim);
-  font-size: 11px;
-  margin-top: 8px;
+  font-size: 12px;
+  margin-top: auto;
 }
 
 .blocker-line {
   color: var(--warn);
-  font-size: 12px;
+  font-size: var(--t-small);
+  font-weight: 600;
 }
 
 .countdown {
   color: var(--muted);
   font-size: 12px;
-  margin-top: 2px;
+  margin-top: -8px;
 }
 
 .caveat {
   color: var(--dim);
-  font-size: 12px;
-  line-height: 1.55;
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  line-height: 1.6;
+  margin-top: 16px;
+  max-width: 110ch;
 }
 
 /* Journal ---------------------------------------------------------------- */
@@ -1378,13 +1564,14 @@ svg text {
 }
 
 .tile {
-  background: var(--panel-2);
-  border: none;
+  background: var(--card);
+  border: 1px solid var(--card-line);
   border-radius: var(--r);
   padding: 15px 17px;
 }
 
 .tile-value {
+  font-variant-numeric: tabular-nums;
   font-size: var(--t-stat);
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -1394,9 +1581,9 @@ svg text {
 
 .tile-sub {
   color: var(--muted);
-  font-size: 12px;
-  margin-top: 3px;
-  line-height: 1.45;
+  font-size: 12.5px;
+  margin-top: 4px;
+  line-height: 1.5;
 }
 
 /* Equity curve. One series, so no legend: the panel title names it. */
@@ -1719,15 +1906,15 @@ tr.under-sampled td {
 
 .pinned-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(204px, 1fr));
+  gap: 14px;
 }
 
 .pinned-card {
-  background: var(--panel-2);
-  border: 1px solid transparent;
+  background: var(--card);
+  border: 1px solid var(--card-line);
   border-radius: var(--r);
-  padding: 15px 16px;
+  padding: 16px 17px 13px;
   text-align: left;
   color: var(--text);
   cursor: pointer;
@@ -1735,11 +1922,13 @@ tr.under-sampled td {
   flex-direction: column;
   gap: 4px;
   transition:
+    background 160ms ease,
     border-color 160ms ease,
     transform 220ms var(--ease);
 }
 
 .pinned-card:hover {
+  background: var(--card-hover);
   border-color: var(--accent);
   transform: translateY(-2px);
 }
@@ -1762,20 +1951,64 @@ tr.under-sampled td {
 .pinned-ticker {
   font-weight: 700;
   font-size: 15px;
+  letter-spacing: 0.01em;
 }
 
 .pinned-price {
+  font-variant-numeric: tabular-nums;
   font-size: var(--t-stat);
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.25;
 }
 
-.pinned-tags {
+.trend-caption {
   display: flex;
-  gap: 5px;
-  flex-wrap: wrap;
-  margin-top: 4px;
+  justify-content: space-between;
+  margin-top: 8px;
+  color: var(--dim);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.trend-caption .up {
+  color: var(--good);
+}
+
+.trend-caption .down {
+  color: var(--bad);
+}
+
+.pinned-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--card-line);
+  color: var(--dim);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.pinned-foot .warn {
+  color: var(--warn);
+}
+
+.live-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.live-dot::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--good);
 }
 
 .tag {
@@ -1797,27 +2030,30 @@ tr.under-sampled td {
 
 .group-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
 }
 
 .group-tile {
-  background: var(--panel-2);
-  border: 1px solid transparent;
+  background: var(--card);
+  border: 1px solid var(--card-line);
   border-radius: var(--r);
-  padding: 15px 16px;
+  padding: 15px 17px;
   color: var(--text);
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   text-align: left;
   transition:
+    background 160ms ease,
     border-color 160ms ease,
     transform 220ms var(--ease);
 }
 
 .group-tile:hover {
+  background: var(--card-hover);
   border-color: var(--accent);
   transform: translateY(-2px);
 }
@@ -1832,6 +2068,13 @@ tr.under-sampled td {
   font-size: var(--t-stat);
   font-weight: 800;
   letter-spacing: -0.02em;
+}
+
+.group-count small {
+  color: var(--dim);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 .browse-table {
@@ -1896,8 +2139,9 @@ tr.under-sampled td {
 .panel-head {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 16px;
 }
 
 /* Clicking a daily candle offers to open that session. Rendered inline above the
@@ -2112,6 +2356,7 @@ tr.under-sampled td {
  * beside a 2 says only that one is rarer, which is what was actually measured. */
 .sev {
   display: inline-block;
+  flex: none;
   min-width: 20px;
   padding: 1px 6px;
   border-radius: 4px;
@@ -2126,6 +2371,12 @@ tr.under-sampled td {
   color: var(--bad);
   border-color: color-mix(in srgb, var(--bad) 45%, transparent);
   background: color-mix(in srgb, var(--bad) 12%, transparent);
+}
+
+.sev-good {
+  color: var(--good);
+  border-color: color-mix(in srgb, var(--good) 45%, transparent);
+  background: color-mix(in srgb, var(--good) 12%, transparent);
 }
 
 .sev-mid {
@@ -2263,12 +2514,11 @@ tr.under-sampled td {
  * a list of tickers reads as a recommendation whatever the caption says, and the only
  * thing that stops it is the evidence being on the same screen. */
 .idea-strategy {
-  padding: 12px 0;
-  border-top: 1px solid var(--line);
-}
-
-.idea-strategy:first-of-type {
-  border-top: none;
+  padding: 17px 18px;
+  margin-top: 12px;
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-radius: var(--r);
 }
 
 /* Retired strategies stay visible and recede. Hiding them would leave the panel looking
@@ -2282,29 +2532,37 @@ tr.under-sampled td {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 4px;
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+.idea-strategy-head .link-btn {
+  margin-left: auto;
+  font-size: var(--t-small);
 }
 
 .idea-rationale {
   color: var(--muted);
-  font-size: 12px;
-  line-height: 1.5;
-  max-width: 76ch;
+  font-size: var(--t-small);
+  line-height: 1.55;
+  max-width: 110ch;
 }
 
 .idea-evidence {
   display: flex;
   flex-wrap: wrap;
-  gap: 18px;
-  margin: 8px 0 4px;
+  gap: 8px 26px;
+  margin: 12px 0 0;
   font-family: var(--numeric);
-  font-size: 12px;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .idea-evidence em {
   color: var(--dim);
+  font-size: 12px;
   font-style: normal;
-  margin-right: 5px;
+  margin-right: 6px;
 }
 
 .idea-caveats {
@@ -2324,8 +2582,8 @@ tr.under-sampled td {
 .inline-control {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 11px;
+  gap: 8px;
+  font-size: var(--t-small);
   color: var(--muted);
 }
 
@@ -2350,6 +2608,8 @@ tr.under-sampled td {
 .session-band {
   position: absolute;
   top: 0;
+  left: 0;
+  will-change: transform;
   bottom: 0;
 }
 
@@ -2617,7 +2877,19 @@ tr.under-sampled td {
 
 /* Prose inside a table cell, where every cell is otherwise kept on one line. */
 .spread-plan {
+  padding: 6px 0 4px;
   white-space: normal;
+}
+
+.spread-plan .legs {
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.spread-expiry {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: var(--t-small);
 }
 
 .estimate {
@@ -2748,9 +3020,9 @@ tr.under-sampled td {
 
 .story {
   display: flex;
-  gap: 12px;
-  padding: 12px 0;
-  border-top: 1px solid var(--line);
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--card-line);
 }
 
 .story:first-child {
@@ -2777,7 +3049,8 @@ tr.under-sampled td {
 
 .story-headline {
   color: var(--text);
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 600;
   line-height: 1.4;
   text-decoration: none;
 }
@@ -2789,9 +3062,9 @@ tr.under-sampled td {
 .story-summary {
   margin: 5px 0 0;
   color: var(--muted);
-  font-size: 12px;
-  line-height: 1.5;
-  max-width: 86ch;
+  font-size: var(--t-small);
+  line-height: 1.55;
+  max-width: 96ch;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -2801,9 +3074,9 @@ tr.under-sampled td {
 .story-meta {
   display: flex;
   gap: 12px;
-  margin-top: 6px;
+  margin-top: 7px;
   font-family: var(--numeric);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--dim);
 }
 
@@ -2815,11 +3088,12 @@ tr.under-sampled td {
 }
 
 .info-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: baseline;
-  gap: 12px;
-  padding: 7px 0;
-  border-top: 1px solid rgba(28, 36, 52, 0.6);
+  gap: 0 16px;
+  padding: 11px 0;
+  border-top: 1px solid var(--card-line);
 }
 
 .info-row:first-child {
@@ -2828,14 +3102,20 @@ tr.under-sampled td {
 
 .info-label {
   color: var(--muted);
-  font-size: 12px;
-  min-width: 130px;
+  font-size: var(--t-small);
 }
 
 .info-value {
   font-family: var(--numeric);
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--text);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.info-value::first-letter {
+  text-transform: uppercase;
 }
 
 .info-value.muted {
@@ -2843,8 +3123,10 @@ tr.under-sampled td {
 }
 
 .info-hint {
+  grid-column: 1 / -1;
   color: var(--dim);
-  font-size: 11px;
+  font-size: 12px;
+  text-align: right;
 }
 
 /* The pinned list's freshness label. Small and quiet: it is a caveat on numbers that
@@ -2958,6 +3240,11 @@ tr.under-sampled td {
   padding: 9px 7px;
   font-size: 12px;
   white-space: nowrap;
+}
+
+.trade-table td.legs-cell {
+  max-width: 210px;
+  white-space: normal;
 }
 
 .trade-table td.mono {
@@ -3226,6 +3513,14 @@ button.chip {
 
 /* Labels are written lower case in the views; the first letter is raised here so every
    one of them reads the same way without editing each string. */
+.tile-sub::first-letter,
+.metric-value::first-letter,
+th::first-letter,
+td.left::first-letter,
+.sev::first-letter,
+.provenance::first-letter,
+.panel-head > .muted::first-letter,
+.eyebrow::first-letter,
 .metric-label::first-letter,
 .stat .label::first-letter,
 .plot-stat em::first-letter,
@@ -3467,6 +3762,34 @@ button.chip {
 @keyframes breathe {
   50% {
     opacity: 0.45;
+  }
+}
+
+@media (max-width: 860px) {
+  .hero-why {
+    grid-template-columns: 1fr;
+  }
+
+  .stats {
+    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  }
+
+  /* Thirteen candle sizes do not fit across a phone, so the row slides under a thumb. */
+  .chart-controls > .seg {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .chart-controls .seg-btn {
+    flex: none;
+  }
+
+  /* Read down the screen, while the table row above it scrolls sideways. */
+  .spread-plan {
+    position: sticky;
+    left: 12px;
+    width: calc(100vw - 76px);
   }
 }
 

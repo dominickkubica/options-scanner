@@ -1,14 +1,28 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { CrosshairMode, LineStyle, createChart } from "lightweight-charts";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CrosshairMode, LineStyle, createChartEx } from "lightweight-charts";
 import { aggregate } from "./aggregate.js";
 import { BandFill } from "./fills.js";
 import { DEFAULT_ENABLED, INDICATORS_BY_ID } from "./indicators.js";
 import IndicatorMenu from "./IndicatorMenu.jsx";
 import IndicatorPane, { AXIS_MIN_WIDTH } from "./IndicatorPane.jsx";
+import SessionBands from "./SessionBands.jsx";
 import ColourPicker from "./ColourPicker.jsx";
 import LiveBadge from "./LiveBadge.jsx";
-import { easternDay, tailStart } from "./liveBars.js";
-import { useLiveBars } from "./useLiveBars.js";
+import {
+  HOUR_INTERVAL,
+  TAPE_INTERVALS,
+  easternDay,
+  groupHours,
+  keepIdentity,
+  servedInterval,
+  tailStart,
+} from "./liveBars.js";
+import { EasternScale } from "./easternScale.js";
+import { LiveMotion } from "./liveMotion.js";
+import { easternDayName, easternDayNumber, easternMinutes } from "./easternTime.js";
+import { useLiveBars, useTapeBars } from "./useLiveBars.js";
+import { barsBefore, useOlderBars } from "./useOlderBars.js";
+import { api } from "../../api.js";
 import { useEstimate } from "../../ticks.js";
 import {
   loadColours,
@@ -22,7 +36,7 @@ import {
   readChartTheme,
   withAlpha,
 } from "./theme.js";
-import { compact, num, pct } from "../../format.js";
+import { compact, dayLabel, num, pct } from "../../format.js";
 
 // The price chart.
 //
@@ -44,48 +58,28 @@ import { compact, num, pct } from "../../format.js";
 // than fetched, and indicators come from the registry in `indicators.js`. This file
 // knows how to draw a series; it does not know what a moving average is.
 
-//: Displayed bars past which candles stop being candles, on daily and above.
-//:
-//: At two years of daily bars a candle is about one pixel wide and the chart is a
-//: smear with no readable body or wick. Past this count the area series is drawn
-//: instead, whatever the toggle says, and the chart states why. Chosen on total
-//: displayed bars rather than the visible range on purpose: reacting to zoom would
-//: flip the rendering mid gesture, which is worse than a stable rule the reader can
-//: predict and step around by picking a coarser interval.
-//:
-//: **It does not apply intraday.** One session at one minute is 390 bars of regular
-//: trading and more with extended hours, so this rule turned every minute chart into a
-//: line, which is the opposite of why somebody drills into a day. The escape it offers
-//: is also missing there: the fix on a daily chart is a coarser interval or a shorter
-//: window, and in session mode neither control exists. Intraday keeps its candles and
-//: opens on a readable slice of them instead. See INTRADAY_VISIBLE_BARS.
-const CANDLE_LIMIT = 400;
+//: Candles a chart opens showing, whatever their width. Wide enough that each has a readable
+//: body. The rest is a scroll or a zoom away.
+const OPENING_BARS = 130;
 
-//: Bars an intraday chart opens showing, scrolled to the most recent. Wide enough that
-//: a two minute candle has a readable body, and the rest of the session is one scroll
-//: away rather than compressed into the same width.
-const INTRADAY_VISIBLE_BARS = 130;
+//: A day with fewer candles than this opens with the days before it beside it.
+const FULL_DAY_BARS = 60;
 
-//: Pixels a band needs before its label is drawn. Below this the text is wider than the
-//: band and would spill into the neighbouring phase, which is worse than no label.
-const MIN_LABEL_WIDTH = 26;
+//: Candles kept loaded off the left of the view, so scrolling back does not reach an edge.
+const HEADROOM_BARS = 200;
+
+//: Candles one chart will hold. Months of minutes, or everything there is of wider ones.
+const MOST_BARS = 60_000;
+
+//: Empty bars right of the newest candle on a chart that is still trading, so the one being
+//: watched is not cut in half by the axis.
+const LIVE_MARGIN_BARS = 5;
 
 //: Where volume stops being ordinary, as a multiple of its own twenty bar average.
 //: Two is a real surge and half is a session nobody turned up to; between them the
 //: figure is just today's volume and colouring it would be decoration.
 const HEAVY_VOLUME = 2;
 const LIGHT_VOLUME = 0.5;
-
-//: Leading sessions fetched beyond the visible window so the long indicators can fill
-//: their windows. Sized to the longest period in the registry, which is the 200 day
-//: moving average.
-//:
-//: Without this a six month chart reported "MA200 needs 200 bars, have 126" and simply
-//: refused, which confuses what is being *drawn* with what is being *looked at*: the
-//: average needs 200 sessions of history behind the first plotted point, not 200 points
-//: on the screen. The warmup is loaded, used, and left off to the left of the opening
-//: view.
-export const INDICATOR_WARMUP = 200;
 
 //: The four phases of a US equity trading day, as minutes from midnight Eastern.
 //:
@@ -106,15 +100,7 @@ const PHASES = [
   { key: "AH", label: "AH", title: "After hours", from: 16 * 60, to: 20 * 60 },
 ];
 
-//: Eastern wall-clock minutes for an epoch second, via the runtime's own tz database so
-//: this stays right across daylight saving without a table to maintain. Verified at
-//: 09:30 in both January and September.
-const EASTERN = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/New_York",
-  hour: "2-digit",
-  minute: "2-digit",
-  hour12: false,
-});
+const pad = (value) => String(value).padStart(2, "0");
 
 /**
  * Intraday axis labels in Eastern market time, 24 hour.
@@ -125,25 +111,52 @@ const EASTERN = new Intl.DateTimeFormat("en-US", {
  * usual workaround and it corrupts every range and coordinate calculation downstream,
  * including the session bands, which read the same times.
  */
-function easternClock(time) {
-  if (typeof time !== "number") return "";
-  return EASTERN.format(new Date(time * 1000));
+function easternClock(time, seconds = false) {
+  const minutes = easternMinutes(time);
+  const clock = `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
+  return seconds ? `${clock}:${pad(Math.floor(time % 60))}` : clock;
 }
 
-function easternMinutes(epochSeconds) {
-  const parts = EASTERN.formatToParts(new Date(epochSeconds * 1000));
-  const hour = Number(parts.find((p) => p.type === "hour")?.value);
-  const minute = Number(parts.find((p) => p.type === "minute")?.value);
-  if (Number.isNaN(hour) || Number.isNaN(minute)) return null;
-  // Midnight formats as 24 under hour12:false in some engines.
-  return (hour % 24) * 60 + minute;
+//: The library's names for a mark that stands for a day or something longer.
+const LONGEST_DAY_MARK = 2;
+
+/** An axis label. Null leaves a daily chart to the library, which has its dates right. */
+function axisLabel(time, mark) {
+  if (typeof time !== "number") return null;
+  return mark <= LONGEST_DAY_MARK ? easternDayName(time) : easternClock(time, time % 60 !== 0);
+}
+
+/** The label under the crosshair, which always says which day. */
+function crosshairLabel(time) {
+  if (typeof time !== "number") return dayLabel(timeKey(time));
+  return `${easternDayName(time, true)}  ${easternClock(time, time % 60 !== 0)}`;
+}
+
+const dayNumber = (iso) => Date.parse(iso) / 86_400_000;
+
+/**
+ * What the regular session a bar is in opened at, or null when that open is not loaded.
+ * A bar's own day, so a candle three days back is not measured from this morning.
+ */
+function openOf(rows, time) {
+  const day = easternDayNumber(time);
+  let index = rows.length - 1;
+  while (index >= 0 && rows[index].time > time) index -= 1;
+  let open = null;
+  for (; index >= 0; index -= 1) {
+    const row = rows[index];
+    if (easternDayNumber(row.time) !== day) return open;
+    const phase = sessionPhase(row.time).key;
+    if (phase === "MH") open = row.open;
+    else if (phase !== "AH") return open;
+  }
+  return null;
 }
 
 /** Which phase a bar falls in, or null for a daily bar whose time is a date string. */
 export function sessionPhase(time) {
   if (typeof time !== "number") return null;
   const minutes = easternMinutes(time);
-  if (minutes === null) return null;
   const phase = PHASES.find((p) => minutes >= p.from && minutes < p.to);
   // "ON2" is the small hours half of overnight. It is a separate row because the phase
   // wraps midnight, and the reader should not see two different labels for one night.
@@ -151,10 +164,10 @@ export function sessionPhase(time) {
 }
 
 /** Contiguous runs of one phase, as {phase, from, to} in bar time. */
-export function sessionRuns(bars) {
+export function sessionRuns(bars, into = 0) {
   const runs = [];
   for (const bar of bars) {
-    const phase = sessionPhase(bar.time);
+    const phase = sessionPhase(bar.time + into);
     if (!phase) continue;
     const last = runs[runs.length - 1];
     if (last && last.key === phase.key) {
@@ -166,6 +179,9 @@ export function sessionRuns(bars) {
   return runs;
 }
 
+//: The hour the market opens in starts before it does. Read by its middle, it is market hours.
+const hourRuns = (bars) => sessionRuns(bars, 1800);
+
 const CHART_HEIGHT = 460;
 
 //: How solid the volume bars are. They are context for the candles, not a second chart.
@@ -173,49 +189,6 @@ const VOLUME_ALPHA = 0.2;
 
 //: How solid the fill between two bands is. Three can overlap and still show candles.
 const BAND_ALPHA = 0.07;
-
-//: Trading days in a calendar year, used to turn a window label into a bar count.
-//:
-//: The history endpoint's `days` parameter returns that many **bars**, not that many
-//: calendar days: asking for 730 comes back with 730 sessions running from 2023-10-09,
-//: which is nearly three years rather than two. Measured against the running API
-//: rather than assumed. Labelling that button "2Y" would overstate the window by about
-//: forty five percent, so every window below is sized in sessions and the label is the
-//: calendar span those sessions actually cover.
-const SESSIONS_PER_YEAR = 252;
-
-//: Windows offered per interval, in sessions.
-//:
-//: Not the same list for every interval. Three months of monthly candles is three
-//: bars, and five years of daily candles is a smear no zoom level rescues. Each
-//: interval offers only the windows where it reads as a chart.
-const WINDOWS = {
-  "1D": {
-    options: [
-      { label: "1M", days: Math.round(SESSIONS_PER_YEAR / 12) },
-      { label: "3M", days: Math.round(SESSIONS_PER_YEAR / 4) },
-      { label: "6M", days: Math.round(SESSIONS_PER_YEAR / 2) },
-      { label: "1Y", days: SESSIONS_PER_YEAR },
-      { label: "2Y", days: SESSIONS_PER_YEAR * 2 },
-    ],
-    fallback: Math.round(SESSIONS_PER_YEAR / 2),
-  },
-  "1W": {
-    options: [
-      { label: "1Y", days: SESSIONS_PER_YEAR },
-      { label: "2Y", days: SESSIONS_PER_YEAR * 2 },
-      { label: "5Y", days: SESSIONS_PER_YEAR * 5 },
-    ],
-    fallback: SESSIONS_PER_YEAR * 2,
-  },
-  "1M": {
-    options: [
-      { label: "2Y", days: SESSIONS_PER_YEAR * 2 },
-      { label: "5Y", days: SESSIONS_PER_YEAR * 5 },
-    ],
-    fallback: SESSIONS_PER_YEAR * 5,
-  },
-};
 
 const INTERVAL_IDS = ["1D", "1W", "1M"];
 
@@ -259,10 +232,17 @@ function drawRows(series, rows, since) {
   for (; index < rows.length; index += 1) series.update(rows[index]);
 }
 
-//: Intraday intervals offered when drilling into a single session. Deliberately
-//: short: a whole day at one minute is about 880 bars including extended hours, and
-//: anything finer than a minute is not served.
-const SESSION_INTERVALS = ["1Min", "2Min", "5Min"];
+//: Widths under a day that a vendor serves.
+const SESSION_INTERVALS = ["1Min", "2Min", "5Min", "15Min", "30Min", HOUR_INTERVAL];
+
+//: More sessions than are stored for anything, so a daily chart can reach the first.
+const EVERY_SESSION = 6000;
+
+//: Finer than a minute, for the day being traded only: these are built from trades as they
+//: arrive, and nothing keeps the ones from before the last hour.
+const TAPE_IDS = Object.keys(TAPE_INTERVALS);
+
+const shortName = (id) => id.replace("Min", "m").replace("Sec", "s").replace("Hour", "h");
 
 //: Room the price pane leaves for its own volume histogram.
 //:
@@ -345,12 +325,8 @@ export default function PriceChart({
   loading,
   // False while the bars are the previous interval's, held up until the new ones land.
   settled = true,
-  days,
-  onDaysChange,
-  // Session drill-in. When `session` is set the parent is supplying one day of
-  // intraday bars, so the aggregation and window controls below are meaningless and
-  // are replaced rather than disabled: a control that cannot do anything is worse
-  // than one that is not there.
+  // The day an intraday chart opens on, or null for daily candles and wider. The days
+  // before it are loaded here as the chart is scrolled back.
   interval: dataInterval = "1Day",
   onIntervalChange,
   session = null,
@@ -386,70 +362,57 @@ export default function PriceChart({
   const clickRef = useRef(null);
   const [pendingDay, setPendingDay] = useState(null);
 
-  const bars = useLiveBars(symbol, servedBars, { session, interval: dataInterval });
   const isIntraday = Boolean(session);
-  const displayBars = useMemo(() => aggregate(bars || [], interval), [bars, interval]);
+  const width = servedInterval(dataInterval);
+  const bars = useLiveBars(symbol, servedBars, { session, interval: width });
+  const tapeSeconds = isIntraday ? TAPE_INTERVALS[dataInterval] ?? null : null;
+  const tape = useTapeBars(symbol, tapeSeconds);
+  const firstTime = settled ? bars?.[0]?.time : undefined;
+  const older = useOlderBars(
+    // A daily window moves on a day at a time, and what is behind it moves with it.
+    `${symbol}|${isIntraday ? `${session}|${width}` : firstTime}`,
+    firstTime,
+    async (time) => {
+      if (isIntraday) return barsBefore(symbol, width, time);
+      const all = await api.history(symbol, { days: EVERY_SESSION });
+      return { rows: all.bars.filter((bar) => bar.time < time), more: false };
+    },
+  );
+  const past = older.rows;
+  // Everything held at the width the server sent it, oldest first.
+  const rows = useMemo(
+    () => (past.length && firstTime !== undefined ? [...past, ...bars] : bars || []),
+    [past, bars, firstTime],
+  );
+  // Grouping builds its candles anew each time. Unchanged ones are swapped for those already
+  // drawn, or a trade would redraw every week there is.
+  const lastGrouped = useRef(null);
+  const grouped = useMemo(() => {
+    const hours = isIntraday && dataInterval === HOUR_INTERVAL;
+    if (!hours && (isIntraday || interval === "1D")) return rows;
+    const next = hours ? groupHours(rows) : aggregate(rows, interval);
+    lastGrouped.current = keepIdentity(lastGrouped.current, next);
+    return lastGrouped.current;
+  }, [rows, isIntraday, dataInterval, interval]);
+  const displayBars = tapeSeconds ? tape.candles : grouped;
+  const history = tapeSeconds ? tape.older : older;
+  const motion = useRef(null);
   // What each series was last given, so a trade updates one candle and not all of them.
   const drawnBars = useRef(null);
   const drawnOverlays = useRef(null);
   const drawnView = useRef(null);
+  const drawnNewest = useRef(null);
+  // Called by handlers that are attached once.
+  const reachBack = useRef(null);
+  const openView = useRef(null);
 
-  // How many aggregated bars the requested window comes to. Derived by aggregating the
-  // window's own slice rather than by dividing, because a week is not a fixed number of
-  // sessions once holidays are involved and an approximation here would drift the
-  // opening view a little further every month.
-  // Session bands, in pixels. Recomputed whenever the visible range moves, because a
-  // band is a time range and the pixel it maps to changes on every scroll and zoom.
-  const [bands, setBands] = useState([]);
-
-  const runs = useMemo(
-    () => (isIntraday ? sessionRuns(displayBars) : []),
-    [displayBars, isIntraday],
-  );
-
-  useEffect(() => {
-    const chart = chartRef.current;
-    if (!chart || runs.length === 0) {
-      setBands([]);
-      return undefined;
-    }
-
-    const scale = chart.timeScale();
-    const reposition = () => {
-      const width = scale.width();
-      const next = [];
-      for (const run of runs) {
-        // Null means the edge is scrolled out of view, so clamp to the visible edge
-        // rather than dropping the band: a market-hours block that starts off-screen is
-        // still the band the reader is looking at.
-        const rawLeft = scale.timeToCoordinate(run.from);
-        const rawRight = scale.timeToCoordinate(run.to);
-        if (rawLeft === null && rawRight === null) continue;
-        const left = Math.max(0, rawLeft ?? 0);
-        const right = Math.min(width, rawRight ?? width);
-        if (right - left <= 0) continue;
-        next.push({ ...run, left, width: right - left });
-      }
-      setBands(next);
-    };
-
-    reposition();
-    scale.subscribeVisibleLogicalRangeChange(reposition);
-    return () => scale.unsubscribeVisibleLogicalRangeChange(reposition);
-  }, [runs]);
-
-  const windowBars = useMemo(
-    () => (isIntraday ? 0 : aggregate((bars || []).slice(-days), interval).length),
-    [bars, days, interval, isIntraday],
-  );
   barsRef.current = displayBars;
 
-  // Intraday is exempt: see CANDLE_LIMIT. A minute chart is meant to be scrolled, not
-  // flattened, and session mode has neither of the controls the degradation notice
-  // tells the reader to reach for.
-  const degraded =
-    !isIntraday && chartType === "candles" && windowBars > CANDLE_LIMIT;
-  const effectiveType = degraded ? "area" : chartType;
+  reachBack.current = () => {
+    const view = chartRef.current?.timeScale().getVisibleLogicalRange();
+    if (!view || drawnView.current === null || displayBars.length >= MOST_BARS) return;
+    if (view.from < HEADROOM_BARS) history.loadMore();
+  };
 
   // Create the chart exactly once. Every later change is applyOptions or setData on the
   // series that already exist, because tearing the chart down and rebuilding it flashes
@@ -457,7 +420,7 @@ export default function PriceChart({
   useEffect(() => {
     if (!container.current) return undefined;
 
-    const chart = createChart(container.current, {
+    const chart = createChartEx(container.current, new EasternScale(), {
       height: CHART_HEIGHT,
       autoSize: true,
       layout: {
@@ -484,6 +447,13 @@ export default function PriceChart({
       timeScale: {
         borderVisible: false,
         rightOffset: 6,
+        // Low enough that zooming out keeps going long after a candle is a pixel wide.
+        minBarSpacing: 0.15,
+        // Zooming holds the right edge, so zooming out reveals the past and not blank space.
+        rightBarStaysOnScroll: true,
+        tickMarkFormatter: axisLabel,
+        // LiveMotion slides the chart when a candle is added. The library would jump it.
+        shiftVisibleRangeOnNewBar: false,
         // Not pinned to the data's edges. Pinning is right for a chart that always shows
         // everything it loaded, and wrong here: both the intraday view and the daily
         // warmup deliberately open on a slice, and clamping the scroll to the loaded
@@ -491,6 +461,7 @@ export default function PriceChart({
         fixLeftEdge: false,
         fixRightEdge: false,
       },
+      localization: { dateFormat: "dd MMM 'yy", timeFormatter: crosshairLabel },
       crosshair: {
         mode: CrosshairMode.Magnet,
         vertLine: {
@@ -571,10 +542,12 @@ export default function PriceChart({
     setChartReady(chart);
     const cancelFont = applyChartFont(chart);
     seriesRef.current = { candle, area, volume };
+    motion.current = new LiveMotion(chart, candle, area);
 
+    // The pointer reports far more often than the screen draws, and once per candle is all
+    // the readout can use.
     chart.subscribeCrosshairMove((param) => {
-      const key = param?.time ? timeKey(param.time) : null;
-      setHoveredKey(key);
+      setHoveredKey(param?.time ? timeKey(param.time) : null);
     });
 
     // Clicking a candle offers to open that day. Handled through a ref rather than
@@ -585,15 +558,19 @@ export default function PriceChart({
       clickRef.current?.(timeKey(param.time));
     });
 
-    // Double click anywhere on the plot returns to the whole series. The library's own
-    // double click reset only covers the axes.
+    // Scrolling or zooming towards the oldest candle fetches the ones before it.
+    chart.timeScale().subscribeVisibleLogicalRangeChange(() => reachBack.current?.());
+
+    // Double click anywhere on the plot goes back to where the chart opened.
     const node = container.current;
-    const reset = () => chart.timeScale().fitContent();
+    const reset = () => openView.current?.();
     node.addEventListener("dblclick", reset);
 
     return () => {
       node.removeEventListener("dblclick", reset);
       cancelFont();
+      motion.current.destroy();
+      motion.current = null;
       chart.remove();
       chartRef.current = null;
       seriesRef.current = { candle: null, area: null, volume: null };
@@ -615,10 +592,16 @@ export default function PriceChart({
     // a live chart stutter, so it is done only when the bars really are different ones.
     const start = tailStart(drawnBars.current, displayBars);
     drawnBars.current = displayBars;
+    const view = [symbol, session, dataInterval, interval].join("|");
+    const opening = drawnView.current !== view;
+    const newestTime = displayBars[displayBars.length - 1]?.time;
+    // By time and not by count: a page of the past adds thousands, all on the left.
+    const added = !opening && newestTime > drawnNewest.current;
+    const following = added && motion.current.atEdge();
+    drawnNewest.current = newestTime;
     if (start >= 0) {
       for (const bar of displayBars.slice(start)) {
-        candle.update(candleRow(bar));
-        area.update({ time: bar.time, value: bar.close });
+        motion.current.move(bar);
         if (bar.volume != null) volume.update(volumeRow(bar, theme));
       }
     } else {
@@ -632,14 +615,7 @@ export default function PriceChart({
       chart.applyOptions({
         timeScale: {
           timeVisible: isIntraday,
-          secondsVisible: false,
-          // Eastern, so the labels agree with the session bands drawn above them and
-          // with every market hour anybody quotes. Daily bars keep the library's own
-          // date formatting, which is already right.
-          tickMarkFormatter: isIntraday ? (time) => easternClock(time) : undefined,
-        },
-        localization: {
-          timeFormatter: isIntraday ? (time) => easternClock(time) : undefined,
+          secondsVisible: Boolean(tapeSeconds),
         },
       });
       candle.setData(displayBars.map(candleRow));
@@ -649,62 +625,68 @@ export default function PriceChart({
       volume.setData(
         displayBars.filter((bar) => bar.volume != null).map((bar) => volumeRow(bar, theme)),
       );
+      const newest = displayBars[displayBars.length - 1];
+      if (opening) motion.current.snap(newest);
+      else motion.current.reset(newest);
     }
+    if (following) motion.current.follow();
 
     // Both series always hold the data so switching between them is instant, but only
     // the visible one may draw a last price line. `visible: false` hides a series'
     // marks without suppressing its price line, so leaving both on put two labels on
     // the axis, one of them belonging to a series nobody can see.
-    const showingCandles = effectiveType === "candles";
+    const showingCandles = chartType === "candles";
     candle.applyOptions({ visible: showingCandles, priceLineVisible: showingCandles });
     area.applyOptions({ visible: !showingCandles, priceLineVisible: !showingCandles });
 
     // The view is chosen when what is being looked at changes, and never again: a chart
     // that scrolled back to its opening position on every refresh could not be read.
-    const view = [symbol, session, dataInterval, interval, days, displayBars[0]?.time].join("|");
-    if (!settled || displayBars.length === 0 || drawnView.current === view) return;
+    if (!(tapeSeconds || settled) || displayBars.length === 0 || !opening) return;
     drawnView.current = view;
 
-    // What to show is not what was loaded.
-    //
-    // Intraday opens on the **regular session**, not on the most recent bars. Opening on
-    // the last 130 bars put the view at the end of the day, which on a symbol with
-    // extended-hours data is four hours of thin after-market prints and almost no
-    // market hours at all: the bit somebody drilled in to look at was off screen to the
-    // left. A daily chart opens on the window that was asked for, with the indicator
-    // warmup off to the left rather than shrinking everything to fit.
-    let range = null;
+    // Opens on the newest candles, with the rest off to the left. A finished day opens on
+    // its **regular session** instead: its last bars are four hours of thin after-market
+    // prints, and the part somebody came to look at would be off screen.
+    let range = {
+      // Below zero while the days before are still on their way. They fill in on the left.
+      from: displayBars.length - OPENING_BARS,
+      to: displayBars.length + LIVE_MARGIN_BARS,
+    };
     if (isIntraday) {
+      const day = dayNumber(session);
       let first = -1;
       let last = -1;
       for (let index = 0; index < displayBars.length; index += 1) {
-        if (sessionPhase(displayBars[index].time)?.key !== "MH") continue;
+        const { time } = displayBars[index];
+        if (easternDayNumber(time) !== day || sessionPhase(time)?.key !== "MH") continue;
         if (first < 0) first = index;
         last = index;
       }
-      // A holiday or a symbol with no regular-hours prints has no session to open on,
-      // so fall back to the most recent slice rather than showing nothing.
-      // While the session is still trading, the candle being watched is the last one, so
-      // it opens there instead.
+      // While the session is still trading, the candle being watched is the last one.
       const today = session === easternDay(Date.now() / 1000);
-      const trading = last >= 0 && last === displayBars.length - 1 && today;
+      const trading = tapeSeconds || (last >= 0 && last === displayBars.length - 1 && today);
       // After the bell the candles still forming are the after hours ones, so today's view
       // runs on to them. A past day ends where its session did.
       if (today && last >= 0) last = displayBars.length - 1;
-      range =
-        first >= 0 && last > first && !(trading && last - first > INTRADAY_VISIBLE_BARS)
-          ? { from: Math.max(0, first - 4), to: Math.min(displayBars.length, last + 4) }
-          : {
-              from: Math.max(0, displayBars.length - INTRADAY_VISIBLE_BARS),
-              to: displayBars.length,
-            };
-    } else if (windowBars > 0 && windowBars < displayBars.length) {
-      range = { from: displayBars.length - windowBars, to: displayBars.length };
+      const whole = !trading && last - first > FULL_DAY_BARS;
+      if (whole) range = { from: first - 4, to: last + 4 };
+      else if (last > first) range = { from: last - OPENING_BARS, to: last + LIVE_MARGIN_BARS };
     }
+    // Kept as distances from the newest candle, which stay true as the past is added.
+    const count = displayBars.length;
+    openView.current = () => {
+      const moved = barsRef.current.length - count;
+      chart
+        .timeScale()
+        .setVisibleLogicalRange({ from: range.from + moved, to: range.to + moved });
+    };
+    openView.current();
+  }, [displayBars, chartType, theme, isIntraday, symbol, session, dataInterval, interval, settled, tapeSeconds]);
 
-    if (range) chart.timeScale().setVisibleLogicalRange(range);
-    else chart.timeScale().fitContent();
-  }, [displayBars, effectiveType, theme, isIntraday, windowBars, symbol, session, dataInterval, interval, days, settled]);
+  // A page arriving may still leave the view short of candles, when zoomed far out.
+  useEffect(() => {
+    if (!history.loading) reachBack.current();
+  }, [history.loading, displayBars.length]);
 
   // Computed once for both the lines and the legend that reads them.
   const overlays = useMemo(
@@ -742,7 +724,7 @@ export default function PriceChart({
     drawnOverlays.current = displayBars;
 
     for (const { indicator, computed } of overlays) {
-      let since = start >= 0 ? displayBars[start].time : undefined;
+      let since = start >= 0 ? displayBars[start]?.time ?? Infinity : undefined;
       let entry = live.get(indicator.id);
       if (!entry) {
         entry = { lines: new Map(), fill: null };
@@ -808,10 +790,17 @@ export default function PriceChart({
   const sessionOpen = useMemo(
     () =>
       isIntraday
-        ? displayBars.find((bar) => sessionPhase(bar.time)?.key === "MH")?.open ?? null
+        ? (bars || []).find((bar) => sessionPhase(bar.time)?.key === "MH")?.open ?? null
         : null,
-    [displayBars, isIntraday],
+    [bars, isIntraday],
   );
+  const openFor = (time) => {
+    if (easternDayNumber(time) !== dayNumber(session)) {
+      return openOf(tapeSeconds ? displayBars : rows, time);
+    }
+    // Nothing has opened yet for a bar from before the bell.
+    return easternMinutes(time) < 9 * 60 ? null : sessionOpen;
+  };
 
   const readout = useMemo(() => {
     if (displayBars.length === 0) return null;
@@ -823,7 +812,7 @@ export default function PriceChart({
     const previous = at > 0 ? displayBars[at - 1] : null;
     // A minute against the minute before it is noise in a headline, so an intraday bar is
     // measured from the session's open, and says so.
-    const base = isIntraday ? sessionOpen : previous?.close;
+    const base = isIntraday ? openFor(bar.time) : previous?.close;
     const change = base ? bar.close - base : null;
     const changePct = base ? change / base : null;
 
@@ -861,11 +850,18 @@ export default function PriceChart({
     };
   }, [displayBars, hoveredKey, isIntraday, sessionOpen]);
 
-  const windows = WINDOWS[interval];
   const newest = displayBars[displayBars.length - 1]?.time;
+  const today = easternDay(Date.now() / 1000);
   // The day the newest daily candle covers, which on a trading day is today.
-  const latestDay = isIntraday || typeof newest !== "string" ? null : bars[bars.length - 1].time;
-  const trading = !isIntraday || session === easternDay(Date.now() / 1000);
+  const latest = useRef({ symbol: null, day: null });
+  if (latest.current.symbol !== symbol) latest.current = { symbol, day: session };
+  if (!isIntraday && typeof newest === "string" && settled) {
+    latest.current.day = bars[bars.length - 1].time;
+  }
+  const latestDay = latest.current.day;
+  const trading = !isIntraday || session === today;
+  const canTape = latestDay === today;
+  const inThePast = isIntraday && latestDay && session < latestDay;
 
   // Kept current on every render so the click subscription, which is installed once,
   // always calls the latest one.
@@ -876,12 +872,6 @@ export default function PriceChart({
 
   function changeInterval(next) {
     chooseInterval(next);
-    const allowed = WINDOWS[next].options;
-    // Switching to monthly while on a ninety day window would leave three candles on
-    // screen, so the window moves with the interval when the current one is not offered.
-    if (!allowed.some((option) => option.days === days)) {
-      onDaysChange(WINDOWS[next].fallback);
-    }
   }
 
   function setColour(key, value) {
@@ -900,6 +890,15 @@ export default function PriceChart({
     saveColours({});
     setColours({});
   }
+
+  // Handlers that never change, so a pane redraws for its data and not for every price.
+  const latestDrop = useRef(null);
+  latestDrop.current = dropOn;
+  const closePane = useCallback(
+    (id) => setEnabled((current) => current.filter((item) => item !== id)),
+    [],
+  );
+  const dropPane = useCallback((id) => latestDrop.current(id), []);
 
   function toggleIndicator(id) {
     // Lower indicators used to replace each other, because they were sharing one
@@ -936,7 +935,7 @@ export default function PriceChart({
   // line of its own, never a candle: nothing traded there.
   const estimate = useEstimate(trading ? symbol : null);
   useEffect(() => {
-    const series = effectiveType === "candles" ? seriesRef.current.candle : seriesRef.current.area;
+    const series = chartType === "candles" ? seriesRef.current.candle : seriesRef.current.area;
     if (!series || estimate === null) return undefined;
     const line = series.createPriceLine({
       price: estimate,
@@ -950,7 +949,7 @@ export default function PriceChart({
       // The chart can already be gone when the page is closing.
       if (chartRef.current) series.removePriceLine(line);
     };
-  }, [estimate, effectiveType, theme]);
+  }, [estimate, chartType, theme]);
 
   const direction = readout && readout.change !== null && readout.change < 0 ? "neg" : "pos";
 
@@ -1020,7 +1019,7 @@ export default function PriceChart({
       {pendingDay && (
         <div className="day-prompt">
           <span>
-            Open <strong>{pendingDay}</strong> intraday?
+            Open <strong>{dayLabel(pendingDay)}</strong> intraday?
           </span>
           <div className="seg" role="group" aria-label="intraday interval">
             {SESSION_INTERVALS.map((id) => (
@@ -1033,7 +1032,7 @@ export default function PriceChart({
                   setPendingDay(null);
                 }}
               >
-                {id.replace("Min", "m")}
+                {shortName(id)}
               </button>
             ))}
           </div>
@@ -1047,18 +1046,36 @@ export default function PriceChart({
           are the same choice to the person making it. */}
       <div className="chart-controls">
         <div className="seg" role="group" aria-label="interval">
+          {TAPE_IDS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              className={`seg-btn ${isIntraday && dataInterval === id ? "active" : ""}`}
+              title={
+                canTape
+                  ? "Built from trades as they print"
+                  : "Only on a day that is trading"
+              }
+              disabled={!canTape}
+              onClick={() =>
+                session === today ? onIntervalChange?.(id) : onOpenSession?.(today, id)
+              }
+            >
+              {shortName(id)}
+            </button>
+          ))}
+          <span className="seg-rule" aria-hidden="true" />
           {SESSION_INTERVALS.map((id) => (
             <button
               key={id}
               type="button"
               className={`seg-btn ${isIntraday && dataInterval === id ? "active" : ""}`}
-              title="The latest session"
               disabled={!isIntraday && !latestDay}
               onClick={() =>
                 isIntraday ? onIntervalChange?.(id) : onOpenSession?.(latestDay, id)
               }
             >
-              {id.replace("Min", "m")}
+              {shortName(id)}
             </button>
           ))}
           <span className="seg-rule" aria-hidden="true" />
@@ -1077,21 +1094,14 @@ export default function PriceChart({
           ))}
         </div>
 
-        {isIntraday ? (
-          <span className="session-name">{session}</span>
-        ) : (
-          <div className="seg" role="group" aria-label="window">
-            {windows.options.map((option) => (
-              <button
-                key={option.days}
-                type="button"
-                className={`seg-btn ${days === option.days ? "active" : ""}`}
-                onClick={() => onDaysChange(option.days)}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
+        {inThePast && (
+          <button
+            type="button"
+            className="chart-tool"
+            onClick={() => onOpenSession?.(latestDay, dataInterval)}
+          >
+            {dayLabel(session)} · back to latest
+          </button>
         )}
 
         <div className="chart-tools">
@@ -1131,21 +1141,15 @@ export default function PriceChart({
       />
 
       <div className="chart-canvas" ref={container}>
-        {loading && <div className="chart-skeleton" />}
-        <div className="session-bands" aria-hidden="true">
-          {bands.map((band) => (
-            <div
-              key={`${band.key}-${band.from}`}
-              className={`session-band phase-${band.key.toLowerCase()}`}
-              style={{ left: `${band.left}px`, width: `${band.width}px` }}
-              title={band.title}
-            >
-              {band.width > MIN_LABEL_WIDTH && (
-                <span className="session-band-label">{band.label}</span>
-              )}
-            </div>
-          ))}
-        </div>
+        {(tapeSeconds ? !tape.ready : loading) && <div className="chart-skeleton" />}
+        {history.loading && <span className="chart-loading-past">Loading earlier candles</span>}
+        {isIntraday && (
+          <SessionBands
+            chart={chartReady}
+            bars={displayBars}
+            runsOf={dataInterval === HOUR_INTERVAL ? hourRuns : sessionRuns}
+          />
+        )}
       </div>
 
       {lowerIds.map((id) => {
@@ -1160,15 +1164,23 @@ export default function PriceChart({
             colours={colours}
             mainChart={chartReady}
             dragging={dragId === id}
-            onClose={() => toggleIndicator(id)}
-            onDragStart={() => setDragId(id)}
-            onDragOver={(event) => event.preventDefault()}
-            onDrop={() => dropOn(id)}
+            onClose={closePane}
+            onDragStart={setDragId}
+            onDrop={dropPane}
           />
         );
       })}
 
-      {isIntraday && (
+      {tapeSeconds && (
+        <div className="chart-note">
+          {tape.note ? `${tape.note} ` : ""}
+          Built here from trades on two free feeds: IEX as it happens, and Yahoo about a second
+          behind. The prices are real. Not every trade is here. A candle opens where the last one
+          closed, and a stretch with no trades has no candle.
+        </div>
+      )}
+
+      {isIntraday && !tapeSeconds && (
         <div className="chart-note">
           The shaded bands are market hours (MH). Outside them, pre-market (PM), after
           hours (AH) and overnight (ON) prints are thin and the spread is wide, so a bar
@@ -1177,18 +1189,7 @@ export default function PriceChart({
         </div>
       )}
 
-      {degraded && (
-        <div className="chart-note">
-          {windowBars} bars is past the point where a candle body is wide enough
-          to read, so this window is drawn as a line.{" "}
-          {/* The advice has to match the controls that exist. In session mode there is
-              no weekly interval and no window control, so naming them sends the reader
-              looking for buttons that are not on the screen. */}
-          {isIntraday
-            ? "Choose a coarser interval above for candles back."
-            : "Switch to a weekly or monthly interval, or a shorter window, to get candles back."}
-        </div>
-      )}
+      {history.note && <div className="chart-note">{history.note}</div>}
     </div>
   );
 }

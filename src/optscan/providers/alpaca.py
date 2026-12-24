@@ -54,7 +54,7 @@ for a listed contract and the liquidity filter treats the two very differently.
 from __future__ import annotations
 
 import ssl
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from datetime import UTC, date, datetime, time, timedelta
 from functools import lru_cache
 from typing import Any, ClassVar
@@ -91,6 +91,7 @@ log = get_logger("optscan.providers.alpaca")
 
 #: Market data. Not the trading host; see the module docstring.
 STOCK_BARS_PATH = "/v2/stocks/bars"
+STOCK_TRADES_PATH = "/v2/stocks/trades"
 STOCK_SNAPSHOT_PATH = "/v2/stocks/snapshots"
 OPTION_CHAIN_PATH = "/v1beta1/options/snapshots/{underlying}"
 OPTION_BARS_PATH = "/v1beta1/options/bars"
@@ -222,6 +223,12 @@ ALPACA_INTRADAY_START = date(2016, 1, 4)
 #: Refuse to walk more pages than this for one call. A runaway page_token loop against
 #: a rate limited endpoint is the failure that costs a capture window.
 MAX_PAGES = 40
+
+#: Rows asked for when a chart is scrolled back past what it holds, and the most requests
+#: one such scroll may take. About six sessions of minutes, or a day of IEX trades.
+OLDER_BARS = 5_000
+OLDER_TRADES = 5_000
+OLDER_PAGES = 4
 
 
 def occ_symbol(symbol: str, expiry: date, right: Right, strike: float) -> str:
@@ -1192,6 +1199,83 @@ class AlpacaProvider(MarketDataProvider):
         rows = (bars or {}).get(contract_symbol) if isinstance(bars, dict) else None
         return [_bar(underlying, row, self.name) for row in rows or []]
 
+    def get_recent_trades(self, symbol: str, since: datetime) -> list[tuple[float, float]]:
+        """IEX's own trades since an instant, as (epoch seconds, price), oldest first.
+
+        The one exchange the free plan serves without a delay, about two percent of volume.
+        Real prices for a chart finer than a minute, and nothing else: no size is returned,
+        because a fiftieth of the volume would be read as the volume.
+        """
+        ticker = symbol.strip().upper()
+        found = self._paged(
+            f"{self.settings.alpaca_data_url}{STOCK_TRADES_PATH}",
+            {
+                "symbols": ticker,
+                "start": since.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "feed": REALTIME_FEED,
+                "limit": 10_000,
+                "sort": "asc",
+            },
+            collect="trades",
+        )
+        rows = (found or {}).get(ticker) if isinstance(found, dict) else None
+        return _trades(rows or [])
+
+    def get_bars_before(
+        self, symbol: str, interval: str, before: datetime
+    ) -> tuple[list[PriceBar], bool]:
+        """The intraday candles just before an instant, oldest first, and whether more exist.
+
+        Asked for newest first, so a holiday or a name that trades twice a day costs nothing
+        extra: the vendor walks back over the gap instead of the caller guessing at dates.
+        One page is a fixed number of minutes underneath, so a wide interval takes a few.
+        """
+        params = {
+            "timeframe": interval,
+            "feed": STOCK_BARS_FEED,
+            "adjustment": "all",
+            # The plan refuses the most recent quarter hour outright.
+            "end": min(before, self.now() - timedelta(minutes=SIP_RECENCY_MINUTES)),
+        }
+        rows, more = self._newest_first(STOCK_BARS_PATH, "bars", symbol, params, OLDER_BARS)
+        bars = [_bar(symbol.strip().upper(), row, self.name) for row in reversed(rows)]
+        return [bar for bar in bars if bar.ts < before], more
+
+    def get_trades_before(
+        self, symbol: str, before: datetime
+    ) -> tuple[list[tuple[float, float]], bool]:
+        """IEX's trades just before an instant, oldest first, and whether more exist."""
+        params = {"feed": REALTIME_FEED, "end": before}
+        rows, more = self._newest_first(STOCK_TRADES_PATH, "trades", symbol, params, OLDER_TRADES)
+        cutoff = before.timestamp()
+        return [trade for trade in _trades(reversed(rows)) if trade[0] < cutoff], more
+
+    def _newest_first(
+        self, path: str, collect: str, symbol: str, params: dict[str, Any], wanted: int
+    ) -> tuple[list[dict[str, Any]], bool]:
+        """Rows backwards from `end` until `wanted` are held or the vendor has no more."""
+        ticker = symbol.strip().upper()
+        asked = {
+            **params,
+            "symbols": ticker,
+            "start": f"{ALPACA_INTRADAY_START.isoformat()}T00:00:00Z",
+            "end": params["end"].astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "limit": wanted,
+            "sort": "desc",
+        }
+        rows: list[dict[str, Any]] = []
+        token: str | None = None
+        for _ in range(OLDER_PAGES):
+            body = self._get(
+                f"{self.settings.alpaca_data_url}{path}",
+                {**asked, **({"page_token": token} if token else {})},
+            )
+            rows.extend((body.get(collect) or {}).get(ticker) or [])
+            token = body.get("next_page_token")
+            if not token or len(rows) >= wanted // 2:
+                break
+        return rows, bool(token)
+
     def get_session_minutes(self, symbol: str, start: datetime, end: datetime) -> list[PriceBar]:
         """Minute bars between two instants, at the prices that actually printed.
 
@@ -1315,6 +1399,17 @@ class AlpacaProvider(MarketDataProvider):
 
 
 # ---------------------------------------------------------------------- parsing
+
+
+def _trades(rows: Iterable[dict[str, Any]]) -> list[tuple[float, float]]:
+    """Trades as (epoch seconds, price), without any that carry no usable price."""
+    out = []
+    for row in rows:
+        stamp = _timestamp(row.get("t"))
+        price = row.get("p")
+        if stamp is not None and price and price > 0:
+            out.append((stamp.timestamp(), float(price)))
+    return out
 
 
 def _timestamp(value: Any) -> datetime | None:

@@ -4,7 +4,7 @@ import { Marker, Ring, SignedLine } from "../components/chart/draw.jsx";
 import { niceTicks } from "../components/chart/paths.js";
 import { useMeasuredWidth } from "../components/chart/plot.jsx";
 import { ErrorBox, Notes, Panel, useAsync } from "../components/common.jsx";
-import { count, money, num, pct } from "../format.js";
+import { count, dayLabel, money, num, pct } from "../format.js";
 
 // The journal: a trade log's report surface, over real fills.
 //
@@ -44,7 +44,7 @@ function signClass(value) {
 
 function signedMoney(value, digits = 0) {
   if (value === null || value === undefined) return "n/a";
-  return `${value > 0 ? "+" : value < 0 ? "-" : ""}$${Math.abs(value).toFixed(digits)}`;
+  return `${value > 0 && !/^\$[0.]+$/.test(money(value, digits)) ? "+" : ""}${money(value, digits)}`;
 }
 
 function signedR(value) {
@@ -460,9 +460,9 @@ function TradeTable({ positions, selected, onSelect, book, onSaved }) {
                 onClick={() => onSelect(open ? null : p.key)}
               >
                 <td className="left" title={p.opened_at}>
-                  {p.opened_at.slice(5)} {p.weekday}
+                  {p.weekday} {dayLabel(p.opened_at, { year: false })}
                 </td>
-                <td className="left">{p.is_open ? "open" : p.closed_at.slice(5)}</td>
+                <td className="left">{p.is_open ? "open" : dayLabel(p.closed_at, { year: false })}</td>
                 <td className="left">{p.symbol}</td>
                 <td className="left">
                   {!overridden && !p.guess_confident ? (
@@ -474,7 +474,7 @@ function TradeTable({ positions, selected, onSelect, book, onSaved }) {
                   )}
                 </td>
                 <td>{p.dte_at_entry ?? ""}</td>
-                <td className="left mono">{legSummary(p)}</td>
+                <td className="left mono legs-cell">{legSummary(p)}</td>
                 <td>{num(p.units, 0)}</td>
                 <td>{price(p.entry_price, true)}</td>
                 <td>{price(p.exit_price, false)}</td>
@@ -599,7 +599,7 @@ function PositionEditor({ position, strategies, mistakeTags, stopMultiple, onSav
     <div className="editor">
       <div className="editor-facts">
         <span>
-          {position.symbol} {position.expiry ? `exp ${position.expiry}` : "shares"} ·{" "}
+          {position.symbol} {position.expiry ? `expiring ${dayLabel(position.expiry)}` : "shares"} ·{" "}
           {position.strategy_guess}
           {position.guess_confident ? "" : " (unconfident guess)"}
         </span>

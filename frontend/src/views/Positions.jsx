@@ -1,6 +1,6 @@
 import { api } from "../api.js";
 import { ErrorBox, Note, Notes, Panel, Stat, useAsync } from "../components/common.jsx";
-import { money, num, pct, vol } from "../format.js";
+import { dayLabel, money, num, pct, vol } from "../format.js";
 
 // What is already sold, and whether anything wants attention.
 //
@@ -43,7 +43,7 @@ export default function Positions() {
 
   return (
     <>
-      <Panel title={`Portfolio, as of ${data.asof}`}>
+      <Panel title={`Portfolio, as of ${dayLabel(data.asof)}`}>
         <div className="stats">
           <Stat label="open positions" value={data.positions.length} />
           <Stat
@@ -88,12 +88,12 @@ function PositionPanel({ position }) {
 
   return (
     <Panel
-      title={`${position.symbol} ${position.expiry} (${position.dte} DTE)`}
+      title={`${position.symbol}, ${dayLabel(position.expiry)}`}
       right={
         worst ? (
           <span className={`connection ${toneFor(worst.severity)}`}>
             <span className="dot" />
-            <span className="label">{worst.kind.replace(/_/g, " ")}</span>
+            <span className="label first-cap">{worst.kind.replace(/_/g, " ")}</span>
           </span>
         ) : (
           <span className="provenance">nothing triggered</span>
@@ -157,13 +157,7 @@ function PositionPanel({ position }) {
       </div>
 
       {position.triggers.length > 0 && (
-        <div style={{ marginTop: 10 }}>
-          {position.triggers.map((trigger) => (
-            <Note key={trigger.kind}>
-              <strong>{trigger.kind.replace(/_/g, " ")}</strong> {trigger.message}
-            </Note>
-          ))}
-        </div>
+        <Notes items={position.triggers.map((trigger) => trigger.message)} />
       )}
 
       <Notes items={position.notes} />

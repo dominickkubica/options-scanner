@@ -2,7 +2,7 @@ import { useState } from "react";
 import { api } from "../api.js";
 import LevelsChart from "../components/LevelsChart.jsx";
 import { ErrorBox, Note, Notes, Panel, Provenance, Stat, useAsync } from "../components/common.jsx";
-import { num, pct, vol } from "../format.js";
+import { dayLabel, num, pct, vol } from "../format.js";
 
 // The context layer for choosing a strike: where price has been, where the options
 // market thinks it might go, and which strikes the screener surfaced, together.
@@ -60,7 +60,7 @@ export default function Levels({ summary }) {
             >
               {summary.expiries.map((item) => (
                 <option key={item.expiry} value={item.expiry}>
-                  {item.expiry} ({item.dte}d)
+                  {dayLabel(item.expiry)} ({item.dte}d)
                 </option>
               ))}
             </select>
@@ -153,7 +153,7 @@ export default function Levels({ summary }) {
       )}
 
       {data?.distribution && (
-        <Panel title={`Where price could finish on ${data.distribution.expiry}`}>
+        <Panel title={`Where price could finish on ${dayLabel(data.distribution.expiry)}`}>
           <div className="stats">
             <Stat label="paths" value={data.distribution.paths.toLocaleString()} />
             <Stat label="median" value={num(data.distribution.median)} />

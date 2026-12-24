@@ -88,7 +88,9 @@ export function TermStructure({ points, backwardated, slope }) {
           : `Slope past 7 DTE: ${(slope * 100).toFixed(1)} vol points. ${
               backwardated
                 ? "Backwardated, so something is expected soon. Look for the event before selling the front."
-                : "Normal upward term structure."
+                : slope < 0
+                  ? "Close to flat."
+                  : "Normal upward term structure."
             }`}
         {expiring && ` Today's expiry is at ${vol(expiring.iv)} and is not drawn.`}
       </div>

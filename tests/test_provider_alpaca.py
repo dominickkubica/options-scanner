@@ -549,3 +549,58 @@ class TestRecentIntradayBars:
             "QQQ", "1Min", session=date(2026, 9, 1)
         )
         assert len(bars) == 2
+
+
+class TestOlderPages:
+    """Scrolling a chart to the left: the newest rows before an instant, put in order."""
+
+    BEFORE = datetime(2026, 9, 4, 14, 0, tzinfo=UTC)
+
+    def _provider(self, pages, asked):
+        def handler(request: httpx.Request) -> httpx.Response:
+            asked.append(dict(request.url.params))
+            return httpx.Response(200, json=pages[len(asked) - 1])
+
+        return build(handler)
+
+    @staticmethod
+    def _bar(minute: int) -> dict:
+        stamp = f"2026-09-04T13:{minute:02d}:00Z"
+        return {"t": stamp, "o": 1.0, "h": 2.0, "l": 0.5, "c": 1.5, "v": 10}
+
+    def test_bars_come_back_oldest_first_and_say_when_there_are_no_more(self):
+        asked: list[dict] = []
+        page = {"bars": {"QQQ": [self._bar(59), self._bar(58)]}, "next_page_token": None}
+        bars, more = self._provider([page], asked).get_bars_before("qqq", "1Min", self.BEFORE)
+        assert [bar.ts.minute for bar in bars] == [58, 59]
+        assert more is False
+        assert asked[0]["sort"] == "desc"
+        assert asked[0]["end"] == "2026-09-04T14:00:00Z"
+
+    def test_a_short_page_is_joined_to_the_next(self):
+        asked: list[dict] = []
+        pages = [
+            {"bars": {"QQQ": [self._bar(45)]}, "next_page_token": "next"},
+            {"bars": {"QQQ": [self._bar(30)]}, "next_page_token": None},
+        ]
+        bars, more = self._provider(pages, asked).get_bars_before("QQQ", "15Min", self.BEFORE)
+        assert [bar.ts.minute for bar in bars] == [30, 45]
+        assert more is False
+        assert asked[1]["page_token"] == "next"
+
+    def test_the_bar_the_chart_already_holds_is_not_sent_again(self):
+        held = {**self._bar(0), "t": "2026-09-04T14:00:00Z"}
+        page = {"bars": {"QQQ": [held, self._bar(59)]}, "next_page_token": "older"}
+        bars, more = self._provider([page] * 4, []).get_bars_before("QQQ", "1Min", self.BEFORE)
+        assert {bar.ts.minute for bar in bars} == {59}
+        assert more is True
+
+    def test_trades_come_back_oldest_first(self):
+        rows = [
+            {"t": "2026-09-04T13:59:59.5Z", "p": 11.0, "s": 5},
+            {"t": "2026-09-04T13:59:58Z", "p": 10.0, "s": 5},
+        ]
+        page = {"trades": {"QQQ": rows}, "next_page_token": None}
+        trades, more = self._provider([page], []).get_trades_before("QQQ", self.BEFORE)
+        assert [price for _, price in trades] == [10.0, 11.0]
+        assert more is False

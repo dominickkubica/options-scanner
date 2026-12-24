@@ -15,6 +15,7 @@ import threading
 import time
 from collections import deque
 from collections.abc import Callable, Sequence
+from dataclasses import replace
 from datetime import UTC, datetime
 
 from optscan.logging import get_logger
@@ -55,6 +56,14 @@ TAKEOVER_SECONDS = 30.0
 #: Measured separately for the index, which is why its wait is so much shorter.
 ESTIMATE_WAIT_SECONDS = {"index": 5.0}
 DEFAULT_WAIT_SECONDS = 60.0
+
+#: How far behind the newest trade another may arrive and still be worth sending. Yahoo runs
+#: a second or two behind IEX, and a one second candle needs both.
+LATE_SECONDS = 15.0
+
+#: The trades remembered for each symbol, so a second by second chart opens with a past.
+TAPE_SECONDS = 3600.0
+TAPE_KEPT = 40_000
 
 #: Midpoints kept per feed, to find the one that was true when a trade happened.
 MIDS_KEPT = 120
@@ -100,6 +109,8 @@ class TickHub:
         self._lock = threading.Lock()
         self._subscriptions: list[TickSubscription] = []
         self._last: dict[str, Tick] = {}
+        #: Per symbol, every trade heard as (time, price), in the order they arrived.
+        self._tape: dict[str, deque[tuple[float, float]]] = {}
         #: When each symbol was last heard about, on this machine's clock.
         self._heard: dict[str, float] = {}
         #: Per symbol and feed: recent (time, midpoint) pairs, when the feed last spoke, and
@@ -151,17 +162,30 @@ class TickHub:
         self._threads = []
 
     def accept(self, tick: Tick) -> None:
-        """Take one trade from any feed, unless a newer one has already been seen."""
+        """Take one trade from any feed. Only a newer one becomes the last price."""
         with self._lock:
             self._heard[tick.symbol] = time.monotonic()
             held = self._last.get(tick.symbol)
             if held is not None and tick.at < held.at:
-                return
-            self._last[tick.symbol] = tick
-            self._anchor(tick)
+                if held.at - tick.at > LATE_SECONDS:
+                    return
+                tick = replace(tick, late=True)
+            else:
+                self._last[tick.symbol] = tick
+                self._anchor(tick)
+            self._tape.setdefault(tick.symbol, deque(maxlen=TAPE_KEPT)).append(
+                (tick.at, tick.price)
+            )
             for subscription in self._subscriptions:
                 if tick.symbol in subscription.symbols:
                     subscription.offer(tick)
+
+    def tape(self, symbol: str, seconds: float = TAPE_SECONDS) -> list[tuple[float, float]]:
+        """The trades heard in a symbol over the last `seconds`, oldest first."""
+        since = time.time() - seconds
+        with self._lock:
+            held = list(self._tape.get(symbol, ()))
+        return sorted((row for row in held if row[0] >= since), key=lambda row: row[0])
 
     def _anchor(self, trade: Tick) -> None:
         fresh = time.time() - trade.at <= ANCHOR_SECONDS

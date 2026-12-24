@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { api } from "../api.js";
 import { Ring } from "../components/chart/draw.jsx";
 import { ErrorBox, Notes, Panel, useAsync } from "../components/common.jsx";
-import { count, money, num, pct, reasonLabel, strategyLabel } from "../format.js";
+import { count, dayLabel, money, num, pct, reasonLabel, strategyLabel } from "../format.js";
 
 // The landing screen: what is worth looking at first, across the whole watchlist.
 //
@@ -46,11 +46,21 @@ const TOP_COUNT = 6;
 // else in the near miss list needs a price or a spread to change.
 const MATURES_ON_ITS_OWN = "dte_too_long";
 
-function legText(row) {
-  return row.legs
-    .map((leg) => `${leg.action === "sell" ? "-" : "+"}${leg.strike}${leg.right}`)
-    .join(" / ");
+/** Each leg as what to do and with which contract, the way an order ticket lists them. */
+function Legs({ play }) {
+  return (
+    <div className="legs">
+      {play.legs.map((leg) => (
+        <span key={`${leg.action}${leg.strike}${leg.right}`} className={`leg ${leg.action}`}>
+          <em>{leg.action}</em> {leg.strike} {leg.right === "C" ? "call" : "put"}
+        </span>
+      ))}
+    </div>
+  );
 }
+
+// A cash secured put can return a fifth of a percent, and a flat zero would say it pays nothing.
+const smallPct = (value) => pct(value, value !== null && Math.abs(value) < 0.01 ? 2 : 0);
 
 function ScoreRing({ score, muted, size = 48, stroke = 5 }) {
   return (
@@ -125,7 +135,8 @@ function OddsLine({ play }) {
           prices put it at <strong>{pct(have, 0)}</strong>.{" "}
         </>
       )}
-      On those odds it averages {verdict} per contract after the spread.
+      {need !== null && have !== null ? "On those odds" : "At the odds option prices imply"} it
+      averages {verdict} per contract after the spread.
     </p>
   );
 }
@@ -138,7 +149,7 @@ function HeroPlay({ play, weights, onOpenPayoff }) {
         <div>
           <div className="eyebrow">Top of the screen</div>
           <div className="hero-symbol">{play.symbol}</div>
-          <div className="hero-strategy">{strategyLabel(play.strategy)}</div>
+          <div className="hero-strategy first-cap">{strategyLabel(play.strategy)}</div>
         </div>
         <div className="hero-score">
           <ScoreRing score={play.score} size={92} stroke={9} />
@@ -146,9 +157,10 @@ function HeroPlay({ play, weights, onOpenPayoff }) {
         </div>
       </div>
 
-      <div className="hero-legs">{legText(play)}</div>
+      <Legs play={play} />
       <div className="hero-sub">
-        {play.expiry} &middot; {play.dte}d to expiry &middot; spot {num(play.underlying_price)}
+        Expires {dayLabel(play.expiry)} &middot; {play.dte} days &middot; stock at{" "}
+        {num(play.underlying_price)}
       </div>
 
       <div className="metric-row">
@@ -156,8 +168,8 @@ function HeroPlay({ play, weights, onOpenPayoff }) {
         <Metric label="max profit" value={money(play.max_profit)} />
         <Metric label="max loss" value={money(play.max_loss)} />
         <Metric label="capital" value={money(play.capital)} />
-        <Metric label="return if it wins" value={pct(play.return_on_capital, 0)} />
-        <Metric label="prob of profit" value={pct(play.probability_of_profit, 0)} />
+        <Metric label="return if it wins" value={smallPct(play.return_on_capital)} />
+        <Metric label="chance of profit" value={pct(play.probability_of_profit, 0)} />
         {/* "tested delta", not "short delta". On a condor the two shorts nearly cancel
             and the old net figure read 0.01 beside a 69% probability of profit, which
             described no position that exists. This is the nearer wing. */}
@@ -165,8 +177,10 @@ function HeroPlay({ play, weights, onOpenPayoff }) {
         <Metric label="liquidity" value={num(play.liquidity_score)} />
       </div>
 
-      <OddsLine play={play} />
-      <ScoreParts play={play} weights={weights} />
+      <div className="hero-why">
+        <ScoreParts play={play} weights={weights} />
+        <OddsLine play={play} />
+      </div>
 
       {play.warnings.length > 0 && (
         <ul className="hero-warnings">
@@ -189,23 +203,23 @@ function PlayCard({ play, onOpenPayoff }) {
       <div className="play-head">
         <div>
           <div className="play-symbol">{play.symbol}</div>
-          <div className="play-strategy">{strategyLabel(play.strategy)}</div>
+          <div className="play-strategy first-cap">{strategyLabel(play.strategy)}</div>
         </div>
         <ScoreRing score={play.score} />
       </div>
-      <div className="play-legs">{legText(play)}</div>
+      <Legs play={play} />
       <div className="play-metrics">
         <Metric label="credit" value={num(play.credit)} />
         <Metric label="profit" value={money(play.max_profit)} />
-        <Metric label="POP" value={pct(play.probability_of_profit, 0)} />
+        <Metric label="win odds" value={pct(play.probability_of_profit, 0)} />
         {play.breakeven_win_rate !== null ? (
-          <Metric label="to break even" value={pct(play.breakeven_win_rate, 0)} />
+          <Metric label="needs" value={pct(play.breakeven_win_rate, 0)} />
         ) : (
           <Metric label="if it wins" value={pct(play.return_on_capital, 1)} />
         )}
       </div>
       <div className="play-foot">
-        {play.expiry} &middot; {play.dte}d
+        {dayLabel(play.expiry)} &middot; {play.dte} days
       </div>
     </button>
   );
@@ -220,12 +234,12 @@ function BlockedCard({ item }) {
       <div className="play-head">
         <div>
           <div className="play-symbol">{play.symbol}</div>
-          <div className="play-strategy">{strategyLabel(play.strategy)}</div>
+          <div className="play-strategy first-cap">{strategyLabel(play.strategy)}</div>
         </div>
         <ScoreRing score={play.score} muted />
       </div>
-      <div className="play-legs">{legText(play)}</div>
-      <div className="blocker-line">
+      <Legs play={play} />
+      <div className="blocker-line first-cap">
         {countdown === null ? "blocked by" : "waiting on"} {reasonLabel(item.blocker)}
       </div>
       {countdown !== null && (
@@ -234,7 +248,7 @@ function BlockedCard({ item }) {
         </div>
       )}
       <div className="play-foot">
-        {play.expiry} &middot; {play.dte}d
+        {dayLabel(play.expiry)} &middot; {play.dte} days
       </div>
     </div>
   );

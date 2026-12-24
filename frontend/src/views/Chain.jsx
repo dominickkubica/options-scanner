@@ -9,7 +9,7 @@ import {
   Provenance,
   useAsync,
 } from "../components/common.jsx";
-import { count, heat, normalize, num, pct, vol } from "../format.js";
+import { count, dayLabel, heat, normalize, num, pct, reasonLabel, vol } from "../format.js";
 
 // The full grid, calls on the left, puts on the right, strikes down the middle.
 //
@@ -55,6 +55,17 @@ const BANDS = [
   { label: "wide (25%)", value: 0.25 },
   { label: "every listed strike", value: null },
 ];
+
+// The refusal in a word or two, so both sides of the chain fit across the page. The cell's
+// tooltip has it in full.
+const SHORT_REASONS = {
+  below_intrinsic: "no time value",
+  no_two_sided_market: "no market",
+  spread_too_wide: "wide spread",
+};
+
+const shortReason = (reason) =>
+  reason ? SHORT_REASONS[reason] || reasonLabel(reason) : "n/a";
 
 export default function Chain({ symbol, expiries, expiry, onExpiry, live }) {
   const { data, error, loading } = useAsync(() => api.chain(symbol, expiry), [symbol, expiry], {
@@ -121,7 +132,7 @@ export default function Chain({ symbol, expiries, expiry, onExpiry, live }) {
 
   return (
     <Panel
-      title={`Chain ${data.expiry} (${cycle ? cycle.dte : data.dte} DTE)`}
+      title={`${dayLabel(data.expiry)} chain, ${cycle ? cycle.dte : data.dte} days`}
       right={
         cycle ? (
           <LiveProvenance cycle={cycle} connection={live.connection} status={live.status} />
@@ -155,7 +166,7 @@ export default function Chain({ symbol, expiries, expiry, onExpiry, live }) {
           >
             {expiries.map((item) => (
               <option key={item.expiry} value={item.expiry}>
-                {item.expiry} ({item.dte}d, {count(item.contracts)} contracts,{" "}
+                {dayLabel(item.expiry)} ({item.dte}d, {count(item.contracts)} contracts,{" "}
                 {pct(item.solve_rate, 0)} solved)
               </option>
             ))}
@@ -265,9 +276,9 @@ function Side({ contract, ivScale, volumeScale, side }) {
         key="iv"
         className={contract.iv === null ? "missing" : ""}
         style={{ background: contract.iv === null ? "transparent" : heat(ivScale(contract.iv)) }}
-        title={contract.reject_reason ? `no implied vol: ${contract.reject_reason}` : undefined}
+        title={contract.reject_reason ? `No implied volatility: ${reasonLabel(contract.reject_reason)}` : undefined}
       >
-        {contract.iv === null ? contract.reject_reason || "n/a" : vol(contract.iv)}
+        {contract.iv === null ? shortReason(contract.reject_reason) : vol(contract.iv)}
       </td>
     ),
     volume: (

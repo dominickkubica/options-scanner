@@ -12,7 +12,7 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
-from optscan.models import Right
+from optscan.models import PriceBar, Right
 from optscan.providers.errors import (
     NoDataAvailable,
     ProviderUnavailable,
@@ -25,6 +25,7 @@ from optscan.providers.yfinance_provider import (
     _clean_float,
     _clean_int,
     _clean_timestamp,
+    without_running_totals,
 )
 
 EXPIRY = date(2026, 8, 21)
@@ -434,3 +435,44 @@ class TestExpirations:
         provider = YFinanceProvider()
         monkeypatch.setattr(provider, "_ticker", lambda symbol: SimpleNamespace(options=()))
         assert provider.get_expirations("BRK-A") == []
+
+
+def test_a_minute_carrying_the_whole_days_volume_is_blanked():
+    # QQQ's own numbers from 2026-12-24, scaled down: the bad minute was 1.010 times the
+    # sum before it, and an ordinary heavy minute was a third of it.
+    volumes = [100] * 12 + [1212, 400, 90, 1709, 80]
+    bars = [
+        PriceBar(
+            symbol="QQQ",
+            ts=datetime(2026, 12, 24, 14, 30 + index, tzinfo=UTC),
+            open=1.0,
+            high=1.0,
+            low=1.0,
+            close=1.0,
+            volume=volume,
+            fetched_at=datetime(2026, 12, 24, 16, tzinfo=UTC),
+            source="yfinance",
+        )
+        for index, volume in enumerate(volumes)
+    ]
+    # 12 x 100 = 1200 before the first, then 1200 + 400 + 90 = 1690 before the second.
+    kept = [bar.volume for bar in without_running_totals(bars)]
+    assert kept == [100] * 12 + [None, 400, 90, None, 80]
+
+
+def test_an_early_minute_equal_to_the_rest_is_believed():
+    bars = [
+        PriceBar(
+            symbol="QQQ",
+            ts=datetime(2026, 12, 24, 14, 30 + index, tzinfo=UTC),
+            open=1.0,
+            high=1.0,
+            low=1.0,
+            close=1.0,
+            volume=100,
+            fetched_at=datetime(2026, 12, 24, 16, tzinfo=UTC),
+            source="yfinance",
+        )
+        for index in range(2)
+    ]
+    assert [bar.volume for bar in without_running_totals(bars)] == [100, 100]

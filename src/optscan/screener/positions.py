@@ -128,7 +128,7 @@ def mark_position(
     if missing:
         notes.append(
             "This position has no profit and loss because "
-            + "; ".join(missing)
+            + "; ".join(dict.fromkeys(missing))
             + ". A partial mark would read as a real number."
         )
 

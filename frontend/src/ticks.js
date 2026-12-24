@@ -31,6 +31,7 @@ export function isConnected() {
 }
 
 const listeners = new Map();
+const lateListeners = new Map();
 const latest = new Map();
 //: Where a contract tracking the stock puts it. Held apart from the trades on purpose:
 //: nothing that builds a candle or a quote reads this.
@@ -42,8 +43,16 @@ const regular = new Map();
 function deliver(message) {
   const { session, ticks } = JSON.parse(message.data);
   const bySymbol = new Map();
-  for (const [symbol, price, at, volume, source] of ticks) {
+  const lateBySymbol = new Map();
+  for (const [symbol, price, at, volume, source, late] of ticks) {
     const tick = { price, at, volume, source, session };
+    // A trade that arrived after a newer one. It belongs to a candle already passed, and
+    // nothing that shows a price may take it for the current one.
+    if (late) {
+      if (!lateBySymbol.has(symbol)) lateBySymbol.set(symbol, []);
+      lateBySymbol.get(symbol).push(tick);
+      continue;
+    }
     if (!bySymbol.has(symbol)) bySymbol.set(symbol, []);
     bySymbol.get(symbol).push(tick);
     latest.set(symbol, tick);
@@ -51,6 +60,9 @@ function deliver(message) {
   }
   for (const [symbol, batch] of bySymbol) {
     for (const listener of listeners.get(symbol) || []) listener(batch);
+  }
+  for (const [symbol, late] of lateBySymbol) {
+    for (const listener of lateListeners.get(symbol) || []) listener(late);
   }
 }
 
@@ -129,6 +141,13 @@ export function onTicks(symbol, listener) {
   if (!listeners.has(symbol)) listeners.set(symbol, new Set());
   listeners.get(symbol).add(listener);
   return () => listeners.get(symbol)?.delete(listener);
+}
+
+/** The same, for trades that arrived out of order. Only a chart of seconds wants them. */
+export function onLateTicks(symbol, listener) {
+  if (!lateListeners.has(symbol)) lateListeners.set(symbol, new Set());
+  lateListeners.get(symbol).add(listener);
+  return () => lateListeners.get(symbol)?.delete(listener);
 }
 
 /** The newest trade seen in a symbol, or undefined. */

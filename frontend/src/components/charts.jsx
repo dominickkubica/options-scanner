@@ -10,7 +10,7 @@
 // not a zero, which is why the path builder breaks the line rather than bridging it.
 
 import { Ring } from "./chart/draw.jsx";
-import { count, pct, vol } from "../format.js";
+import { count, pct, readableDays, vol } from "../format.js";
 
 export function IvRankGauge({ ivRank, note }) {
   if (!ivRank) {
@@ -62,11 +62,11 @@ export function IvRankGauge({ ivRank, note }) {
           </div>
         </div>
       </div>
-      {ivRank.caveat && <div className="chart-note">{ivRank.caveat}</div>}
+      {ivRank.caveat && <div className="chart-note">{readableDays(ivRank.caveat)}</div>}
       {/* Which series the rank is measured against: a Cboe index, a vendor export or
           this project's own captures. The API has always sent it and the gauge never
           showed it, so a rank drawn from VIX looked exactly like one from nothing. */}
-      {ivRank.source_note && <div className="chart-note">{ivRank.source_note}</div>}
+      {ivRank.source_note && <div className="chart-note">{readableDays(ivRank.source_note)}</div>}
     </div>
   );
 }

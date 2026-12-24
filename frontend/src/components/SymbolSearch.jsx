@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api.js";
-import { pct } from "../format.js";
+import { groupLabel, pct } from "../format.js";
 
 // Ticker search, with the one distinction this whole screen exists to make visible.
 //
@@ -111,7 +111,7 @@ export default function SymbolSearch({ onSelect, onChanged, groups = {}, autoFoc
               setOpen(true);
             }}
           >
-            all
+            All
           </button>
           {groupNames.map((name) => (
             <button
@@ -123,7 +123,7 @@ export default function SymbolSearch({ onSelect, onChanged, groups = {}, autoFoc
                 setOpen(true);
               }}
             >
-              {name.replace(/_/g, " ")}
+              {groupLabel(name)}
               <span className="chip-count">{groups[name]}</span>
             </button>
           ))}
@@ -153,7 +153,7 @@ export default function SymbolSearch({ onSelect, onChanged, groups = {}, autoFoc
                     now and the one that explains an empty screener. */}
                 <span className={entry.screenable ? "good" : "provenance"}>{entry.status}</span>
                 {entry.groups.length > 0 && (
-                  <span className="search-tags">{entry.groups.join(" · ").replace(/_/g, " ")}</span>
+                  <span className="search-tags">{entry.groups.map(groupLabel).join(" · ")}</span>
                 )}
               </span>
               {entry.change_pct !== null && entry.change_pct !== undefined && (

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { api } from "../api.js";
 import { PayoffChart } from "../components/charts.jsx";
 import { ErrorBox, Note, Panel, Provenance, Stat } from "../components/common.jsx";
-import { money, num, vol } from "../format.js";
+import { dayLabel, money, num, vol } from "../format.js";
 
 // Build a position and see what it pays.
 //
@@ -116,7 +116,7 @@ export default function Payoff({ symbol, expiries, initialPosition, onConsumed }
             >
               {expiries.map((item) => (
                 <option key={item.expiry} value={item.expiry}>
-                  {item.expiry} ({item.dte}d)
+                  {dayLabel(item.expiry)} ({item.dte}d)
                 </option>
               ))}
             </select>
@@ -164,7 +164,7 @@ export default function Payoff({ symbol, expiries, initialPosition, onConsumed }
 
         {legs.length === 0 ? (
           <div className="empty-state">
-            Add a leg, or open one from a row in the candidates table. Only strikes with
+            Add a leg, or open one from Best plays. Only strikes with
             a two sided market in this snapshot are offered, because a leg with no mid
             has no price and therefore no payoff.
           </div>
@@ -245,7 +245,7 @@ export default function Payoff({ symbol, expiries, initialPosition, onConsumed }
 
       {result && (
         <Panel
-          title={`Payoff at expiry and at T plus zero (${result.dte} DTE)`}
+          title={`Payoff at expiry and today, ${result.dte} days out`}
           right={<Provenance provenance={result.provenance} />}
         >
           {result.note && <Note>{result.note}</Note>}

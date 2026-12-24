@@ -82,10 +82,13 @@ export const api = {
     request(`/symbols/${encodeURIComponent(symbol)}/chain${query({ expiry })}`),
   // `session` asks for one named day at an intraday interval, which is a different
   // question from a rolling window and is why it is not just another `days` value.
-  history: (symbol, { days, interval, session } = {}) =>
+  // `before` asks for the page of candles that ends there.
+  history: (symbol, { days, interval, session, before } = {}) =>
     request(
-      `/symbols/${encodeURIComponent(symbol)}/history${query({ days, interval, session })}`,
+      `/symbols/${encodeURIComponent(symbol)}/history${query({ days, interval, session, before })}`,
     ),
+  /** The last hour of trades, for candles finer than any vendor serves. */
+  tape: (symbol, before) => request(`/live/tape${query({ symbol, before })}`),
   // Never cached. News ages out of relevance in hours, so a cached copy would look
   // current and be a day old.
   news: (symbol, limit) =>

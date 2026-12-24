@@ -1,6 +1,6 @@
 import { Component, useCallback, useEffect, useState } from "react";
 import { api } from "../api.js";
-import { age, duration, num } from "../format.js";
+import { age, dayLabel, duration, momentLabel, num, readableDays } from "../format.js";
 import Icon from "./Icon.jsx";
 import { CONNECTION, LIVE_STATES, cycleAge, cycleOverdue } from "../live.js";
 import { isSettled } from "../ticks.js";
@@ -100,7 +100,7 @@ export function Provenance({ provenance, label = "captured" }) {
       <span className={`badge ${provenance.stale ? "stale" : "fresh"}`}>
         {provenance.stale ? "stale" : "fresh"}
       </span>{" "}
-      {label} {when.toLocaleString()} ({age(provenance.age_seconds)}) via {provenance.source}
+      {label} {momentLabel(when)} ({age(provenance.age_seconds)}) via {provenance.source}
     </span>
   );
 }
@@ -230,28 +230,36 @@ export function ConnectionBadge({ status, connection, cycle }) {
   const label = stalled ? "not updating" : unreachable ? "reconnecting" : state.label;
 
   return (
-    <div className={`connection ${tone}`} title={status.detail || undefined}>
+    <div className={`connection ${tone} market-${status.session}`} title={status.detail || undefined}>
       <span className="dot" />
       {/* Off is about option chains alone. Beside prices that move it read as a fault. */}
       {status.state !== "disabled" && <span className="label">{label}</span>}
-      <span className="session">market {status.session}</span>
+      <span className="session">Market {status.session}</span>
     </div>
   );
 }
 
 export function Note({ children }) {
   if (!children) return null;
-  return <div className="note">{children}</div>;
+  return (
+    <div className="note">
+      {typeof children === "string" ? readableDays(children) : children}
+    </div>
+  );
 }
 
 export function Notes({ items }) {
   if (!items || items.length === 0) return null;
+  if (items.length === 1) return <Note>{items[0]}</Note>;
+  // One card with a list in it. A card each stacked five of them above the numbers.
   return (
-    <>
-      {items.map((text, index) => (
-        <Note key={index}>{text}</Note>
-      ))}
-    </>
+    <div className="note">
+      <ul>
+        {items.map((text, index) => (
+          <li key={index}>{readableDays(text)}</li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -356,11 +364,18 @@ export function Panel({ title, right, children }) {
   );
 }
 
-export function Stat({ label, value, hint }) {
+const ISO_DAY = /^\d{4}-\d\d-\d\d$/;
+
+export function Stat({ label, value, hint, tone = "" }) {
+  const text = typeof value === "string" ? value : null;
+  // A figure is what the eye should land on, so words are set smaller and a gap quieter.
+  const kind = text === "n/a" || text === "-" ? "none" : text && !/\d/.test(text) ? "words" : "";
   return (
     <div className="stat">
       <div className="label">{label}</div>
-      <div className="value">{value}</div>
+      <div className={`value ${kind} ${tone}`}>
+        {text && ISO_DAY.test(text) ? dayLabel(text) : value}
+      </div>
       {hint && <div className="provenance">{hint}</div>}
     </div>
   );

@@ -27,7 +27,12 @@ export function vol(value) {
 export function money(value, digits = 0) {
   if (absent(value)) return MISSING;
   const sign = value < 0 ? "-" : "";
-  return `${sign}$${Math.abs(Number(value)).toFixed(digits)}`;
+  const size = Math.abs(Number(value)).toLocaleString("en-US", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+  // A loss of forty cents shown in whole dollars is nothing, not minus nothing.
+  return /[1-9]/.test(size) ? `${sign}$${size}` : `$${size}`;
 }
 
 export function count(value) {
@@ -64,6 +69,40 @@ export function duration(seconds) {
   const minutes = seconds / 60;
   if (minutes < 60) return `${Math.round(minutes)}m`;
   return `${Math.round(minutes / 60)}h`;
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+// An ISO day the way a person writes it. Read as text: handed to Date it would be midnight
+// in London and print as the day before anywhere west of there.
+export function dayLabel(iso, { year = true } = {}) {
+  if (absent(iso)) return MISSING;
+  const [y, m, d] = String(iso).slice(0, 10).split("-").map(Number);
+  if (!MONTHS[m - 1] || !d) return String(iso);
+  return `${MONTHS[m - 1]} ${d}${year ? `, ${y}` : ""}`;
+}
+
+/** The same for any day written inside a sentence the server sent. */
+export function readableDays(text) {
+  return String(text).replace(/\b\d{4}-\d\d-\d\d\b/g, (iso) => dayLabel(iso));
+}
+
+/** A moment, to the minute, in the reader's own clock. */
+export function momentLabel(at) {
+  return new Date(at).toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+const GROUPS = { etf: "ETFs", sp500_large: "S&P 500 large" };
+
+/** A symbol group's name as a heading rather than as the key it is stored under. */
+export function groupLabel(key) {
+  const words = String(key).replace(/_/g, " ");
+  return GROUPS[key] || words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 export function strategyLabel(value) {

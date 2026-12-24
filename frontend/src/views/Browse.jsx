@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import { ErrorBox, Note, Panel, useAsync } from "../components/common.jsx";
-import { money, pct } from "../format.js";
+import { dayLabel, groupLabel, money, pct } from "../format.js";
 
 // Every symbol in a group, as a table you can pin from.
 //
@@ -60,7 +60,7 @@ export default function Browse({ group, onSelectGroup, onSelect }) {
   return (
     <div>
       <Panel
-        title="Browse"
+        title={group ? groupLabel(group) : "All tickers"}
         right={
           <span className="provenance">
             {rows.length} shown · {pinnedHere} pinned
@@ -77,7 +77,7 @@ export default function Browse({ group, onSelectGroup, onSelect }) {
                 className={`chip ${group === name ? "active" : ""}`}
                 onClick={() => onSelectGroup?.(group === name ? null : name)}
               >
-                {name.replace(/_/g, " ")}
+                {groupLabel(name)}
                 <span className="chip-count">{groups[name]}</span>
               </button>
             ))}
@@ -87,7 +87,7 @@ export default function Browse({ group, onSelectGroup, onSelect }) {
             onClick={() => setOnlyScreenable((value) => !value)}
             title="Only symbols with a captured option chain, which is the only kind the screener can use."
           >
-            screenable only
+            Screenable only
           </button>
         </div>
 
@@ -112,7 +112,7 @@ export default function Browse({ group, onSelectGroup, onSelect }) {
                   <th className="num">Change</th>
                   <th className="num">Sessions</th>
                   <th>Groups</th>
-                  <th>Held</th>
+                  <th>Option chains</th>
                 </tr>
               </thead>
               <tbody>
@@ -153,11 +153,13 @@ export default function Browse({ group, onSelectGroup, onSelect }) {
                     >
                       {row.change_pct === null || row.change_pct === undefined
                         ? "n/a"
-                        : pct(row.change_pct, 2)}
+                        : `${row.change_pct > 0 ? "+" : ""}${pct(row.change_pct, 2)}`}
                     </td>
                     <td className="num">{row.price_sessions.toLocaleString()}</td>
-                    <td className="provenance">{row.groups.join(" · ").replace(/_/g, " ")}</td>
-                    <td className={row.screenable ? "good" : "provenance"}>{row.status}</td>
+                    <td className="provenance">{row.groups.map(groupLabel).join(" · ")}</td>
+                    <td className={row.screenable ? "up" : "provenance"} title={row.status}>
+                      {row.screenable ? `Through ${dayLabel(row.last_capture)}` : "None"}
+                    </td>
                   </tr>
                 ))}
               </tbody>

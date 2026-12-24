@@ -25,6 +25,7 @@ Every route, all under `/api`. *Uses* is what the endpoint reaches through optsc
 | `/leads` | GET | `api/routers/ideas.py` | jobs/leads.py: MIN_TRADES, MIN_WEEKS, standings | `Ideas` |
 | `/live/status` | GET | `api/routers/live.py` | api/deps.py: live_hub | `App` |
 | `/live/stream` | GET | `api/routers/live.py` | api/deps.py: live_hub | `live` |
+| `/live/tape` | GET | `api/routers/live.py` | api/deps.py: older_trades, recent_trades | `components/chart/useLiveBars`, `components/chart/useOlderBars` |
 | `/live/ticks` | GET | `api/routers/live.py` | api/deps.py: tick_hub; live/ticker.py: ESTIMATE, estimate_wait | `ticks` |
 | `/payoff` | POST | `api/routers/payoff.py` | analytics/payoff.py: DEFAULT_RANGE, build_payoff; api/routers/symbols.py: require_symbol; api/views.py: payoff_view | `Payoff` |
 | `/positions` | GET | `api/routers/positions.py` | api/views.py: portfolio_view; jobs/manage.py: run_manage; providers/: ProviderError | `Positions` |
@@ -36,7 +37,7 @@ Every route, all under `/api`. *Uses* is what the endpoint reaches through optsc
 | `/symbols/{symbol}` | GET | `api/routers/symbols.py` | api/deps.py: solved_symbol; api/views.py: symbol_summary_view | `App`, `Underlying` |
 | `/symbols/{symbol}/chain` | GET | `api/routers/symbols.py` | api/deps.py: solved_symbol; api/views.py: chain_view | `Chain`, `Payoff`, `Underlying` |
 | `/symbols/{symbol}/gex` | GET | `api/routers/levels.py` | analytics/gex.py: OiRow, build_profile; analytics/greeks.py: time_to_expiry; api/deps.py: MAX_OI_EXPIRIES, live_quotes, make_provenance, oi_chain, oi_expiries, vendor_symbol; api/views.py: gex_view; market_calendar.py: market_local_date, previous_trading_day, session_state; tickers.py: normalize_ticker | `Gex`, `Underlying` |
-| `/symbols/{symbol}/history` | GET | `api/routers/symbols.py` | api/deps.py: DAILY_INTERVAL, price_history; api/views.py: history_view | `Home`, `Underlying` |
+| `/symbols/{symbol}/history` | GET | `api/routers/symbols.py` | api/deps.py: DAILY_INTERVAL, older_bars, price_history; api/views.py: history_view | `Home`, `Underlying`, `components/chart/PriceChart`, `components/chart/useOlderBars` |
 | `/symbols/{symbol}/levels` | GET | `api/routers/levels.py` | analytics/levels.py: build_levels; api/deps.py: price_history, solved_symbol; api/views.py: levels_view | `Levels`, `Underlying` |
 | `/symbols/{symbol}/news` | GET | `api/routers/symbols.py` | api/deps.py: remembered; providers/: get_news_provider; providers/errors.py: NoDataAvailable, ProviderError | `News`, `Underlying` |
 | `/watchlist` | GET | `api/routers/watchlist.py` | api/deps.py: live_quotes; api/routers/quotes.py: quote_views; catalogue.py: last_capture; storage/db.py: list_watchlist, seed_watchlist, session | `App` |
@@ -50,9 +51,10 @@ Each `_TimedCache`, the TTL constants used where it is filled, and the functions
 |---|---|---|---|---|
 | `_ANSWERS` | 128 | none (until replaced) | `remembered` | `clear_caches`, `clear_live_caches` |
 | `_EVENTS` | MAX_CACHED_SYMBOLS | none (until replaced) | `event_window` | `clear_caches` |
-| `_HISTORY` | MAX_CACHED_SYMBOLS | HISTORY_TTL_SECONDS = 900.0 s, INTRADAY_TTL_SECONDS = 15.0 s | `price_history` | `clear_caches`, `clear_live_caches` |
+| `_HISTORY` | MAX_CACHED_SYMBOLS | HISTORY_TTL_SECONDS = 900.0 s, INTRADAY_TTL_SECONDS = 15.0 s | `_older`, `price_history` | `clear_caches`, `clear_live_caches` |
 | `_LIVE_CHAINS` | 8 | LIVE_CHAIN_TTL_SECONDS = 20.0 s | `_fetch_live_chain` | `clear_caches`, `clear_live_caches` |
 | `_OI_CHAINS` | 64 | OI_CHAIN_TTL_SECONDS = 300.0 s | `oi_chain` | `clear_caches`, `clear_live_caches` |
 | `_OI_EXPIRIES` | 16 | OI_EXPIRIES_TTL_SECONDS = 900.0 s | `oi_expiries` | `clear_caches`, `clear_live_caches` |
 | `_QUOTES` | 128 | FORMING_QUOTE_TTL_SECONDS = 15.0 s, QUOTE_TTL_SECONDS = 5.0 s | `live_quotes` | `clear_caches`, `clear_live_caches` |
 | `_SOLVED` | MAX_CACHED_SYMBOLS | none (until replaced) | `_solve` | `clear_caches` |
+| `_TAPES` | 16 | TAPE_TTL_SECONDS = 60.0 s | `recent_trades` | `clear_caches`, `clear_live_caches` |

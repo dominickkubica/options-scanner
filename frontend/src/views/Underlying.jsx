@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api.js";
-import PriceChart, { INDICATOR_WARMUP } from "../components/chart/PriceChart.jsx";
+import PriceChart from "../components/chart/PriceChart.jsx";
 import { IvRankGauge, SkewCurve, TermStructure } from "../components/charts.jsx";
-import { easternDay } from "../components/chart/liveBars.js";
+import { easternDay, servedInterval } from "../components/chart/liveBars.js";
 import { ErrorBox, Note, Panel, Provenance, Stat, prefetch, useAsync } from "../components/common.jsx";
-import { count, num, pct, vol } from "../format.js";
+import { count, dayLabel, num, pct, vol } from "../format.js";
 
-//: Six months of sessions.
-const DEFAULT_DAYS = 126;
+//: Sessions a chart asks for first: what it opens on, and enough before it for a 200 day
+//: average to reach the left edge. The chart loads the rest itself.
+const FIRST_SESSIONS = 330;
 
 //: How often the chart re-asks the server while it is open. Matched to the server's own
 //: intraday cache: asking faster returns the identical payload and spends a request to
@@ -29,7 +30,7 @@ let hovering = null;
  * Handlers that fetch what a symbol's page opens with while the pointer rests on its name.
  * Resting, not passing: running down the list must not ask for every name in it.
  */
-const first = { days: DEFAULT_DAYS + INDICATOR_WARMUP, interval: "1Day", session: null };
+const first = { days: FIRST_SESSIONS, interval: "1Day", session: null };
 
 export function prefetchChart(symbol) {
   prefetch(historyKey(symbol, first), () => api.history(symbol, first));
@@ -84,30 +85,22 @@ export function prefetchOnHover(symbol) {
 // which symbol it was made every click cost both requests, one after the other.
 export default function Underlying({ symbol, summary, summaryLoading = false, refresh = 0 }) {
   const ticker = symbol;
-  // Sessions of history, not calendar days: the endpoint returns one bar per unit. 126
-  // is six months of trading, and is the chart's default window.
-  const [days, setDays] = useState(DEFAULT_DAYS);
   const [chosenExpiry, setSkewExpiry] = useState(null);
   // Intraday drill-in. `session` set means the chart is showing one named day
   // rather than a rolling window, which is a different question and gets its own
   // header rather than being folded into the interval control.
   const [interval, setInterval] = useState("1Day");
   const [session, setSession] = useState(null);
-
-  // Extra leading bars so the long indicators have a window to fill. A 200 day moving
-  // average on a six month chart is not a contradiction: the average needs 200 sessions
-  // of history, not 200 sessions on screen, and refusing it because the *window* is
-  // short confuses what is being drawn with what is being looked at. The chart shows the
-  // requested window and keeps the warmup off to the left, one scroll away.
+  // Candles under a minute are built in the browser. The minute bars are still asked for:
+  // the session's open, which the day's move is measured from, is in them.
+  const served = servedInterval(interval);
+  const asked = { days: FIRST_SESSIONS, interval: served, session };
   const history = useAsync(
-    () => api.history(ticker, { days: days + INDICATOR_WARMUP, interval, session }),
-    [ticker, days, interval, session, refresh],
-    {
-      keepOnError: true,
-      cacheKey: historyKey(ticker, { days: days + INDICATOR_WARMUP, interval, session }),
-    },
+    () => api.history(ticker, asked),
+    [ticker, served, session, refresh],
+    { keepOnError: true, cacheKey: historyKey(ticker, asked) },
   );
-  // Changing the interval or the window keeps the old candles up until the new ones land.
+  // Changing the interval keeps the old candles up until the new ones land.
   // Changing the symbol never does.
   const kept = useRef(null);
   if (history.data) kept.current = { ticker, session, data: history.data };
@@ -133,7 +126,7 @@ export default function Underlying({ symbol, summary, summaryLoading = false, re
       if (!document.hidden) reloadHistory();
     }, (session ? SESSION_REFRESH_SECONDS : CHART_REFRESH_SECONDS) * 1000);
     return () => window.clearInterval(timer);
-  }, [ticker, interval, days, session, reloadHistory]);
+  }, [ticker, served, session, reloadHistory]);
   // Opens on the first expiry after today. One that settles today has few strikes left
   // with a two sided market, and its smile is mostly the ones deep in the money.
   const held = summary?.expiries.some((item) => item.expiry === chosenExpiry);
@@ -181,7 +174,7 @@ export default function Underlying({ symbol, summary, summaryLoading = false, re
           <Stat label="expiries captured" value={summary.expiries.length} />
           <Stat
             label="earnings"
-            value={summary.earnings_date || (summary.events_checked ? "none scheduled" : "not checked")}
+            value={summary.earnings_date ? summary.earnings_date : (summary.events_checked ? "none scheduled" : "not checked")}
           />
           <Stat
             label="ex dividend"
@@ -191,9 +184,6 @@ export default function Underlying({ symbol, summary, summaryLoading = false, re
       </Panel>
       )}
 
-      {/* The window control lives inside the chart now, alongside the interval and the
-          indicators, because they are one decision made in one place. The panel title
-          therefore names the series rather than the window. */}
       <Panel
         title="Price"
         right={<Provenance provenance={shown?.provenance} label="fetched" />}
@@ -205,8 +195,6 @@ export default function Underlying({ symbol, summary, summaryLoading = false, re
           bars={shown?.bars}
           settled={Boolean(history.data)}
           loading={history.loading}
-          days={days}
-          onDaysChange={setDays}
           interval={interval}
           onIntervalChange={setInterval}
           session={session}
@@ -214,9 +202,8 @@ export default function Underlying({ symbol, summary, summaryLoading = false, re
           onBackToDaily={backToDaily}
         />
         <div className="chart-note">
-          {session
-            ? "One session, intraday, moving with each trade while it is today's. Prices outside market hours can come without a volume. Bounded to the calendar day rather than to market hours, so the pre and post market bars are included: on a quiet name those are often the whole reason to open a day."
-            : "Daily candles are read from stored history, so they work for any synced symbol. Weekly and monthly are those same bars grouped, not a second series. Click a candle to open that day."}
+          Scroll left for older candles, zoom with the wheel, double click to reset.
+          {session ? "" : " Click a candle to open that day."}
         </div>
       </Panel>
 
@@ -255,7 +242,7 @@ export default function Underlying({ symbol, summary, summaryLoading = false, re
             >
               {summary.expiries.map((item) => (
                 <option key={item.expiry} value={item.expiry}>
-                  {item.expiry} ({item.dte}d)
+                  {dayLabel(item.expiry)} ({item.dte}d)
                 </option>
               ))}
             </select>
@@ -291,7 +278,7 @@ export default function Underlying({ symbol, summary, summaryLoading = false, re
             <tbody>
               {summary.expiries.map((item) => (
                 <tr key={item.expiry}>
-                  <td className="left">{item.expiry}</td>
+                  <td className="left">{dayLabel(item.expiry)}</td>
                   <td>{item.dte}</td>
                   <td className={item.atm_iv === null ? "missing" : ""}>{vol(item.atm_iv)}</td>
                   <td className={item.expected_move === null ? "missing" : ""}>

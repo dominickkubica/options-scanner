@@ -1,7 +1,7 @@
 import { Fragment, useState } from "react";
 import { api } from "../api.js";
-import { ErrorBox, Note, Notes, Panel, useAsync } from "../components/common.jsx";
-import { num } from "../format.js";
+import { ErrorBox, Note, Notes, Panel, Stat, useAsync } from "../components/common.jsx";
+import { dayLabel, money, num, readableDays, strategyLabel } from "../format.js";
 
 // Trade ideas: symbols triggering a strategy that survived validation.
 //
@@ -28,7 +28,7 @@ import { num } from "../format.js";
 // two hundred, so the cost belongs next to the symbol rather than in a footnote.
 
 const STATUS_TONE = {
-  supported: "sev sev-high",
+  supported: "sev sev-good",
   provisional: "sev sev-low",
   retired: "sev sev-quiet",
 };
@@ -49,7 +49,7 @@ function StrategyCard({ strategy }) {
         </span>
         <strong>{strategy.label}</strong>
         <button type="button" className="link-btn" onClick={() => setOpen(!open)}>
-          {open ? "less" : "caveats"}
+          {open ? "Hide caveats" : "Caveats"}
         </button>
       </div>
 
@@ -59,20 +59,20 @@ function StrategyCard({ strategy }) {
         <>
           <div className="idea-evidence">
             <span>
-              <em>edge</em> {pct(evidence.edge)}
+              <em>Edge</em> {pct(evidence.edge)}
             </span>
             <span>
-              <em>p</em> {evidence.p_value.toFixed(3)}
+              <em>p-value</em> {evidence.p_value.toFixed(3)}
             </span>
             <span>
-              <em>blocks</em> {evidence.blocks}
+              <em>Independent periods</em> {evidence.blocks}
             </span>
             <span>
-              <em>net/trade</em> {pct(evidence.net_return)}
+              <em>After costs, per trade</em> {pct(evidence.net_return)}
             </span>
           </div>
           <div className="chart-note">
-            Tested on {evidence.tested_on}. Costs: {evidence.cost_basis}.
+            {readableDays(`Tested on ${evidence.tested_on}. Costs: ${evidence.cost_basis}.`)}
           </div>
           {open && (
             <ul className="idea-caveats">
@@ -100,7 +100,7 @@ function LeadsPanel() {
   return (
     <Panel
       title="On trial"
-      right={<span className="muted">paper trades since {data.leads[0]?.since}</span>}
+      right={<span className="muted">paper trades since {dayLabel(data.leads[0]?.since)}</span>}
     >
       <Note>
         These looked good on past data and are not proven. Each is traded on paper every
@@ -162,7 +162,7 @@ export default function Ideas({ onSelect }) {
         title="Triggering now"
         right={
           <label className="inline-control">
-            within
+            Within
             <select
               value={freshness}
               onChange={(event) => setFreshness(Number(event.target.value))}
@@ -223,7 +223,7 @@ export default function Ideas({ onSelect }) {
                       {row.cost_bp.toFixed(0)} bp
                     </td>
                     <td>{row.horizon}d</td>
-                    <td className="left muted">{row.strategy}</td>
+                    <td className="left muted first-cap">{strategyLabel(row.strategy)}</td>
                   </tr>
                   {(row.spread_plan || row.spread_plan_note) && (
                     <tr>
@@ -273,32 +273,43 @@ export default function Ideas({ onSelect }) {
 // overnight study found the fill and not the signal decides whether this trade makes
 // money: +11.7% a trade at 5% of the debit given up each way, -8.8% at 15%. A plan that
 // showed strikes and buried the walk-away price would be showing the less important half.
+const strike = (value) => num(value, value % 1 ? 1 : 0);
+
 function SpreadPlan({ plan, note }) {
   if (!plan) {
     return <div className="chart-note">No spread plan: {note}</div>;
   }
   return (
-    <div className="chart-note spread-plan">
-      <div>
-        <strong>
-          Buy {num(plan.long_strike, plan.long_strike % 1 ? 1 : 0)}C / sell{" "}
-          {num(plan.short_strike, plan.short_strike % 1 ? 1 : 0)}C, exp {plan.expiry} (
-          {plan.dte}d)
-        </strong>{" "}
-        at the {plan.entry_session} open. Debit {num(plan.debit)} (
-        {plan.quoted ? "mid" : "model estimate"}), limit {num(plan.limit)}, walk away above{" "}
-        {num(plan.walk_away)}. Max loss ${plan.max_loss.toFixed(0)}. Close at the{" "}
-        {plan.exit_session} close, win or lose.
+    <div className="spread-plan">
+      <div className="legs">
+        <span className="leg buy">
+          <em>Buy</em> {strike(plan.long_strike)} call
+        </span>
+        <span className="leg sell">
+          <em>Sell</em> {strike(plan.short_strike)} call
+        </span>
+        <span className="spread-expiry">
+          Expires {dayLabel(plan.expiry)}, {plan.dte} days
+        </span>
+      </div>
+      <div className="stats">
+        <Stat label="debit" value={num(plan.debit)} hint={plan.quoted ? "mid" : "model estimate"} />
+        <Stat label="limit" value={num(plan.limit)} hint="most to offer" />
+        <Stat label="walk away above" value={num(plan.walk_away)} />
+        <Stat label="max loss" value={money(plan.max_loss)} />
+        <Stat label="enter" value={dayLabel(plan.entry_session, { year: false })} hint="at the open" />
+        <Stat
+          label="exit"
+          value={dayLabel(plan.exit_session, { year: false })}
+          hint="at the close, win or lose"
+        />
       </div>
       {plan.market_too_wide && (
         <div className="neg">
           Quoted market too wide: paying it costs {num(plan.natural)}.
         </div>
       )}
-      {plan.notes.map((item) => (
-        <div key={item}>- {item}</div>
-      ))}
-      <div className="muted">{plan.status}</div>
+      <Notes items={[...plan.notes, plan.status]} />
     </div>
   );
 }

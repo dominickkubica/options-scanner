@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { CrosshairMode, LineStyle, createChart } from "lightweight-charts";
 import { FALLBACK_FONT, applyChartFont, withAlpha } from "./theme.js";
 import { plotKey, resolvePlotColour } from "./colours.js";
@@ -68,7 +68,10 @@ function paint(plot, colour) {
     : { color: colour };
 }
 
-export default function IndicatorPane({
+//: How long after a gesture on a pane its moves are still that gesture's. A flick coasts.
+const GESTURE_MS = 1000;
+
+function IndicatorPane({
   indicator,
   bars,
   theme,
@@ -76,7 +79,6 @@ export default function IndicatorPane({
   mainChart,
   onClose,
   onDragStart,
-  onDragOver,
   onDrop,
   dragging,
 }) {
@@ -249,8 +251,23 @@ export default function IndicatorPane({
     const mine = chart.timeScale();
     const theirs = mainChart.timeScale();
 
+    // The library reports a move a frame after it was made, when `syncing` is long false.
+    // So a range this pane was just given comes back as if the reader had chosen it, and
+    // sent on it would put the price chart back where it was a frame ago.
+    // Only a move the reader is making with this pane goes the other way.
+    const node = container.current;
+    let handled = -Infinity;
+    const onHandled = () => {
+      handled = performance.now();
+    };
+    const gestures = ["wheel", "pointerdown", "pointermove", "touchmove"];
+    const onGesture = (event) => {
+      if (event.type !== "pointermove" || event.buttons) onHandled();
+    };
+    for (const name of gestures) node.addEventListener(name, onGesture, { passive: true, capture: true });
+
     const push = (range) => {
-      if (syncing || !range) return;
+      if (syncing || !range || performance.now() - handled > GESTURE_MS) return;
       syncing = true;
       try {
         theirs.setVisibleLogicalRange(range);
@@ -279,7 +296,11 @@ export default function IndicatorPane({
         return;
       }
       const first = seriesRef.current.get(indicator.plots[0].key);
-      if (first) chart.setCrosshairPosition(0, param.time, first);
+      // The price chart takes its new candles first when the size or symbol changes, and
+      // the library throws on a time this pane does not have yet.
+      if (first && chart.timeScale().timeToCoordinate(param.time) !== null) {
+        chart.setCrosshairPosition(0, param.time, first);
+      }
 
       const hit = byTime.current.get(param.time);
       if (hit) setValues((current) => ({ ...current, ...hit }));
@@ -305,6 +326,7 @@ export default function IndicatorPane({
     pull(theirs.getVisibleLogicalRange());
 
     return () => {
+      for (const name of gestures) node.removeEventListener(name, onGesture, { capture: true });
       mine.unsubscribeVisibleLogicalRangeChange(push);
       theirs.unsubscribeVisibleLogicalRangeChange(pull);
       mainChart.unsubscribeCrosshairMove(onMainCrosshair);
@@ -318,9 +340,9 @@ export default function IndicatorPane({
     <div
       className={`indicator-pane ${dragging ? "dragging" : ""}`}
       draggable
-      onDragStart={onDragStart}
-      onDragOver={onDragOver}
-      onDrop={onDrop}
+      onDragStart={() => onDragStart(indicator.id)}
+      onDragOver={(event) => event.preventDefault()}
+      onDrop={() => onDrop(indicator.id)}
     >
       <div className="indicator-pane-head">
         <span className="pane-grip" aria-hidden="true">
@@ -349,7 +371,7 @@ export default function IndicatorPane({
           title="Close"
           onClick={(event) => {
             stop(event);
-            onClose();
+            onClose(indicator.id);
           }}
         >
           ×
@@ -359,3 +381,6 @@ export default function IndicatorPane({
     </div>
   );
 }
+
+// Redrawn when its bars or colours change, and not each time the cursor moves over the price.
+export default memo(IndicatorPane);

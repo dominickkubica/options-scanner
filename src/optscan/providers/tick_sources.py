@@ -67,6 +67,9 @@ class Tick:
     source: str
     #: Whole market volume so far today, where the feed knows it. IEX does not.
     day_volume: int | None = None
+    #: Arrived after a newer trade in the same symbol. It belongs to an earlier candle and
+    #: is never the current price.
+    late: bool = False
 
 
 #: How long a feed may say nothing during market hours before its connection is replaced.

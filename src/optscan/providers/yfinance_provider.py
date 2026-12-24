@@ -117,6 +117,36 @@ def _joined(first: PriceBar, second: PriceBar) -> PriceBar:
     )
 
 
+#: How near a minute's volume must be to everything before it to be the day's running total
+#: instead of its own. Measured on QQQ on 2026-12-24: the three bad minutes were 1.010, 1.016
+#: and 1.017 times the sum before them. Real minutes land here only by chance.
+RUNNING_TOTAL_BAND = (0.95, 1.10)
+
+#: Minutes with a volume that must come first. Early on, one real minute can equal the rest.
+RUNNING_TOTAL_AFTER = 10
+
+
+def without_running_totals(bars: list[PriceBar]) -> list[PriceBar]:
+    """Blank a volume that is the whole day's so far, which Yahoo now and then sends.
+
+    Unknown and not estimated: the consolidated bar replaces it a quarter hour later.
+    """
+    out: list[PriceBar] = []
+    day, total, counted = None, 0, 0
+    low, high = RUNNING_TOTAL_BAND
+    for bar in bars:
+        if bar.ts.date() != day:
+            day, total, counted = bar.ts.date(), 0, 0
+        volume = bar.volume or 0
+        if counted >= RUNNING_TOTAL_AFTER and low * total <= volume <= high * total:
+            out.append(bar.model_copy(update={"volume": None}))
+            continue
+        total += volume
+        counted += volume > 0
+        out.append(bar)
+    return out
+
+
 class YFinanceProvider(MarketDataProvider):
     """Delayed chains and quotes from Yahoo Finance."""
 
@@ -213,7 +243,7 @@ class YFinanceProvider(MarketDataProvider):
             if bars and bars[-1].ts == ts:
                 bar = _joined(bars.pop(), bar)
             bars.append(bar)
-        return bars
+        return without_running_totals(bars)
 
     def get_live_quotes(self, symbols: Sequence[str]) -> dict[str, LiveQuote]:
         """Headline prices for many symbols in one request.

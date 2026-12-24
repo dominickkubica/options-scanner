@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import { Sparkline } from "../components/chart/draw.jsx";
-import { ErrorBox, ExtendedPrice, Note, Panel, useAsync } from "../components/common.jsx";
+import { ErrorBox, ExtendedPrice, Note, Notes, Panel, useAsync } from "../components/common.jsx";
 import SymbolSearch from "../components/SymbolSearch.jsx";
-import { money, pct } from "../format.js";
+import { dayLabel, groupLabel, money, pct } from "../format.js";
 import { LiveQuote, isSettled } from "../ticks.js";
 import { prefetchOnHover } from "./Underlying.jsx";
 
@@ -72,6 +72,22 @@ function useTrends(watchlist) {
 function trendTone(values) {
   if (!values || values.length < 2) return "flat";
   return values[values.length - 1] >= values[0] ? "up" : "down";
+}
+
+/** What the line under it did, so a red line beside a green day explains itself. */
+function TrendCaption({ values }) {
+  const move = values?.length > 1 ? values[values.length - 1] / values[0] - 1 : null;
+  return (
+    <div className="trend-caption">
+      <span>{Math.round(TREND_SESSIONS / 21)} months</span>
+      {move !== null && (
+        <span className={move >= 0 ? "up" : "down"}>
+          {move >= 0 ? "+" : ""}
+          {pct(move, 1)}
+        </span>
+      )}
+    </div>
+  );
 }
 
 export default function Home({ onSelect, onGoto, quotes = {} }) {
@@ -152,28 +168,28 @@ export default function Home({ onSelect, onGoto, quotes = {} }) {
                 <div className="pinned-price">
                   {money(price, 2)} <ExtendedPrice quote={quote} short />
                 </div>
+                <TrendCaption values={trends[entry.symbol]} />
                 <Sparkline
                   values={trends[entry.symbol]}
                   tone={trendTone(trends[entry.symbol])}
                   title={`${entry.symbol} daily closes, last ${TREND_SESSIONS} sessions`}
                 />
-                <div className="provenance">
+                <div className="pinned-foot">
                   {/* Labelled, always. A price with no provenance cannot be told apart
                       from a stale one, whichever source it came from. */}
                   {quote?.last != null
                     ? isSettled(quote)
-                      ? "at the close"
+                      ? "At the close"
                       : quote.realtime
-                        ? `live via ${quote.feed}`
-                        : `${quote.delay_minutes ? `${quote.delay_minutes}m delayed` : "quote"} via ${quote.feed}`
-                    : `close ${entry.price_last || "n/a"}`}
-                </div>
-                <div className="pinned-tags">
-                  {entry.has_iv_history && <span className="tag">IV history</span>}
+                        ? <span className="live-dot" title={`via ${quote.feed}`}>Live</span>
+                        : `${quote.delay_minutes ? `${quote.delay_minutes}m delayed` : "Quote"} via ${quote.feed}`
+                    : `Close ${dayLabel(entry.price_last, { year: false })}`}
                   {entry.screenable ? (
-                    <span className="tag good">chains {entry.last_capture}</span>
+                    <span title="The last day its option chain was captured">
+                      Options {dayLabel(entry.last_capture, { year: false })}
+                    </span>
                   ) : (
-                    <span className="tag warn">no chains yet</span>
+                    <span className="warn">No options yet</span>
                   )}
                 </div>
               </button>
@@ -200,8 +216,10 @@ export default function Home({ onSelect, onGoto, quotes = {} }) {
                 className="group-tile"
                 onClick={() => onGoto?.("browse", { group: name })}
               >
-                <span className="group-name">{name.replace(/_/g, " ")}</span>
-                <span className="group-count">{count}</span>
+                <span className="group-name">{groupLabel(name)}</span>
+                <span className="group-count">
+                  {count} <small>symbols</small>
+                </span>
               </button>
             ))}
         </div>
@@ -210,9 +228,7 @@ export default function Home({ onSelect, onGoto, quotes = {} }) {
 
       {data.notes?.length > 0 && (
         <Panel title="Needs attention">
-          {data.notes.map((note) => (
-            <Note key={note}>{note}</Note>
-          ))}
+          <Notes items={data.notes} />
         </Panel>
       )}
     </div>

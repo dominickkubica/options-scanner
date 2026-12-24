@@ -1,5 +1,5 @@
 import { Note, Panel, Stat } from "../components/common.jsx";
-import { num, pct, vol } from "../format.js";
+import { count, dayLabel, momentLabel, num, pct, vol } from "../format.js";
 
 // What is known about one symbol, and how much of it is trustworthy.
 //
@@ -54,8 +54,8 @@ export default function Information({ symbol, summary, loading }) {
           <Stat label="spot" value={num(summary.spot)} />
           <Stat label="session" value={summary.session_date} />
           <Stat label="expiries captured" value={(summary.expiries || []).length} />
-          <Stat label="contracts" value={totalContracts || "-"} />
-          {front && <Stat label="front expiry" value={`${front.expiry} (${front.dte}d)`} />}
+          <Stat label="contracts" value={totalContracts ? count(totalContracts) : "-"} />
+          {front && <Stat label="front expiry" value={dayLabel(front.expiry)} hint={front.dte === 0 ? "today" : `in ${front.dte} days`} />}
         </div>
         {summary.partial && (
           <Note>
@@ -66,6 +66,7 @@ export default function Information({ symbol, summary, loading }) {
         )}
       </Panel>
 
+      <div className="grid-2 even">
       <Panel title="Volatility">
         <div className="info-grid">
           <Row
@@ -95,7 +96,9 @@ export default function Information({ symbol, summary, loading }) {
             hint={
               summary.backwardated
                 ? "backwardated: something is expected soon"
-                : "normal upward slope"
+                : summary.term_slope < 0
+                  ? "close to flat"
+                  : "normal upward slope"
             }
           />
         </div>
@@ -103,17 +106,18 @@ export default function Information({ symbol, summary, loading }) {
         {summary.iv_rank_note && <Note>{summary.iv_rank_note}</Note>}
       </Panel>
 
+      <div className="stack">
       <Panel title="Calendar">
         {summary.events_checked ? (
           <div className="info-grid">
             <Row
               label="earnings"
-              value={summary.earnings_date || "none scheduled"}
+              value={summary.earnings_date ? dayLabel(summary.earnings_date) : "none scheduled"}
               tone={summary.earnings_date ? "neg" : ""}
             />
             <Row
               label="ex-dividend"
-              value={summary.ex_dividend_date || "none scheduled"}
+              value={summary.ex_dividend_date ? dayLabel(summary.ex_dividend_date) : "none scheduled"}
             />
           </div>
         ) : (
@@ -127,14 +131,14 @@ export default function Information({ symbol, summary, loading }) {
         )}
       </Panel>
 
-      <Panel title="Provenance">
+      <Panel title="Source">
         <div className="info-grid">
           <Row label="provider" value={summary.provenance?.source || "-"} />
           <Row
             label="captured"
             value={
               summary.provenance?.fetched_at
-                ? new Date(summary.provenance.fetched_at).toLocaleString()
+                ? momentLabel(summary.provenance.fetched_at)
                 : "-"
             }
           />
@@ -145,6 +149,8 @@ export default function Information({ symbol, summary, loading }) {
           for a current one.
         </div>
       </Panel>
+      </div>
+      </div>
     </>
   );
 }

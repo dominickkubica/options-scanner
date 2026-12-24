@@ -16,7 +16,10 @@ from optscan.providers.errors import (
 )
 
 if TYPE_CHECKING:
+    from datetime import datetime
+
     from optscan.config import Settings
+    from optscan.models import PriceBar
 
 __all__ = [
     "AuthenticationError",
@@ -35,6 +38,48 @@ __all__ = [
     "get_quote_providers",
     "provider_is_realtime",
 ]
+
+
+def get_recent_trades(
+    settings: Settings, symbol: str, since: datetime
+) -> list[tuple[float, float]]:
+    """Trades since an instant, from the one vendor that serves them without a delay.
+
+    Raises AuthenticationError when its keys are not set.
+    """
+    from optscan.providers.alpaca import AlpacaProvider
+
+    provider = AlpacaProvider(settings)
+    try:
+        return provider.get_recent_trades(symbol, since)
+    finally:
+        provider.close()
+
+
+def get_bars_before(
+    settings: Settings, symbol: str, interval: str, before: datetime
+) -> tuple[list[PriceBar], bool]:
+    """Intraday candles older than an instant, and whether there are more behind them."""
+    from optscan.providers.alpaca import AlpacaProvider
+
+    provider = AlpacaProvider(settings)
+    try:
+        return provider.get_bars_before(symbol, interval, before)
+    finally:
+        provider.close()
+
+
+def get_trades_before(
+    settings: Settings, symbol: str, before: datetime
+) -> tuple[list[tuple[float, float]], bool]:
+    """Trades older than an instant, and whether there are more behind them."""
+    from optscan.providers.alpaca import AlpacaProvider
+
+    provider = AlpacaProvider(settings)
+    try:
+        return provider.get_trades_before(symbol, before)
+    finally:
+        provider.close()
 
 
 def get_provider(settings: Settings) -> MarketDataProvider:

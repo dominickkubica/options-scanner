@@ -54,6 +54,18 @@ class HealthOut(ApiModel):
     )
 
 
+class TapeOut(ApiModel):
+    """Recent trades in one symbol as (epoch seconds, price), oldest first."""
+
+    symbol: str
+    trades: list[tuple[float, float]]
+    #: Why the past is missing, when it is.
+    note: str | None = None
+    #: With `before`: whether older trades exist behind these ones.
+    more: bool = False
+    fetched_at: datetime
+
+
 class LiveStatusOut(ApiModel):
     """The live feed's own condition.
 
@@ -688,6 +700,10 @@ class HistoryOut(ApiModel):
             "Why there are no candles. An empty series without a stated reason would "
             "render as a blank panel that looks like a styling bug."
         ),
+    )
+    more: bool = Field(
+        default=False,
+        description="With `before`: whether older candles exist behind these ones.",
     )
 
 

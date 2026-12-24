@@ -2,7 +2,7 @@ import { useState } from "react";
 import { api } from "../api.js";
 import OiGexChart from "../components/OiGexChart.jsx";
 import { ErrorBox, Note, Notes, Panel, Provenance, Stat, useAsync } from "../components/common.jsx";
-import { compact, count, num, pct } from "../format.js";
+import { compact, count, dayLabel, num, pct } from "../format.js";
 
 // Where the open interest sits, and what the dealer hedging implied by it would do.
 //
@@ -89,7 +89,7 @@ export default function Gex({ symbol }) {
             >
               {(data?.expiries || []).map((item) => (
                 <option key={item.expiry} value={item.expiry}>
-                  {item.expiry} ({item.dte}d)
+                  {dayLabel(item.expiry)} ({item.dte}d)
                 </option>
               ))}
             </select>
@@ -202,7 +202,7 @@ export default function Gex({ symbol }) {
 
           <Panel title="What this reads as">
             <div className="stats">
-              <Stat label="expiry" value={data.expiry} hint={`${data.dte}d`} />
+              <Stat label="expiry" value={data.expiry} hint={data.dte === 0 ? "today" : `in ${data.dte} days`} />
               <Stat
                 label="expiries folded in"
                 value={data.expiries_used.length}
