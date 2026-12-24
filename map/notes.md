@@ -112,6 +112,12 @@ Per-symbol daily gamma regime and indicators, recorded forward by `optscan condi
 No vendor sells historical per-strike open interest, so this record is the only gamma
 history there will ever be. Written by the `conditions` job once the user installs it.
 
+### table:paper_bet
+fact: b2b4728ad251
+The big run rule's paper bets on Polymarket's five minute bitcoin rounds. Written only by
+the watcher `optscan serve` starts, so rounds that open while the server is off have no
+row. A row with no price is a trigger that found nothing to buy.
+
 ### table:paper_trade
 fact: 2714d054a58c
 Every lead traded on paper since its rules were fixed, at the quotes stored that day.

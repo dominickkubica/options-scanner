@@ -621,6 +621,26 @@ MIGRATIONS: tuple[str | Callable[[sqlite3.Connection], None], ...] = (
     """
     ALTER TABLE watchlist ADD COLUMN position INTEGER;
     """,
+    # 18: paper bets on prediction market rounds. A null price is a trigger that found
+    # nothing to buy, and a null `won` is a round that has not settled.
+    """
+    CREATE TABLE paper_bet (
+        id          INTEGER PRIMARY KEY,
+        rule        TEXT NOT NULL,
+        slug        TEXT NOT NULL,
+        opens       INTEGER NOT NULL,
+        ends        INTEGER NOT NULL,
+        side        TEXT NOT NULL,
+        move        REAL NOT NULL,
+        needed      REAL NOT NULL,
+        placed_at   REAL NOT NULL,
+        stake       REAL NOT NULL,
+        fee_rate    REAL NOT NULL,
+        price       REAL,
+        won         INTEGER,
+        UNIQUE (rule, slug)
+    );
+    """,
 )
 
 

@@ -9,7 +9,8 @@ Every route, all under `/api`. *Uses* is what the endpoint reaches through optsc
 | `/backtest` | POST | `api/routers/backtest.py` | jobs/backtest.py: MAX_LEVEL_SYMBOLS, Strategy, run; universe.py: UniverseError | `Backtest` |
 | `/backtest/rules` | GET | `api/routers/backtest.py` | analytics/rules.py: describe | `Backtest` |
 | `/backtest/sweep` | GET | `api/routers/backtest.py` | jobs/sweep.py: latest | `Backtest` |
-| `/bitcoin/rounds` | GET | `api/routers/bitcoin.py` | analytics/price_light.py: STAKE, grade; api/deps.py: current_rounds; providers/errors.py: ProviderError | `rounds` |
+| `/bitcoin/big-run` | GET | `api/routers/bitcoin.py` | analytics/big_run.py: RULE; api/deps.py: big_run_watcher; jobs/big_run.py: STAKE; storage/bets.py: bets, record; storage/db.py: session | `components/BigRun` |
+| `/bitcoin/rounds` | GET | `api/routers/bitcoin.py` | analytics/price_light.py: STAKE, grade; api/deps.py: current_rounds; providers/errors.py: ProviderError | `components/PriceLights` |
 | `/bitcoin/seconds` | GET | `api/routers/bitcoin.py` | api/deps.py: bitcoin_seconds | `btc` |
 | `/catalogue` | GET | `api/routers/catalogue.py` | catalogue.py: build_catalogue, search; storage/db.py: session, stamp | `Browse`, `components/SymbolSearch` |
 | `/gaps` | GET | `api/routers/scan.py` | api/deps.py: SolvedSymbol, solved_symbol; api/views.py: gap_view; screener/gaps.py: find_gaps; storage/db.py: list_watchlist, seed_watchlist, session; tickers.py: is_ticker, normalize_ticker | - |

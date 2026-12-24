@@ -864,6 +864,7 @@ svg text {
   display: flex;
   align-items: baseline;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .chart-symbol {
@@ -3835,6 +3836,65 @@ td.left::first-letter,
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* The big run rule: how far bitcoin has moved against what it needs, and its paper bets. */
+.big-run {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-radius: 12px;
+  padding: 13px 15px 14px;
+  margin-bottom: 12px;
+}
+
+.big-run strong {
+  font-size: var(--t-title);
+}
+
+.big-run p {
+  margin: 3px 0 0;
+  color: var(--muted);
+}
+
+.big-run.ready {
+  border-color: var(--warn);
+}
+
+.big-run.ready strong {
+  color: var(--warn);
+}
+
+.big-run.bet {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 12%, var(--card));
+}
+
+.big-run.bet strong {
+  color: var(--good);
+}
+
+.big-run .meter {
+  height: 6px;
+  margin-top: 11px;
+  border-radius: 3px;
+  background: var(--panel-2);
+  overflow: hidden;
+}
+
+.big-run .meter span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+  transition: width 0.4s var(--ease);
+}
+
+.big-run:is(.ready, .over) .meter span {
+  background: var(--warn);
+}
+
+.big-run.bet .meter span {
+  background: var(--good);
 }
 
 /* Whether each side of a bitcoin round is sold at a decent price. The word says it too, so

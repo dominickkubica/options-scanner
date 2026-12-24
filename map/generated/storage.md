@@ -19,6 +19,7 @@ Every table the migrations create, with the modules whose SQL writes it and read
 | `meta` | `storage/db.py`, `storage/journal_book.py` | `storage/jobs.py`, `storage/journal_book.py` |
 | `opportunity_log` | `storage/validation.py` | `jobs/validate.py`, `storage/validation.py` |
 | `opportunity_outcome` | `storage/validation.py` | `jobs/validate.py`, `storage/validation.py` |
+| `paper_bet` | `storage/bets.py` | `storage/bets.py` |
 | `paper_trade` | `storage/paper.py` | `storage/paper.py` |
 | `position` | `storage/positions.py` | `storage/positions.py` |
 | `position_leg` | `storage/positions.py` | `storage/positions.py` |

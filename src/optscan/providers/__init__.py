@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 
     from optscan.config import Settings
     from optscan.models import NewsItem, PriceBar
-    from optscan.providers.coinbase import BitcoinRecorder
+    from optscan.providers.coinbase import BitcoinMinutes, BitcoinRecorder
     from optscan.providers.polymarket import BitcoinRounds
 
 __all__ = [
@@ -227,6 +227,13 @@ def bitcoin_recorder() -> BitcoinRecorder:
     from optscan.providers.coinbase import BitcoinRecorder
 
     return BitcoinRecorder()
+
+
+def bitcoin_minutes(recorder: BitcoinRecorder) -> BitcoinMinutes:
+    """Bitcoin's closes by the minute, the latest from what `recorder` hears."""
+    from optscan.providers.coinbase import BitcoinMinutes
+
+    return BitcoinMinutes(recorder.seconds)
 
 
 def bitcoin_rounds() -> BitcoinRounds:

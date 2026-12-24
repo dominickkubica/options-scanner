@@ -26,11 +26,15 @@ from websockets.exceptions import WebSocketException
 from websockets.sync.client import connect as websocket_connect
 
 from optscan.logging import get_logger
+from optscan.providers.errors import ProviderError
 
 log = get_logger("optscan.providers.coinbase")
 
 SOCKET_URL = "wss://ws-feed.exchange.coinbase.com"
 TRADES_URL = "https://api.exchange.coinbase.com/products/BTC-USD/trades"
+CANDLES_URL = "https://api.exchange.coinbase.com/products/BTC-USD/candles"
+#: The most Coinbase gives at once. More than the four hours anything here looks back.
+CANDLES = 299
 
 #: How far back the seconds go.
 SPAN_SECONDS = 6 * 3600
@@ -124,6 +128,42 @@ class Seconds:
         with self._lock:
             self._held.clear()
             self.first = self.last = None
+
+
+class BitcoinMinutes:
+    """The close of each minute: from live trades, and from candles for before them.
+
+    Coinbase hands out candles up to five minutes old, so the last minutes are only ever
+    taken from the trades. A minute's last trade is its close however late the trades began.
+    """
+
+    def __init__(self, seconds: Seconds, client: httpx.Client | None = None) -> None:
+        self._seconds = seconds
+        self._client = client or httpx.Client(timeout=4.0)
+        self._older: dict[int, float] = {}
+
+    def closes(self) -> dict[int, float]:
+        """Keyed by the second each minute began, the running one included.
+
+        Empty until a trade has been heard. Raises ProviderError.
+        """
+        rows, _, _ = self._seconds.rows()
+        if not rows:
+            return {}
+        traded = {int(row[0]) // 60 * 60: float(row[4]) for row in rows}
+        first = min(traded)
+        if max(traded) - first < CANDLES * 60 and first - 60 not in self._older:
+            self._older = self._before(first)
+        return {**{at: close for at, close in self._older.items() if at < first}, **traded}
+
+    def _before(self, first: int) -> dict[int, float]:
+        span = {"granularity": 60, "start": first - CANDLES * 60, "end": first - 60}
+        try:
+            reply = self._client.get(CANDLES_URL, params=span)
+            reply.raise_for_status()
+            return {int(row[0]): float(row[4]) for row in reply.json()}
+        except (httpx.HTTPError, ValueError, TypeError, IndexError) as error:
+            raise ProviderError(f"Coinbase did not answer: {error}") from error
 
 
 class BitcoinRecorder:

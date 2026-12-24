@@ -25,13 +25,14 @@ Every file under `frontend/src/views`, and any other frontend file that calls th
 | `Signals` | `recentSignals` (GET /signals/recent), `signals` (GET /signals) |
 | `Underlying` | `chain` (GET /symbols/{}/chain), `gex` (GET /symbols/{}/gex), `history` (GET /symbols/{}/history), `levels` (GET /symbols/{}/levels), `news` (GET /symbols/{}/news), `scan` (GET /scan), `symbol` (GET /symbols/{}) |
 | `btc` | `bitcoinSeconds` (GET /bitcoin/seconds) |
+| `components/BigRun` | `bigRun` (GET /bitcoin/big-run) |
+| `components/PriceLights` | `bitcoinRounds` (GET /bitcoin/rounds) |
 | `components/SymbolSearch` | `catalogue` (GET /catalogue), `pin` (POST /watchlist/{}), `unpin` (DELETE /watchlist/{}) |
 | `components/chart/PriceChart` | `history` (GET /symbols/{}/history) |
 | `components/chart/useLiveBars` | `tape` (GET /live/tape) |
 | `components/chart/useOlderBars` | `history` (GET /symbols/{}/history), `tape` (GET /live/tape) |
 | `components/common` | `refresh` (POST /refresh) |
 | `live` | `fetch /live/stream` (GET /live/stream) |
-| `rounds` | `bitcoinRounds` (GET /bitcoin/rounds) |
 | `ticks` | `fetch /live/ticks` (GET /live/ticks) |
 | `useQuotes` | `quotes` (GET /quotes) |
 

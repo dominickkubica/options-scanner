@@ -88,6 +88,28 @@ class BitcoinRounds:
                 raise ProviderError(f"Polymarket did not answer: {error}") from error
             return self._held
 
+    def winner(self, slug: str) -> str | None:
+        """Which side a round paid, or None until it has settled. Raises ProviderError."""
+        try:
+            reply = self._client.get(EVENTS_URL, params={"slug": slug})
+            reply.raise_for_status()
+            if not (found := reply.json()):
+                return None
+            market = found[0]["markets"][0]
+            paid = dict(
+                zip(
+                    json.loads(market["outcomes"]),
+                    map(float, json.loads(market["outcomePrices"])),
+                    strict=True,
+                )
+            )
+        except (httpx.HTTPError, ValueError, KeyError, TypeError, IndexError) as error:
+            raise ProviderError(f"Polymarket did not answer: {error}") from error
+        # Before it settles these are prices, which can sit very close to one.
+        if not market.get("closed") or sorted(paid.values()) != [0, 1]:
+            return None
+        return "up" if paid["Up"] == 1 else "down"
+
     def _read(self) -> tuple[float, list[Round]]:
         now = self._clock()
         playing: list[tuple[str, str, int, Market]] = []

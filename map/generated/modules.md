@@ -25,6 +25,7 @@ Every module under `src/optscan`, with its docstring's first line.
 | module | purpose |
 |---|---|
 | `analytics/backtest.py` | Does a rule actually have an edge, or does it just trade in a rising market? |
+| `analytics/big_run.py` | Bet against a big run: the rule, frozen on 2026-12-24. |
 | `analytics/bounce_spread.py` | What to buy when the oversold bounce triggers: the call debit spread plan. |
 | `analytics/calibration.py` | Does the score mean anything, and is the probability model calibrated. |
 | `analytics/costs.py` | What it actually costs to trade a symbol, estimated from the bars already stored. |
@@ -101,6 +102,7 @@ Every module under `src/optscan`, with its docstring's first line.
 |---|---|
 | `jobs/backtest.py` | Running a strategy against stored history, and saying what the answer is worth. |
 | `jobs/backup.py` | Backing up the two things in `data/` that cannot be rebuilt. |
+| `jobs/big_run.py` | Watch for the big run rule and follow it on paper for as long as the server is up. |
 | `jobs/conditions.py` | Record every condition a future study might filter on, once per session. |
 | `jobs/forward_test.py` | The forward test of the bounce's spread plan: real fills against the plan they came from. |
 | `jobs/health.py` | Whether the recurring jobs are actually running. |
@@ -184,6 +186,7 @@ Every module under `src/optscan`, with its docstring's first line.
 
 | module | purpose |
 |---|---|
+| `storage/bets.py` | Paper bets on Polymarket rounds, one row each time a rule triggers. |
 | `storage/conditions.py` | The daily condition record: one row per symbol per session. |
 | `storage/db.py` | SQLite: watchlist, and a manifest of every snapshot run. |
 | `storage/holdout.py` | A ledger of every time a held-out period was looked at. |

@@ -1,7 +1,3 @@
-import { useEffect, useState } from "react";
-import { api } from "./api.js";
-
-const POLL_MS = 1000;
 
 //: A price older than this is not one to buy on, so its light goes out.
 export const OLD_SECONDS = 4;
@@ -31,43 +27,33 @@ export function lightOf(side, { left, age }) {
   return side.light;
 }
 
-/** Polymarket's bitcoin rounds, read every second while the page is on screen. */
-export function useRounds() {
-  const [answer, setAnswer] = useState(null);
-  const [failed, setFailed] = useState(false);
-  const [now, setNow] = useState(() => Date.now() / 1000);
+//: The study bought within this long of the round opening. Later did worse.
+export const FOLLOW_SECONDS = 20;
 
-  useEffect(() => {
-    let live = true;
-    let asking = false;
-    const ask = async () => {
-      setNow(Date.now() / 1000);
-      if (asking || document.hidden) return;
-      asking = true;
-      try {
-        const found = await api.bitcoinRounds();
-        const at = Date.now() / 1000;
-        // The server's clock, not this device's, decides when a round closes.
-        if (!live) return;
-        setAnswer({ ...found, at, ahead: found.read_at - at });
-        setFailed(false);
-      } catch {
-        if (live) setFailed(true);
-        // The last answer stays and ages, which turns its lights off.
-      } finally {
-        asking = false;
-        if (live) setNow(Date.now() / 1000);
-      }
-    };
-    ask();
-    const timer = window.setInterval(ask, POLL_MS);
-    document.addEventListener("visibilitychange", ask);
-    return () => {
-      live = false;
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", ask);
-    };
-  }, []);
+//: How long before a round opens the page says a run is on course to trigger.
+export const READY_SECONDS = 60;
 
-  return { answer, failed, now };
+const ROUND_SECONDS = 300;
+
+/**
+ * What the big run panel should say at `now`, which is the server's clock.
+ *
+ * `bet`: it triggered on the round just opened and there is still time to follow.
+ * `late`: it triggered on this round, too long ago. `ready`: it would trigger if the next
+ * round opened now, and that is under a minute away. `over`: the same with longer to go.
+ * `old`: the reading has stopped. `quiet`: the run is too small.
+ */
+export function runState({ watching, reading, signal }, now) {
+  const opensIn = ROUND_SECONDS - (now % ROUND_SECONDS);
+  if (!watching) return { state: "off", opensIn };
+  if (signal) {
+    const since = now - signal.at;
+    if (since < ROUND_SECONDS) {
+      return { state: since <= FOLLOW_SECONDS ? "bet" : "late", since, opensIn, run: signal };
+    }
+  }
+  if (!reading) return { state: "starting", opensIn };
+  if (now - reading.at > 30) return { state: "old", opensIn, run: reading };
+  if (!reading.side) return { state: "quiet", opensIn, run: reading };
+  return { state: opensIn <= READY_SECONDS ? "ready" : "over", opensIn, run: reading };
 }

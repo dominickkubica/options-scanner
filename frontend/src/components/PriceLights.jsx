@@ -1,5 +1,7 @@
+import { api } from "../api.js";
 import { pct } from "../format.js";
-import { LIGHTS, clock, lightOf, useRounds } from "../rounds.js";
+import { LIGHTS, clock, lightOf } from "../rounds.js";
+import { usePoll } from "../usePoll.js";
 import { Panel } from "./common.jsx";
 
 const NAMES = { "5m": "5 minutes", "15m": "15 minutes", "1h": "1 hour" };
@@ -25,7 +27,7 @@ function Side({ name, side, state }) {
 
 /** A light on each side of Polymarket's bitcoin rounds: is this a decent price to pay? */
 export default function PriceLights() {
-  const { answer, failed, now } = useRounds();
+  const { answer, failed, now } = usePoll(api.bitcoinRounds);
   if (!answer) {
     return (
       <Panel title="Is the price decent?">
@@ -34,11 +36,13 @@ export default function PriceLights() {
     );
   }
   const age = now - answer.at;
+  // The server's clock, not this device's, decides when a round closes.
+  const ahead = answer.read_at - answer.at;
   return (
     <Panel title="Is the price decent?">
       <div className="price-lights">
         {answer.rounds.map((round) => {
-          const left = round.ends - (now + answer.ahead);
+          const left = round.ends - (now + ahead);
           return (
             <section key={round.length} aria-label={`${NAMES[round.length]} round`}>
               <header>

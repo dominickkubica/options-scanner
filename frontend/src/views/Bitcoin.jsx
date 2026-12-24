@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { WIDTHS, useBtcCandles, useBtcPrice } from "../btc.js";
+import BigRun from "../components/BigRun.jsx";
 import PriceLights from "../components/PriceLights.jsx";
 import PriceChart from "../components/chart/PriceChart.jsx";
 import { Panel, Stat } from "../components/common.jsx";
@@ -40,6 +41,7 @@ export default function Bitcoin() {
   return (
     <>
       <PriceLights />
+      <BigRun />
 
       <Panel title="Bitcoin">
         <PriceChart

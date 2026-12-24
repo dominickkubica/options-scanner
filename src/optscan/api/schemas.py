@@ -482,6 +482,46 @@ class BitcoinRoundsOut(ApiModel):
     rounds: list[BitcoinRoundOut]
 
 
+class RunOut(ApiModel):
+    """Bitcoin's last fifteen minutes against the move the rule needs, in dollars."""
+
+    at: float = Field(description="When it was read, or when the round opened.")
+    price: float
+    move: float
+    needed: float
+    side: str | None = Field(description="The side the rule bets, or null when it does not.")
+
+
+class PaperBetOut(ApiModel):
+    slug: str
+    opens: int
+    side: str
+    move: float
+    price: float | None = Field(description="Null when there was nothing to buy.")
+    won: bool | None
+    result: float | None = Field(description="Return on the stake after the fee.")
+
+
+class BetRecordOut(ApiModel):
+    settled: int
+    open: int
+    missed: int = Field(description="Triggers with no price to bet at.")
+    won: float | None
+    needed: float | None = Field(description="Share that had to win to come out even.")
+    average: float | None
+    profit: float
+
+
+class BigRunOut(ApiModel):
+    now: float
+    watching: bool
+    stake: float
+    reading: RunOut | None = Field(description="The run as it stands.")
+    signal: RunOut | None = Field(description="Set while a round it triggered on is played.")
+    record: BetRecordOut
+    recent: list[PaperBetOut]
+
+
 class WatchlistOrderIn(ApiModel):
     """The pinned list, top to bottom."""
 

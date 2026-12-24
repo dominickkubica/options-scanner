@@ -44,6 +44,7 @@ from fastapi import Depends
 from optscan.analytics.events import EventWindow
 from optscan.api.schemas import Provenance
 from optscan.config import REPO_ROOT, Settings, get_settings
+from optscan.jobs.big_run import BigRunWatcher
 from optscan.jobs.load import latest_snapshot
 from optscan.jobs.scan import STALE_AFTER_HOURS, load_iv_history
 from optscan.jobs.snapshot import capture_symbol
@@ -56,6 +57,7 @@ from optscan.providers import (
     MarketDataProvider,
     NoDataAvailable,
     ProviderError,
+    bitcoin_minutes,
     bitcoin_recorder,
     bitcoin_rounds,
     get_bars_before,
@@ -894,11 +896,31 @@ _ROUNDS_LOCK = threading.Lock()
 
 def current_rounds() -> tuple[float, list[Round]]:
     """The bitcoin rounds being played and when their books were read."""
+    return _rounds_reader().now()
+
+
+def _rounds_reader() -> BitcoinRounds:
     with _ROUNDS_LOCK:
         reader = _ROUNDS.get("reader")
         if reader is None:
             reader = _ROUNDS["reader"] = bitcoin_rounds()
-    return reader.now()
+        return reader
+
+
+#: Follows the big run rule on paper. Empty unless `optscan serve` started it.
+_BIG_RUN: dict[str, BigRunWatcher] = {}
+
+
+def watch_big_runs(settings: Settings) -> None:
+    """Start following the rule on the trades `record_bitcoin` is collecting."""
+    minutes = bitcoin_minutes(_BITCOIN["recorder"])
+    watcher = BigRunWatcher(settings.sqlite_path, minutes.closes, _rounds_reader())
+    watcher.start()
+    _BIG_RUN["watcher"] = watcher
+
+
+def big_run_watcher() -> BigRunWatcher | None:
+    return _BIG_RUN.get("watcher")
 
 
 def _solve(
