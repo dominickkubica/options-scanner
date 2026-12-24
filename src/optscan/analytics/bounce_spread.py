@@ -72,8 +72,8 @@ MIN_CALLS = 2
 STRIKE_DRIFT_WORTH_SAYING = 0.01
 
 STATUS = (
-    "Lead under forward test, not a validated trade. The bounce is validated on the "
-    "stock; this options expression missed its pre-registered gate (2026-10-21)."
+    "Lead under forward test, not a validated trade. The bounce is provisional "
+    "on the stock, and this options expression missed its pre-registered gate (2026-10-21)."
 )
 
 

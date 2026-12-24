@@ -19,6 +19,8 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from optscan.analytics.price_light import Light
+
 
 class ApiModel(BaseModel):
     """Base for everything on the wire."""
@@ -352,6 +354,9 @@ class StrategyOut(ApiModel):
     status: str = "provisional"
     strategy: dict = Field(default_factory=dict)
     evidence: EvidenceOut | None = None
+    retest: EvidenceOut | None = Field(
+        default=None, description="A later test of the same rule on data it had not seen."
+    )
 
 
 class SpreadPlanOut(ApiModel):
@@ -451,6 +456,30 @@ class BitcoinSecondsOut(ApiModel):
     rows: list[list[float]] = Field(description="[second, open, high, low, close, volume]")
     first: int | None = Field(description="The number of the first trade in them.")
     last: int | None = Field(description="And of the last, which live trades follow on from.")
+
+
+class PriceLightOut(ApiModel):
+    """Whether one side of a round is being sold at a decent price. Not which side wins."""
+
+    light: Light
+    why: str
+    price: float | None = Field(description="Average paid a share for the stake, before the fee.")
+    needs: float | None = Field(description="How often it must win to come out even.")
+    past: float | None = Field(description="Average return of past buys at this price.")
+
+
+class BitcoinRoundOut(ApiModel):
+    length: str
+    slug: str
+    ends: int = Field(description="When the round closes, in epoch seconds.")
+    up: PriceLightOut
+    down: PriceLightOut
+
+
+class BitcoinRoundsOut(ApiModel):
+    read_at: float = Field(description="When the prices were read, in epoch seconds.")
+    stake: float
+    rounds: list[BitcoinRoundOut]
 
 
 class WatchlistOrderIn(ApiModel):

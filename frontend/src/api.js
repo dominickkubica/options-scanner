@@ -45,6 +45,7 @@ export const api = {
   positions: () => request("/positions"),
   watchlist: () => request("/watchlist"),
   bitcoinSeconds: () => request("/bitcoin/seconds"),
+  bitcoinRounds: () => request("/bitcoin/rounds"),
   orderWatchlist: (symbols) =>
     request("/watchlist", {
       method: "PUT",

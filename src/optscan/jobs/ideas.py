@@ -11,7 +11,8 @@ So `ValidatedStrategy` cannot be constructed without `Evidence`, and `Evidence` 
 where the strategy was tested, on how many independent blocks, at what p-value, and what
 it was charged to trade. The registry is short by design: on 2026-09-08 a search over 184
 combinations produced nothing that survived a holdout, and one pre-specified hypothesis
-did. One entry is the honest size of this list.
+did. A later and larger test did not confirm that one, so it is provisional and carries
+both results. Nothing here is supported.
 
 ## Why "supported" is the strongest word available
 
@@ -69,7 +70,8 @@ MIN_NET_EDGE = 0.0010
 class Status(StrEnum):
     #: Survived a pre-specified out-of-sample test. The strongest word available here.
     SUPPORTED = "supported"
-    #: Promising in sample, not yet confirmed anywhere it had not already been fitted.
+    #: Promising, and not confirmed: either never tested outside what it was fitted on, or
+    #: tested there again with a weaker answer.
     PROVISIONAL = "provisional"
     #: Stopped working, or failed a holdout. Kept with the reason, never deleted.
     RETIRED = "retired"
@@ -120,6 +122,8 @@ class ValidatedStrategy:
     strategy: Strategy
     evidence: Evidence
     status: Status = Status.PROVISIONAL
+    #: A later test on data the first never saw. Shown beside it, never in place of it.
+    retest: Evidence | None = None
 
     def as_dict(self) -> dict[str, object]:
         return {
@@ -129,6 +133,7 @@ class ValidatedStrategy:
             "status": self.status.value,
             "strategy": self.strategy.to_dict(),
             "evidence": self.evidence.as_dict(),
+            "retest": self.retest.as_dict() if self.retest else None,
         }
 
 
@@ -244,9 +249,33 @@ REGISTRY: tuple[ValidatedStrategy, ...] = (
                 "trade, +0.40%, has a 95% block bootstrap interval of -0.89% to +1.58%. "
                 "That the timing works is established; that it keeps money after costs "
                 "is not yet.",
+                "Against the average of these stocks on the same days the rule adds only "
+                "+0.19% a trade (t 1.5), so most of the bounce is the whole market's.",
             ),
         ),
-        status=Status.SUPPORTED,
+        retest=Evidence(
+            edge=0.0018,
+            p_value=0.164,
+            blocks=559,
+            trades=40874,
+            net_return=0.0,
+            tested_on=(
+                "2,938 US companies trading over $20 million a day that no earlier test "
+                "had used, 309 of them since delisted, 2016 to 2026"
+            ),
+            tested_at=date(2026, 12, 24),
+            cost_basis="47 basis points a round trip on every trade",
+            caveats=(
+                "Not confirmed. The same rule on ten times the trades is no better than "
+                "entering at other times by more than luck allows.",
+                "It depends on the years: -0.34% against other times to the end of 2021, "
+                "+0.68% (p=0.002) from 2022 on. 2020 averaged -2.50% a trade.",
+                "At a 10 basis point round trip it kept +0.37% a trade, most of it from "
+                "a few rebound weeks.",
+                "Some delisted companies are missing from the data, which flatters it.",
+            ),
+        ),
+        status=Status.PROVISIONAL,
     ),
     ValidatedStrategy(
         key="gap_down_continuation",
@@ -307,7 +336,7 @@ def find_ideas(
     freshness: int = DEFAULT_FRESHNESS_DAYS,
     include_provisional: bool = False,
 ) -> tuple[list[Idea], list[str]]:
-    """Symbols currently triggering a validated strategy, and any notes for the reader.
+    """Symbols triggering a supported strategy, or a provisional one when asked for.
 
     Stale symbols are skipped for the same reason the signal scan skips them: a delisted
     ticker's last session triggers forever and would sit at the top of this list until
@@ -318,7 +347,9 @@ def find_ideas(
     if include_provisional:
         strategies += [s for s in REGISTRY if s.status is Status.PROVISIONAL]
     if not strategies:
-        return [], ["No strategy has passed validation, so there is nothing to list."]
+        return [], [
+            "No strategy is supported now. Ask for the provisional ones to see what triggers them."
+        ]
 
     if symbols is None:
         with db.session(settings.sqlite_path) as conn:
@@ -408,7 +439,7 @@ def find_ideas(
     if not ideas:
         notes.append(
             f"Nothing has triggered in the last {freshness} sessions. That is the "
-            "normal state: the supported rule fires on a few percent of symbol-days."
+            "normal state: the rule fires on a few percent of symbol-days."
         )
 
     log.info("trade ideas", strategies=len(strategies), ideas=len(ideas))

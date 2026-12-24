@@ -428,7 +428,7 @@ def build_parser() -> argparse.ArgumentParser:
     ideas.add_argument(
         "--provisional",
         action="store_true",
-        help="Also list strategies that have not passed an out-of-sample test.",
+        help="Also list strategies whose evidence is mixed or not confirmed.",
     )
     ideas.add_argument(
         "--evidence",
@@ -1316,6 +1316,15 @@ def _cmd_ideas(settings: Settings, args: argparse.Namespace) -> int:
             print(f"    costs: {evidence.cost_basis}")
             for caveat in evidence.caveats:
                 print(f"    - {caveat}")
+            if item.retest:
+                again = item.retest
+                print(
+                    f"    tested again {again.tested_at}: edge {again.edge:+.2%}  "
+                    f"p={again.p_value:.3f}  {again.blocks} blocks  net {again.net_return:+.2%}"
+                )
+                print(f"    on {again.tested_on}")
+                for caveat in again.caveats:
+                    print(f"    - {caveat}")
             print()
         return 0
 
@@ -1337,7 +1346,7 @@ def _cmd_ideas(settings: Settings, args: argparse.Namespace) -> int:
             print(
                 console.dim(
                     "  Spread plans are a lead under forward test, not a validated trade: "
-                    "the bounce is validated on the stock, and this expression missed its "
+                    "the bounce is provisional on the stock, and this expression missed its "
                     "pre-registered gate. Max loss is the whole debit."
                 )
             )
@@ -2079,7 +2088,7 @@ def _idea_plan(settings: Settings, symbol: str) -> dict | None:
     """Today's spread plan for one symbol from the ideas list, or None with the reason."""
     from optscan.jobs.ideas import find_ideas, spread_plans
 
-    ideas, _ = find_ideas(settings, [symbol.upper()])
+    ideas, _ = find_ideas(settings, [symbol.upper()], include_provisional=True)
     if not ideas:
         print(f"{symbol.upper()} is not on the ideas list now, so there is no plan to attach.")
         return None

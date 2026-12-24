@@ -3,7 +3,7 @@ import { api } from "../api.js";
 import { ErrorBox, Note, Notes, Panel, Stat, useAsync } from "../components/common.jsx";
 import { dayLabel, money, num, readableDays, strategyLabel } from "../format.js";
 
-// Trade ideas: symbols triggering a strategy that survived validation.
+// Trade ideas: symbols triggering a strategy with a documented test, and how sure it is.
 //
 // ## Why the evidence is on the page and not behind a click
 //
@@ -36,9 +36,41 @@ const STATUS_TONE = {
 const pct = (value, digits = 2) =>
   value === null || value === undefined ? "-" : `${(value * 100).toFixed(digits)}%`;
 
+function Evidence({ title, evidence, open }) {
+  return (
+    <>
+      {title && <div className="idea-test">{title}</div>}
+      <div className="idea-evidence">
+        <span>
+          <em>Edge</em> {pct(evidence.edge)}
+        </span>
+        <span>
+          <em>p-value</em> {evidence.p_value.toFixed(3)}
+        </span>
+        <span>
+          <em>Independent periods</em> {evidence.blocks}
+        </span>
+        <span>
+          <em>After costs, per trade</em> {pct(evidence.net_return)}
+        </span>
+      </div>
+      <div className="chart-note">
+        {readableDays(`Tested on ${evidence.tested_on}. Costs: ${evidence.cost_basis}.`)}
+      </div>
+      {open && (
+        <ul className="idea-caveats">
+          {evidence.caveats.map((caveat) => (
+            <li key={caveat}>{caveat}</li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
 function StrategyCard({ strategy }) {
   const [open, setOpen] = useState(false);
-  const evidence = strategy.evidence;
+  const { evidence, retest } = strategy;
   const retired = strategy.status === "retired";
 
   return (
@@ -56,32 +88,18 @@ function StrategyCard({ strategy }) {
       <div className="idea-rationale">{strategy.rationale}</div>
 
       {evidence && (
-        <>
-          <div className="idea-evidence">
-            <span>
-              <em>Edge</em> {pct(evidence.edge)}
-            </span>
-            <span>
-              <em>p-value</em> {evidence.p_value.toFixed(3)}
-            </span>
-            <span>
-              <em>Independent periods</em> {evidence.blocks}
-            </span>
-            <span>
-              <em>After costs, per trade</em> {pct(evidence.net_return)}
-            </span>
-          </div>
-          <div className="chart-note">
-            {readableDays(`Tested on ${evidence.tested_on}. Costs: ${evidence.cost_basis}.`)}
-          </div>
-          {open && (
-            <ul className="idea-caveats">
-              {evidence.caveats.map((caveat) => (
-                <li key={caveat}>{caveat}</li>
-              ))}
-            </ul>
-          )}
-        </>
+        <Evidence
+          title={retest && `First test, ${dayLabel(evidence.tested_at)}`}
+          evidence={evidence}
+          open={open}
+        />
+      )}
+      {retest && (
+        <Evidence
+          title={`Tested again, ${dayLabel(retest.tested_at)}`}
+          evidence={retest}
+          open={open}
+        />
       )}
     </div>
   );
@@ -148,13 +166,13 @@ function LeadsPanel() {
 
 export default function Ideas({ onSelect }) {
   const [freshness, setFreshness] = useState(3);
-  const ideas = useAsync(() => api.ideas({ freshness }), [freshness], {
+  const ideas = useAsync(() => api.ideas({ freshness, provisional: true }), [freshness], {
     cacheKey: `ideas|${freshness}`,
   });
 
   const rows = ideas.data?.ideas || [];
   const strategies = ideas.data?.strategies || [];
-  const supported = strategies.filter((item) => item.status === "supported");
+  const statusOf = (key) => strategies.find((item) => item.key === key)?.status;
 
   return (
     <>
@@ -181,8 +199,8 @@ export default function Ideas({ onSelect }) {
 
         {!ideas.loading && rows.length === 0 && (
           <div className="empty-state">
-            Nothing has triggered. That is the normal state: the supported rule fires on a
-            few percent of symbol-days.
+            Nothing has triggered. That is the normal state: the rule fires on a few percent of
+            symbol-days.
           </div>
         )}
 
@@ -223,7 +241,10 @@ export default function Ideas({ onSelect }) {
                       {row.cost_bp.toFixed(0)} bp
                     </td>
                     <td>{row.horizon}d</td>
-                    <td className="left muted first-cap">{strategyLabel(row.strategy)}</td>
+                    <td className="left muted first-cap">
+                      {strategyLabel(row.strategy)}
+                      {statusOf(row.strategy) === "provisional" && ", provisional"}
+                    </td>
                   </tr>
                   {(row.spread_plan || row.spread_plan_note) && (
                     <tr>
@@ -241,7 +262,7 @@ export default function Ideas({ onSelect }) {
 
         <Notes items={ideas.data?.notes || []} />
 
-        {supported.length > 0 && rows.length > 0 && (
+        {rows.length > 0 && (
           <div className="chart-note">
             Entry is the next open after the trigger, which is how these were tested. A
             cost above the strategy&apos;s measured edge is marked red: on that symbol the
@@ -252,9 +273,9 @@ export default function Ideas({ onSelect }) {
 
       <Panel title="Why these are listed">
         <Note>
-          Nothing appears above that has not survived a documented out-of-sample test, and
-          no strategy is listed without the numbers that got it there. None of this is
-          validated in the sense that matters, which is forward performance on money.
+          Every strategy is shown with its test results. Provisional means the tests disagree
+          or have not confirmed it, so its triggers are something to look into and not a
+          reason to trade.
         </Note>
         {strategies.map((strategy) => (
           <StrategyCard key={strategy.key} strategy={strategy} />

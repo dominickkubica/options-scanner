@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { WIDTHS, useBtcCandles, useBtcPrice } from "../btc.js";
+import PriceLights from "../components/PriceLights.jsx";
 import PriceChart from "../components/chart/PriceChart.jsx";
 import { Panel, Stat } from "../components/common.jsx";
 import { compact, money, pct } from "../format.js";
@@ -38,6 +39,8 @@ export default function Bitcoin() {
 
   return (
     <>
+      <PriceLights />
+
       <Panel title="Bitcoin">
         <PriceChart
           symbol="BTC"

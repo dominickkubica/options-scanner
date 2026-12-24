@@ -31,6 +31,7 @@ Every file under `frontend/src/views`, and any other frontend file that calls th
 | `components/chart/useOlderBars` | `history` (GET /symbols/{}/history), `tape` (GET /live/tape) |
 | `components/common` | `refresh` (POST /refresh) |
 | `live` | `fetch /live/stream` (GET /live/stream) |
+| `rounds` | `bitcoinRounds` (GET /bitcoin/rounds) |
 | `ticks` | `fetch /live/ticks` (GET /live/ticks) |
 | `useQuotes` | `quotes` (GET /quotes) |
 

@@ -24,7 +24,7 @@ from optscan.analytics.costs import (
 )
 from optscan.config import Settings
 from optscan.jobs.backtest import Strategy, symbol_costs
-from optscan.jobs.ideas import REGISTRY, Status, as_report, find_ideas, supported
+from optscan.jobs.ideas import REGISTRY, Status, as_report, by_key, find_ideas, supported
 from optscan.models import PriceBar
 from optscan.models.vendor import VendorDailyBar
 from optscan.storage import db
@@ -251,7 +251,7 @@ def test_a_failed_strategy_is_retired_with_its_reason_not_deleted() -> None:
 
 
 def test_retired_strategies_never_produce_ideas(seeded: Settings) -> None:
-    ideas, _ = find_ideas(seeded, ["TIGHT", "WIDE"])
+    ideas, _ = find_ideas(seeded, ["TIGHT", "WIDE"], include_provisional=True)
     retired = {item.key for item in REGISTRY if item.status is Status.RETIRED}
     assert not [idea for idea in ideas if idea.strategy_key in retired]
 
@@ -276,7 +276,7 @@ def test_a_stale_symbol_never_becomes_an_idea(tmp_settings: Settings) -> None:
         ]
         import_daily_bars(conn, recently_dead)
 
-    ideas, notes = find_ideas(tmp_settings, ["FRESH", "DEAD"])
+    ideas, notes = find_ideas(tmp_settings, ["FRESH", "DEAD"], include_provisional=True)
     assert not [idea for idea in ideas if idea.symbol == "DEAD"]
     assert any("stale" in note for note in notes)
 
@@ -284,13 +284,13 @@ def test_a_stale_symbol_never_becomes_an_idea(tmp_settings: Settings) -> None:
 def test_an_empty_list_explains_itself(seeded: Settings) -> None:
     """Nothing triggering is the normal state, and an empty table with no sentence reads
     as a broken feature."""
-    ideas, notes = find_ideas(seeded, ["TIGHT"], freshness=0)
+    ideas, notes = find_ideas(seeded, ["TIGHT"], freshness=0, include_provisional=True)
     if not ideas:
         assert any("normal state" in note for note in notes)
 
 
 def test_the_report_carries_the_evidence_alongside_the_ideas(seeded: Settings) -> None:
-    ideas, notes = find_ideas(seeded, ["TIGHT", "WIDE"])
+    ideas, notes = find_ideas(seeded, ["TIGHT", "WIDE"], include_provisional=True)
     report = as_report(ideas, notes)
     assert "strategies" in report
     assert len(report["strategies"]) == len(REGISTRY)
@@ -302,7 +302,7 @@ def test_the_report_carries_the_evidence_alongside_the_ideas(seeded: Settings) -
 def test_ideas_are_ordered_cheapest_to_trade_first(seeded: Settings) -> None:
     """The edge is a fixed number and the cost is not, so the same signal is worth
     materially less on a thin name."""
-    ideas, _ = find_ideas(seeded, ["TIGHT", "WIDE"], freshness=400)
+    ideas, _ = find_ideas(seeded, ["TIGHT", "WIDE"], freshness=400, include_provisional=True)
     same_age = [i for i in ideas if i.age == ideas[0].age] if ideas else []
     costs = [i.cost for i in same_age]
     assert costs == sorted(costs)
@@ -339,7 +339,7 @@ def client(seeded: Settings):
 def test_the_endpoint_returns_evidence_in_the_same_payload_as_the_symbols(client) -> None:
     """A separate call for the evidence is the design that ends up showing tickers with
     no numbers on them whenever the second request is slow or never wired up."""
-    payload = client.get("/api/ideas").json()
+    payload = client.get("/api/ideas", params={"provisional": True}).json()
     assert payload["strategies"]
     for row in payload["strategies"]:
         assert row["evidence"]["tested_on"]
@@ -348,7 +348,7 @@ def test_the_endpoint_returns_evidence_in_the_same_payload_as_the_symbols(client
 
 def test_the_endpoint_includes_retired_strategies(client) -> None:
     """A panel showing only survivors looks like a list of things that work."""
-    payload = client.get("/api/ideas").json()
+    payload = client.get("/api/ideas", params={"provisional": True}).json()
     assert any(row["status"] == "retired" for row in payload["strategies"])
 
 
@@ -374,7 +374,7 @@ def test_an_unreasonable_freshness_window_is_refused(client) -> None:
 def test_a_symbol_whose_spread_eats_the_edge_is_not_listed(seeded: Settings) -> None:
     from optscan.jobs.ideas import MIN_NET_EDGE
 
-    ideas, _notes = find_ideas(seeded, ["TIGHT", "WIDE"], freshness=400)
+    ideas, _notes = find_ideas(seeded, ["TIGHT", "WIDE"], freshness=400, include_provisional=True)
 
     for idea in ideas:
         assert idea.net_edge >= MIN_NET_EDGE, f"{idea.symbol} listed at {idea.net_edge}"
@@ -415,7 +415,7 @@ def test_net_edge_is_gross_minus_this_symbols_own_cost(tmp_settings: Settings) -
     """The only number on the row that answers "is this worth taking *here*"."""
     seed_falling(tmp_settings, "CHEAP", wobble=0.15)
 
-    ideas, _ = find_ideas(tmp_settings, ["CHEAP"], freshness=400)
+    ideas, _ = find_ideas(tmp_settings, ["CHEAP"], freshness=400, include_provisional=True)
 
     assert ideas, "a falling series should trigger the oversold rule"
     for idea in ideas:
@@ -428,7 +428,7 @@ def test_a_priced_out_symbol_is_named_rather_than_vanishing(tmp_settings: Settin
     # Same trigger, but a range so wide the round trip swallows any plausible edge.
     seed_falling(tmp_settings, "THIN", wobble=8.0)
 
-    ideas, notes = find_ideas(tmp_settings, ["THIN"], freshness=400)
+    ideas, notes = find_ideas(tmp_settings, ["THIN"], freshness=400, include_provisional=True)
 
     assert not any(idea.symbol == "THIN" for idea in ideas)
     priced_out = [n for n in notes if "round trip cost" in n]
@@ -438,8 +438,25 @@ def test_a_priced_out_symbol_is_named_rather_than_vanishing(tmp_settings: Settin
 
 def test_the_report_carries_the_net_edge(seeded: Settings) -> None:
     """The UI ranks on this, so it has to cross the wire."""
-    ideas, notes = find_ideas(seeded, ["TIGHT", "WIDE"], freshness=400)
+    ideas, notes = find_ideas(seeded, ["TIGHT", "WIDE"], freshness=400, include_provisional=True)
     report = as_report(ideas, notes)
     for row in report["ideas"]:
         assert "net_edge_bp" in row
         assert row["net_edge_bp"] == pytest.approx(row["gross_edge_bp"] - row["cost_bp"])
+
+
+def test_the_oversold_bounce_is_provisional_and_shows_both_of_its_tests() -> None:
+    item = by_key("oversold_bounce")
+    assert item is not None
+    assert item.status is Status.PROVISIONAL
+    assert item.retest is not None
+    assert item.retest.p_value > 0.05
+    assert item.as_dict()["retest"]["trades"] == item.retest.trades
+
+
+def test_a_provisional_trigger_is_listed_only_when_asked_for(tmp_settings: Settings) -> None:
+    seed_falling(tmp_settings, "CHEAP", wobble=0.15)
+    ideas, notes = find_ideas(tmp_settings, ["CHEAP"], freshness=400)
+    assert ideas == []
+    assert any("provisional" in note for note in notes)
+    assert find_ideas(tmp_settings, ["CHEAP"], freshness=400, include_provisional=True)[0]

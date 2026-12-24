@@ -2548,6 +2548,16 @@ tr.under-sampled td {
   max-width: 110ch;
 }
 
+.idea-test {
+  margin-top: 14px;
+  font-size: var(--t-small);
+  font-weight: 700;
+}
+
+.idea-test + .idea-evidence {
+  margin-top: 6px;
+}
+
 .idea-evidence {
   display: flex;
   flex-wrap: wrap;
@@ -3825,6 +3835,83 @@ td.left::first-letter,
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* Whether each side of a bitcoin round is sold at a decent price. The word says it too, so
+   the colour is never the only sign. */
+.price-lights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 10px;
+}
+
+.price-lights section {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-radius: 12px;
+  padding: 12px 15px 13px;
+  min-width: 0;
+}
+
+.price-lights header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.price-lights .left {
+  color: var(--muted);
+  font-family: var(--numeric);
+  font-variant-numeric: tabular-nums;
+}
+
+.price-light {
+  --lamp: var(--dim);
+  display: grid;
+  grid-template-columns: 14px 46px 56px 1fr;
+  align-items: center;
+  column-gap: 8px;
+  padding: 5px 0;
+}
+
+.price-light.decent {
+  --lamp: var(--good);
+}
+
+.price-light.so-so {
+  --lamp: var(--warn);
+}
+
+.price-light.bad {
+  --lamp: var(--bad);
+}
+
+.price-light .lamp {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--lamp);
+  box-shadow: 0 0 10px -1px var(--lamp);
+}
+
+.price-light .paid {
+  font-family: var(--numeric);
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.price-light .verdict {
+  color: var(--lamp);
+  font-weight: 700;
+  text-align: right;
+}
+
+.price-light .why {
+  grid-column: 2 / -1;
+  min-height: 17px;
+  color: var(--muted);
+  font-size: 12px;
 }
 
 /* The live bitcoin price on its row in the sidebar. */

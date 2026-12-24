@@ -47,6 +47,7 @@ Every module under `src/optscan`, with its docstring's first line.
 | `analytics/positions.py` | Positions: the per-contract round trips folded back into the trades a person placed. |
 | `analytics/premium.py` | The short premium study's engine: marks, entries, management, and what a trade made. |
 | `analytics/premium_stats.py` | What the premium study's trades are worth as evidence. |
+| `analytics/price_light.py` | Whether a bitcoin up or down round is being sold at a decent price. |
 | `analytics/probability.py` | Probability metrics for short premium positions. |
 | `analytics/projection.py` | Forward projections: expected move cones and terminal distributions. |
 | `analytics/returns.py` | Return and capital metrics. |
@@ -70,7 +71,7 @@ Every module under `src/optscan`, with its docstring's first line.
 | module | purpose |
 |---|---|
 | `api/routers/backtest.py` | Backtesting over HTTP. |
-| `api/routers/bitcoin.py` | The seconds of bitcoin the server has kept, for the page to draw behind live trades. |
+| `api/routers/bitcoin.py` | What the bitcoin page needs from the server: the seconds kept, and prices on its rounds. |
 | `api/routers/catalogue.py` | Symbol search, group browsing, and watchlist editing. |
 | `api/routers/health.py` | Liveness, and the one fact a user most needs to know about the data. |
 | `api/routers/ideas.py` | Trade ideas over HTTP: what is triggering, and the evidence for why it is listed. |
@@ -151,6 +152,7 @@ Every module under `src/optscan`, with its docstring's first line.
 | `providers/coinbase.py` | Bitcoin by the second, kept from Coinbase's public trades. |
 | `providers/errors.py` | Provider failure taxonomy. |
 | `providers/parsing.py` | Coercing vendor JSON into numbers, once, for every adapter. |
+| `providers/polymarket.py` | Live prices for Polymarket's bitcoin up or down rounds, from its public order book. |
 | `providers/ratelimit.py` | Request budgeting for vendors that publish a limit. |
 | `providers/retry.py` | Retry with exponential backoff, for provider calls only. |
 | `providers/robinhood_orders.py` | Robinhood's order history, which carries the fill times the CSV export leaves out. |

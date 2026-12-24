@@ -21,6 +21,7 @@ if TYPE_CHECKING:
     from optscan.config import Settings
     from optscan.models import NewsItem, PriceBar
     from optscan.providers.coinbase import BitcoinRecorder
+    from optscan.providers.polymarket import BitcoinRounds
 
 __all__ = [
     "AuthenticationError",
@@ -226,6 +227,13 @@ def bitcoin_recorder() -> BitcoinRecorder:
     from optscan.providers.coinbase import BitcoinRecorder
 
     return BitcoinRecorder()
+
+
+def bitcoin_rounds() -> BitcoinRounds:
+    """Polymarket's bitcoin rounds with their order books. Asks for nothing until read."""
+    from optscan.providers.polymarket import BitcoinRounds
+
+    return BitcoinRounds()
 
 
 def provider_is_realtime(settings: Settings) -> bool:

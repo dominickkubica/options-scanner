@@ -57,6 +57,7 @@ from optscan.providers import (
     NoDataAvailable,
     ProviderError,
     bitcoin_recorder,
+    bitcoin_rounds,
     get_bars_before,
     get_intraday_providers,
     get_provider,
@@ -65,6 +66,7 @@ from optscan.providers import (
     get_trades_before,
 )
 from optscan.providers.coinbase import BitcoinRecorder
+from optscan.providers.polymarket import BitcoinRounds, Round
 from optscan.providers.tick_sources import tick_sources
 from optscan.screener.config import DEFAULT_CONFIG_FILENAME, ScreenConfig
 from optscan.screener.context import SymbolAnalysis, analyze_snapshot
@@ -883,6 +885,20 @@ def bitcoin_seconds() -> tuple[list[list[float]], int | None, int | None]:
     """What has been collected, with the first and last trade in it."""
     recorder = _BITCOIN.get("recorder")
     return recorder.seconds.rows() if recorder else ([], None, None)
+
+
+#: One reader for every open page, so ten tabs ask Polymarket no more than one does.
+_ROUNDS: dict[str, BitcoinRounds] = {}
+_ROUNDS_LOCK = threading.Lock()
+
+
+def current_rounds() -> tuple[float, list[Round]]:
+    """The bitcoin rounds being played and when their books were read."""
+    with _ROUNDS_LOCK:
+        reader = _ROUNDS.get("reader")
+        if reader is None:
+            reader = _ROUNDS["reader"] = bitcoin_rounds()
+    return reader.now()
 
 
 def _solve(

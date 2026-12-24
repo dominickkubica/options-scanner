@@ -19,10 +19,11 @@ under "Archived from CLAUDE.md, 2026-10-22"):
 
 | 2026-12-23 | live price recovery and faster pages; `optscan sweep` (every strategy against every calendar shift); plays ranked on expected value; condor settlement and price adjustment repaired; wide edge search across stocks, options, crypto and betting |
 
-### Where things stand (2026-12-23)
+### Where things stand (2026-12-24)
 
-- **The only validated edge is `oversold_bounce` on the stock**: RSI(14) <= 30, long five
-  sessions. Re-confirmed on the 2022-26 holdout at +0.96% over its null, p=0.017.
+- **There is no supported edge.** `oversold_bounce` on the stock (RSI(14) <= 30, long five
+  sessions) is provisional: +0.96% over its null on the 2022-26 holdout, p=0.017, and
+  +0.18%, p=0.16, on 2,938 companies no earlier test had used. About zero after costs there.
 - **Its call debit spread expression is a lead under forward test, not a finding.** 15
   DTE, long ATM, short 0.84 sigmas above, closed after five sessions: +14.0% dev edge,
   +16.5% holdout, but it missed its pre-registered gate. Robust across a fragility sweep;
